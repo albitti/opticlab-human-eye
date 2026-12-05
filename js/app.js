@@ -117,6 +117,51 @@ window.OpticLab.Progress = (function () {
 })();
 
 (function () {
+  const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "arcade", "study", "teacher"];
+  const TAB_TITLES = {
+    lobby: "📍 LOBBY",
+    explore: "👁️ BAU DES AUGES",
+    labs: "🔬 OPTIK-VERSUCHE",
+    experiments: "⚡ SELBSTVERSUCHE",
+    quiz: "📝 WISSENSTEST",
+    escape: "🔐 ESCAPE ROOM",
+    arcade: "🏆 SPIELE & REKORDE",
+    study: "📚 LERNÜBERSICHT",
+    teacher: "📊 LEHRER-STATISTIK"
+  };
+
+  let currentActiveTab = "lobby";
+  let fxTimeoutId = null;
+
+  function ensureTransitionOverlay() {
+    let el = document.getElementById("tab-transition-fx");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "tab-transition-fx";
+    el.className = "tab-transition-fx no-print";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<div class="tab-fx-wipe"></div><div class="tab-fx-stamp" id="tab-fx-stamp"></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function triggerTabTransitionFx(target, isForward) {
+    const fxEl = ensureTransitionOverlay();
+    const stampEl = document.getElementById("tab-fx-stamp");
+    if (stampEl) {
+      stampEl.textContent = TAB_TITLES[target] || target.toUpperCase();
+    }
+    fxEl.classList.remove("is-running", "dir-forward", "dir-backward");
+    void fxEl.offsetWidth;
+    fxEl.classList.add("is-running", isForward ? "dir-forward" : "dir-backward");
+
+    if (fxTimeoutId !== null) clearTimeout(fxTimeoutId);
+    fxTimeoutId = setTimeout(function () {
+      fxEl.classList.remove("is-running", "dir-forward", "dir-backward");
+      fxTimeoutId = null;
+    }, 460);
+  }
+
   function updateProgressUI() {
     const pct = window.OpticLab.Progress.getOverallPercent();
     const textEl = document.getElementById("overall-progress-text");
@@ -132,6 +177,11 @@ window.OpticLab.Progress = (function () {
   function switchTab(target) {
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
     const panels = document.querySelectorAll(".tab-panel");
+    const prevTab = currentActiveTab;
+    const oldIdx = TAB_ORDER.indexOf(prevTab);
+    const newIdx = TAB_ORDER.indexOf(target);
+    const isForward = newIdx === -1 || oldIdx === -1 ? true : newIdx >= oldIdx;
+    currentActiveTab = target;
 
     navBtns.forEach(function (b) {
       const active = b.getAttribute("data-tab") === target;
@@ -142,14 +192,22 @@ window.OpticLab.Progress = (function () {
 
     panels.forEach(function (panel) {
       const isTarget = panel.id === "tab-" + target;
+      panel.classList.remove("enter-forward", "enter-backward");
       if (isTarget) {
         panel.classList.remove("is-active");
         void panel.offsetWidth;
-        panel.classList.add("is-active");
+        panel.classList.add("is-active", isForward ? "enter-forward" : "enter-backward");
       } else {
         panel.classList.remove("is-active");
       }
     });
+
+    if (target !== prevTab) {
+      triggerTabTransitionFx(target, isForward);
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound("tick");
+      }
+    }
 
     if (window.scrollY > 40) {
       window.scrollTo({ top: 0, behavior: "smooth" });

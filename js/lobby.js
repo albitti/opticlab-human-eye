@@ -36,7 +36,8 @@ window.OpticLab.Lobby = (function () {
       escape: 0,
       arcade: 0,
       study: 0
-    }
+    },
+    visitLog: []
   };
 
   let localStudents = {};
@@ -84,6 +85,7 @@ window.OpticLab.Lobby = (function () {
             { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 },
             parsed.activeTimeByTab || {}
           );
+          session.visitLog = Array.isArray(parsed.visitLog) ? parsed.visitLog.slice(-80) : [];
         }
       }
       const rawMap = localStorage.getItem(LOCAL_STUDENTS_KEY);
@@ -150,6 +152,53 @@ window.OpticLab.Lobby = (function () {
       .replace(/"/g, "&quot;");
   }
 
+  function recordTabVisit(tabKey) {
+    if (!TAB_LABELS[tabKey]) return;
+    if (!Array.isArray(session.visitLog)) session.visitLog = [];
+    const last = session.visitLog.length > 0 ? session.visitLog[session.visitLog.length - 1] : null;
+    if (!last || last.tab !== tabKey) {
+      session.visitLog.push({
+        tab: tabKey,
+        enteredAt: new Date().toISOString(),
+        durationSec: 0
+      });
+      if (session.visitLog.length > 80) {
+        session.visitLog = session.visitLog.slice(-80);
+      }
+    }
+  }
+
+  function mergeVisitLogsClient(prevLog, nextLog) {
+    const map = {};
+    const combined = []
+      .concat(Array.isArray(prevLog) ? prevLog : [])
+      .concat(Array.isArray(nextLog) ? nextLog : []);
+    combined.forEach(function (entry) {
+      if (!entry || !TAB_LABELS[entry.tab] || !entry.enteredAt) return;
+      const key = entry.enteredAt + "|" + entry.tab;
+      if (map[key]) {
+        map[key].durationSec = Math.max(map[key].durationSec || 0, Number(entry.durationSec) || 0);
+      } else {
+        map[key] = {
+          tab: entry.tab,
+          enteredAt: entry.enteredAt,
+          durationSec: Math.max(0, Math.round(Number(entry.durationSec) || 0))
+        };
+      }
+    });
+    return Object.keys(map)
+      .map(function (k) { return map[k]; })
+      .sort(function (a, b) { return String(a.enteredAt).localeCompare(String(b.enteredAt)); })
+      .slice(-80);
+  }
+
+  function formatClockTime(isoStr) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  }
+
   /* ========================================================================
      DIFFERENZIERTER PROZENTSCORE & TELEMETRIE-SNAPSHOT
      ======================================================================== */
@@ -180,7 +229,7 @@ window.OpticLab.Lobby = (function () {
       : Math.round(Math.min(1, esc.stationsSolved / 5) * 80);
     const arcadePct = Math.min(
       100,
-      Math.round(Math.min(1, game.badgesCount / 9) * 70 + Math.min(1, game.xp / 600) * 30)
+      Math.round(Math.min(1, game.badgesCount / 10) * 70 + Math.min(1, game.xp / 600) * 30)
     );
 
     const percentScore = Math.round(
@@ -213,6 +262,7 @@ window.OpticLab.Lobby = (function () {
       },
       activeTimeTotalSec: session.activeTimeTotalSec || 0,
       activeTimeByTab: Object.assign({}, session.activeTimeByTab),
+      visitLog: Array.isArray(session.visitLog) ? session.visitLog.slice(-80) : [],
       rank: game.rank,
       updatedAt: new Date().toISOString()
     };
@@ -225,6 +275,7 @@ window.OpticLab.Lobby = (function () {
     if (prev) {
       snap.percentScore = Math.max(prev.percentScore || 0, snap.percentScore);
       snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
+      snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
     }
     localStudents[session.studentId] = snap;
     saveLocalStudents();
@@ -289,6 +340,14 @@ window.OpticLab.Lobby = (function () {
       session.activeTimeByTab[tabKey] = (session.activeTimeByTab[tabKey] || 0) + 1;
       session.activeTimeTotalSec = (session.activeTimeTotalSec || 0) + 1;
 
+      if (TAB_LABELS[currentTab]) {
+        recordTabVisit(currentTab);
+        const lastVisit = session.visitLog[session.visitLog.length - 1];
+        if (lastVisit && lastVisit.tab === currentTab) {
+          lastVisit.durationSec = (lastVisit.durationSec || 0) + 1;
+        }
+      }
+
       const liveTimeEl = document.getElementById("lobby-active-time");
       if (liveTimeEl) liveTimeEl.textContent = formatDuration(session.activeTimeTotalSec);
 
@@ -307,6 +366,9 @@ window.OpticLab.Lobby = (function () {
     if (currentTab !== tabName) {
       currentTab = tabName;
       lastActivityMs = Date.now();
+      if (session.loggedIn && TAB_LABELS[tabName]) {
+        recordTabVisit(tabName);
+      }
       saveSession();
       scheduleSync();
     }
@@ -387,7 +449,7 @@ window.OpticLab.Lobby = (function () {
         icon: "🏆",
         title: "Spiele & Bestenlisten",
         desc: "Brillen-Doktor, Lichtweg-Sprint, Online-Highscores & Abzeichen",
-        stat: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/9 Abzeichen`
+        stat: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/10 Abzeichen`
       }
     ];
 
@@ -508,13 +570,19 @@ window.OpticLab.Lobby = (function () {
         session.pinHash = fnv1aHash(pin);
         session.loggedIn = true;
 
-        if (existingLocal && existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
-          session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
-          if (existingLocal.activeTimeByTab) {
-            session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+        if (existingLocal) {
+          if (existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
+            session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
+            if (existingLocal.activeTimeByTab) {
+              session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+            }
+          }
+          if (Array.isArray(existingLocal.visitLog)) {
+            session.visitLog = mergeVisitLogsClient(existingLocal.visitLog, session.visitLog);
           }
         }
 
+        recordTabVisit(currentTab);
         lobbyFeedback = "";
         lastActivityMs = Date.now();
         saveSession();
@@ -548,6 +616,7 @@ window.OpticLab.Lobby = (function () {
         session.pinHash = "";
         session.activeTimeTotalSec = 0;
         session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 };
+        session.visitLog = [];
         saveSession();
         updateHeaderPlayerChip();
         renderLobby();
@@ -662,7 +731,8 @@ window.OpticLab.Lobby = (function () {
       "Aufbau (%)", "Optik/Versuche (%)", "Wissenstest (%)", "Escape Room (%)", "Spiele (%)",
       "Aktive Zeit Gesamt (Min)", "Zeit Lobby (Sek)", "Zeit Aufbau (Sek)", "Zeit Optik (Sek)",
       "Zeit Selbstversuche (Sek)", "Zeit Wissenstest (Sek)", "Zeit Escape Room (Sek)",
-      "Zeit Spiele (Sek)", "Zeit Lernübersicht (Sek)", "EP", "Abzeichen", "Letzte Aktivität"
+      "Zeit Spiele (Sek)", "Zeit Lernübersicht (Sek)", "Reihenfolge der App-Bereiche",
+      "EP", "Abzeichen", "Letzte Aktivität"
     ];
 
     const csvCell = function (val) {
@@ -674,6 +744,12 @@ window.OpticLab.Lobby = (function () {
       const b = s.breakdown || {};
       const t = s.activeTimeByTab || {};
       const mins = ((s.activeTimeTotalSec || 0) / 60).toFixed(1).replace(".", ",");
+      const seqText = Array.isArray(s.visitLog) && s.visitLog.length > 0
+        ? s.visitLog.map(function (v, idx) {
+            const label = TAB_LABELS[v.tab] || v.tab;
+            return (idx + 1) + ". " + label + " (" + formatDuration(v.durationSec || 0) + ")";
+          }).join(" -> ")
+        : "";
       return [
         s.name || "Spieler/in",
         s.classCode || "",
@@ -692,6 +768,7 @@ window.OpticLab.Lobby = (function () {
         t.escape || 0,
         t.arcade || 0,
         t.study || 0,
+        seqText,
         b.xp || 0,
         b.badgesCount || 0,
         s.updatedAt ? new Date(s.updatedAt).toLocaleString("de-DE") : ""
@@ -768,18 +845,102 @@ window.OpticLab.Lobby = (function () {
     }).length;
     const escapeRate = count > 0 ? Math.round((escapeSolvedCount / count) * 100) : 0;
 
+    // Klassenweite Nutzungsdauer & typische Reihenfolge je App-Bereich berechnen
+    const tabKeys = Object.keys(TAB_LABELS);
+    const totalClassTimeByTab = {};
+    let totalClassTimeAll = 0;
+    const firstOrderSums = {};
+    const firstOrderCounts = {};
+
+    tabKeys.forEach(function (k) {
+      totalClassTimeByTab[k] = 0;
+      firstOrderSums[k] = 0;
+      firstOrderCounts[k] = 0;
+    });
+
+    students.forEach(function (s) {
+      const t = s.activeTimeByTab || {};
+      tabKeys.forEach(function (k) {
+        const sec = Number(t[k]) || 0;
+        totalClassTimeByTab[k] += sec;
+        totalClassTimeAll += sec;
+      });
+
+      const vLog = Array.isArray(s.visitLog) ? s.visitLog : [];
+      const seen = {};
+      let orderPos = 1;
+      vLog.forEach(function (entry) {
+        if (!entry || !TAB_LABELS[entry.tab] || seen[entry.tab]) return;
+        seen[entry.tab] = true;
+        firstOrderSums[entry.tab] += orderPos;
+        firstOrderCounts[entry.tab] += 1;
+        orderPos += 1;
+      });
+    });
+
+    const classDurationBarsHtml = tabKeys.map(function (k) {
+      const sumSec = totalClassTimeByTab[k];
+      const avgSec = count > 0 ? Math.round(sumSec / count) : 0;
+      const sharePct = totalClassTimeAll > 0 ? Math.round((sumSec / totalClassTimeAll) * 100) : 0;
+      return `
+        <div class="analytics-bar-row">
+          <div class="analytics-bar-meta">
+            <span>${TAB_LABELS[k]}</span>
+            <strong class="mono-readout">Ø ${formatDuration(avgSec)} · ${sharePct} %</strong>
+          </div>
+          <div class="analytics-bar-track">
+            <div class="analytics-bar-fill" style="width:${sharePct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const orderedTabs = tabKeys
+      .filter(function (k) { return firstOrderCounts[k] > 0; })
+      .sort(function (a, b) {
+        return (firstOrderSums[a] / firstOrderCounts[a]) - (firstOrderSums[b] / firstOrderCounts[b]);
+      });
+
+    const typicalOrderHtml = orderedTabs.length > 0
+      ? orderedTabs.map(function (k, idx) {
+          const avgPos = (firstOrderSums[k] / firstOrderCounts[k]).toFixed(1).replace(".", ",");
+          return `<span class="visit-step-pill"><span class="visit-step-num">${idx + 1}</span><span>${TAB_LABELS[k]}</span><small class="mono-readout">Ø Pos. ${avgPos}</small></span>`;
+        }).join('<span class="visit-step-arrow" aria-hidden="true">→</span>')
+      : '<p class="muted-note" style="margin:0;">Noch keine Verlaufsdaten vorhanden — werden automatisch beim Bereichswechsel protokolliert.</p>';
+
     const rowsHtml = students.length === 0
       ? `<tr><td colspan="7" style="text-align:center; padding: 24px;" class="muted-note">Noch keine Schülerdatensätze vorhanden. Schülerinnen und Schüler müssen sich zuerst in der Lobby anmelden.</td></tr>`
       : students.map(function (s) {
           const b = s.breakdown || {};
           const t = s.activeTimeByTab || {};
+          const vLog = Array.isArray(s.visitLog) ? s.visitLog : [];
           const pct = s.percentScore || 0;
+          const totalStuSec = Math.max(1, Number(s.activeTimeTotalSec) || 0);
           const scoreCls = pct >= 80 ? "score-high" : pct >= 50 ? "score-mid" : "score-low";
           const isExpanded = !!expandedRows[s.studentId];
 
-          const timePills = Object.keys(TAB_LABELS).map(function (tabKey) {
-            return `<div class="time-chip"><span>${TAB_LABELS[tabKey]}</span><strong class="mono-readout">${formatDuration(t[tabKey] || 0)}</strong></div>`;
+          const timePills = tabKeys.map(function (tabKey) {
+            const sec = t[tabKey] || 0;
+            const share = s.activeTimeTotalSec > 0 ? Math.round((sec / totalStuSec) * 100) : 0;
+            return `
+              <div class="time-chip">
+                <div class="time-chip-top">
+                  <span>${TAB_LABELS[tabKey]}</span>
+                  <strong class="mono-readout">${formatDuration(sec)} (${share} %)</strong>
+                </div>
+                <div class="time-chip-bar"><div class="time-chip-bar-fill" style="width:${share}%"></div></div>
+              </div>
+            `;
           }).join("");
+
+          const sequenceHtml = vLog.length > 0
+            ? vLog.map(function (entry, idx) {
+                const label = TAB_LABELS[entry.tab] || entry.tab;
+                const clk = formatClockTime(entry.enteredAt);
+                const dur = formatDuration(entry.durationSec || 0);
+                return `<span class="visit-step-pill"><span class="visit-step-num">${idx + 1}</span><span>${escapeHtml(label)}</span><small class="mono-readout">${clk ? clk + " · " : ""}${dur}</small></span>`;
+              }).join('<span class="visit-step-arrow" aria-hidden="true">→</span>')
+            : '<span class="muted-note">Reihenfolge wird ab dem nächsten Bereichswechsel protokolliert.</span>';
 
           return `
             <tr>
@@ -800,15 +961,25 @@ window.OpticLab.Lobby = (function () {
               <td><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></td>
               <td>
                 <div class="time-cell">
-                  <strong class="mono-readout">${formatDuration(s.activeTimeTotalSec || 0)}</strong>
-                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "⏱️ Zeiten"}</button>
+                  <div>
+                    <strong class="mono-readout">${formatDuration(s.activeTimeTotalSec || 0)}</strong>
+                    <div class="muted-note" style="font-size:0.72rem;">${vLog.length} Schritte</div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Verlauf &amp; Zeiten"}</button>
                 </div>
               </td>
             </tr>
             ${isExpanded ? `
               <tr class="teacher-detail-row">
                 <td colspan="7">
-                  <div class="time-breakdown-grid">${timePills}</div>
+                  <div class="teacher-detail-section">
+                    <h4>⏱️ Nutzungsdauer je App-Bereich</h4>
+                    <div class="time-breakdown-grid">${timePills}</div>
+                  </div>
+                  <div class="teacher-detail-section">
+                    <h4>🧭 Chronologische Reihenfolge der besuchten Bereiche (${vLog.length} Wechsel)</h4>
+                    <div class="visit-sequence-trail">${sequenceHtml}</div>
+                  </div>
                 </td>
               </tr>
             ` : ""}
@@ -854,6 +1025,20 @@ window.OpticLab.Lobby = (function () {
         <div class="card kpi-card">
           <span>Escape-Room gelöst</span>
           <strong>${escapeRate} %</strong>
+        </div>
+      </div>
+
+      <div class="card teacher-analytics-card">
+        <div class="analytics-grid">
+          <div class="analytics-col">
+            <h3>⏱️ Nutzungsdauer je App-Bereich (Klassenschnitt)</h3>
+            <div class="analytics-bars-list">${classDurationBarsHtml}</div>
+          </div>
+          <div class="analytics-col">
+            <h3>🧭 Typische Reihenfolge in der Klasse</h3>
+            <p class="muted-note" style="margin:0 0 10px;">Durchschnittliche Erstbesuchs-Position über alle protokollierten Schülerverläufe:</p>
+            <div class="visit-sequence-trail">${typicalOrderHtml}</div>
+          </div>
         </div>
       </div>
 

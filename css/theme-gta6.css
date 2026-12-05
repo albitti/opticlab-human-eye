@@ -1,0 +1,626 @@
+/* ==========================================================================
+   SehLabor V2 — GTA 6 / Vice City Neon-Sunset Edition
+   Scoped completely under body.theme-gta6 so Version 1 stays intact.
+   ========================================================================== */
+
+body.theme-gta6 {
+  --bg: #090416;
+  --surface: rgba(20, 11, 42, 0.84);
+  --surface-soft: rgba(31, 17, 64, 0.82);
+  --border: rgba(255, 77, 166, 0.28);
+  --border-strong: rgba(0, 245, 212, 0.42);
+
+  --ink: #faf5ff;
+  --ink-secondary: #dfd2f8;
+  --ink-muted: #b09bd8;
+
+  --primary: #ff2e97;
+  --primary-hover: #ff57ad;
+  --primary-soft: rgba(255, 46, 151, 0.2);
+  --primary-ring: rgba(255, 46, 151, 0.36);
+
+  --accent-amber: #ffd166;
+  --accent-amber-soft: rgba(255, 209, 102, 0.16);
+  --accent-emerald: #00f5d4;
+  --accent-emerald-soft: rgba(0, 245, 212, 0.16);
+  --accent-rose: #ff4d6d;
+  --accent-rose-soft: rgba(255, 77, 109, 0.2);
+  --accent-indigo: #a855f7;
+  --accent-indigo-soft: rgba(168, 85, 247, 0.2);
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(255, 46, 151, 0.12);
+
+  --font-display: "Bebas Neue", "Oswald", "Impact", "Arial Narrow", sans-serif;
+  --font-sans: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 14% 8%, rgba(255, 46, 151, 0.28), transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(255, 123, 84, 0.26), transparent 40%),
+    radial-gradient(circle at 52% 96%, rgba(0, 245, 212, 0.22), transparent 48%),
+    linear-gradient(180deg, #16072d 0%, #0d0520 48%, #070312 100%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Subtile Vice-City-Scanlines im Hintergrund */
+body.theme-gta6::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+body.theme-gta6 > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Typografie im Vice-City-Look */
+body.theme-gta6 h1,
+body.theme-gta6 h2,
+body.theme-gta6 .brand-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.08;
+}
+
+body.theme-gta6 h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+  background: linear-gradient(90deg, #ffd166 0%, #ff7b54 36%, #ff2e97 72%, #00f5d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.theme-gta6 .brand-name {
+  font-size: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #ffd166, #ff2e97, #00f5d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.theme-gta6 .v2-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #090416;
+  background: linear-gradient(135deg, #ffd166, #ff7b54, #ff2e97);
+  transform: skewX(-10deg);
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.55);
+}
+
+body.theme-gta6 .eyebrow,
+body.theme-gta6 .badge-pill,
+body.theme-gta6 .exp-badge {
+  background: rgba(255, 46, 151, 0.16);
+  color: #ffd166;
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Header & Navigation HUD */
+body.theme-gta6 .site-header {
+  background: rgba(11, 5, 26, 0.86);
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #ff2e97, #ff7b54, #ffd166, #00f5d4) 1;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 2px 18px rgba(255, 46, 151, 0.25);
+}
+
+body.theme-gta6 .brand-mark {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54 55%, #ffd166);
+  color: #090416;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 20px rgba(255, 46, 151, 0.55);
+}
+
+body.theme-gta6 .header-verse-card {
+  background: linear-gradient(135deg, rgba(38, 16, 68, 0.9), rgba(16, 12, 42, 0.92));
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  border-left: 3.5px solid #ffd166;
+  box-shadow: 0 0 18px rgba(255, 123, 84, 0.16);
+}
+
+body.theme-gta6 .header-verse-card .bible-verse-icon {
+  background: rgba(255, 209, 102, 0.2);
+  border-color: rgba(255, 209, 102, 0.5);
+}
+
+body.theme-gta6 .header-verse-card .bible-verse-quote {
+  color: #faf5ff;
+}
+
+body.theme-gta6 .header-verse-card .bible-verse-ref {
+  color: #00f5d4;
+}
+
+body.theme-gta6 .header-verse-card .bible-verse-refresh-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: #00f5d4;
+}
+
+body.theme-gta6 .header-verse-card .bible-verse-refresh-btn:hover {
+  background: rgba(0, 245, 212, 0.22);
+  border-color: #00f5d4;
+}
+
+body.theme-gta6 .main-nav {
+  background: rgba(15, 7, 34, 0.88);
+  border: 1px solid rgba(255, 46, 151, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.theme-gta6 .nav-btn {
+  color: #d8c8f5;
+  font-weight: 700;
+}
+
+body.theme-gta6 .nav-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 46, 151, 0.18);
+}
+
+body.theme-gta6 .nav-btn.is-active {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 46, 151, 0.55);
+}
+
+body.theme-gta6 .player-chip,
+body.theme-gta6 .icon-btn,
+body.theme-gta6 .xp-pill,
+body.theme-gta6 .progress-pill {
+  background: rgba(28, 14, 58, 0.88);
+  border: 1px solid rgba(0, 245, 212, 0.32);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .player-chip.is-signed-in {
+  border-color: #00f5d4;
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
+}
+
+body.theme-gta6 .version-switch-link {
+  border: 1px solid rgba(0, 245, 212, 0.45);
+  background: rgba(0, 245, 212, 0.12);
+  color: #00f5d4;
+}
+
+body.theme-gta6 .version-switch-link:hover {
+  background: rgba(0, 245, 212, 0.26);
+  color: #ffffff;
+}
+
+/* Karten, Container & Dark Neon-Glass */
+body.theme-gta6 .card,
+body.theme-gta6 .topic-figure-card,
+body.theme-gta6 .lobby-auth-card,
+body.theme-gta6 .badge-card,
+body.theme-gta6 .metric-box,
+body.theme-gta6 .glossary-card,
+body.theme-gta6 .escape-station-card,
+body.theme-gta6 .escape-hub-card {
+  background: rgba(20, 11, 42, 0.84);
+  border: 1px solid rgba(255, 46, 151, 0.26);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+}
+
+body.theme-gta6 .lobby-hero {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255, 123, 84, 0.25), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(0, 245, 212, 0.18), transparent 45%),
+    rgba(22, 11, 46, 0.9);
+  border: 1px solid rgba(255, 123, 84, 0.38);
+}
+
+body.theme-gta6 .lobby-mission-card:hover,
+body.theme-gta6 .topic-figure-card:hover {
+  border-color: #00f5d4;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 245, 212, 0.28);
+}
+
+body.theme-gta6 .topic-figure-caption strong {
+  color: #ffd166;
+}
+
+body.theme-gta6 .topic-figure-caption p,
+body.theme-gta6 .section-lead,
+body.theme-gta6 .muted-note {
+  color: #d6c8f3;
+}
+
+/* Buttons & Controls */
+body.theme-gta6 .btn-primary {
+  background: linear-gradient(135deg, #ff2e97 0%, #ff7b54 62%, #ffd166 100%);
+  color: #120624;
+  font-weight: 800;
+  border: none;
+  box-shadow: 0 6px 22px rgba(255, 46, 151, 0.45);
+}
+
+body.theme-gta6 .btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 28px rgba(255, 123, 84, 0.6);
+}
+
+body.theme-gta6 .btn-secondary {
+  background: rgba(34, 18, 70, 0.9);
+  color: #faf5ff;
+  border: 1px solid rgba(0, 245, 212, 0.4);
+}
+
+body.theme-gta6 .btn-secondary:hover {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: #00f5d4;
+}
+
+body.theme-gta6 .btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e9ddff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+body.theme-gta6 .btn-ghost:hover {
+  background: rgba(255, 46, 151, 0.2);
+  border-color: #ff2e97;
+  color: #ffffff;
+}
+
+body.theme-gta6 .chip,
+body.theme-gta6 .subtab-btn,
+body.theme-gta6 .mode-btn,
+body.theme-gta6 .seg-btn,
+body.theme-gta6 .part-pill {
+  background: rgba(28, 15, 58, 0.86);
+  color: #dfd2f8;
+  border: 1px solid rgba(255, 46, 151, 0.28);
+}
+
+body.theme-gta6 .chip.is-active,
+body.theme-gta6 .subtab-btn.is-active,
+body.theme-gta6 .mode-btn.is-active,
+body.theme-gta6 .seg-btn.is-active,
+body.theme-gta6 .part-pill.is-active {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 0 16px rgba(255, 46, 151, 0.45);
+}
+
+body.theme-gta6 .mode-switcher,
+body.theme-gta6 .subtab-bar,
+body.theme-gta6 .segmented-row {
+  background: rgba(13, 6, 29, 0.85);
+  border-color: rgba(255, 46, 151, 0.28);
+}
+
+body.theme-gta6 .search-input,
+body.theme-gta6 input[type="text"],
+body.theme-gta6 input[type="password"],
+body.theme-gta6 input[type="search"],
+body.theme-gta6 select {
+  background: rgba(12, 6, 28, 0.92);
+  color: #faf5ff;
+  border: 1px solid rgba(0, 245, 212, 0.35);
+}
+
+body.theme-gta6 .search-input::placeholder {
+  color: #9e8ac4;
+}
+
+body.theme-gta6 .search-input:focus,
+body.theme-gta6 select:focus {
+  border-color: #ff2e97;
+  box-shadow: 0 0 0 3px rgba(255, 46, 151, 0.25);
+}
+
+body.theme-gta6 input[type="range"]::-webkit-slider-thumb {
+  background: linear-gradient(135deg, #ff2e97, #ffd166);
+  border-color: #090416;
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.7);
+}
+
+/* Status-Pills, Callouts & Quiz/Arcade Optionen */
+body.theme-gta6 .status-pill.status-neutral,
+body.theme-gta6 .stat-badge,
+body.theme-gta6 .class-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3e8ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+body.theme-gta6 .status-pill.status-good {
+  background: rgba(0, 245, 212, 0.18);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.45);
+}
+
+body.theme-gta6 .callout-info,
+body.theme-gta6 .callout-science {
+  background: rgba(0, 245, 212, 0.1);
+  border-color: rgba(0, 245, 212, 0.38);
+  color: #ecfeff;
+}
+
+body.theme-gta6 .quiz-option-btn,
+body.theme-gta6 .arcade-option-btn,
+body.theme-gta6 .escape-option-btn {
+  background: rgba(26, 14, 54, 0.9);
+  color: #faf5ff;
+  border: 1px solid rgba(255, 46, 151, 0.3);
+}
+
+body.theme-gta6 .quiz-option-btn:hover:not(:disabled),
+body.theme-gta6 .arcade-option-btn:hover:not(:disabled),
+body.theme-gta6 .escape-option-btn:hover:not(:disabled) {
+  background: rgba(255, 46, 151, 0.2);
+  border-color: #00f5d4;
+}
+
+body.theme-gta6 .quiz-feedback {
+  background: rgba(20, 12, 44, 0.95);
+  color: #faf5ff;
+}
+
+/* Interaktive Optik- & Diagramm-Flächen mit sauberem Kontrast */
+body.theme-gta6 .diagram-stage,
+body.theme-gta6 .blindspot-stage,
+body.theme-gta6 .afterimage-stage {
+  background: rgba(248, 250, 255, 0.96);
+  color: #0f172a;
+  border: 2px solid rgba(0, 245, 212, 0.45);
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.18);
+}
+
+body.theme-gta6 .diagram-stage .muted-note,
+body.theme-gta6 .blindspot-stage p,
+body.theme-gta6 .afterimage-stage p {
+  color: #334155;
+}
+
+body.theme-gta6 .canvas-card canvas {
+  border-radius: 12px;
+  border: 1px solid rgba(0, 245, 212, 0.32);
+}
+
+/* Tabellen & Lehrer-Statistik (Verlauf & Dauer) */
+body.theme-gta6 .study-table th {
+  background: rgba(255, 46, 151, 0.16);
+  color: #ffd166;
+  border-bottom-color: rgba(255, 46, 151, 0.35);
+}
+
+body.theme-gta6 .study-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  color: #f3e8ff;
+}
+
+body.theme-gta6 .teacher-detail-row td {
+  background: rgba(11, 5, 26, 0.88);
+}
+
+body.theme-gta6 .time-chip,
+body.theme-gta6 .visit-step-pill {
+  background: rgba(28, 15, 58, 0.92);
+  border-color: rgba(0, 245, 212, 0.3);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .visit-step-num {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54);
+  color: #ffffff;
+}
+
+body.theme-gta6 .time-chip-bar,
+body.theme-gta6 .analytics-bar-track,
+body.theme-gta6 .mini-progress-track,
+body.theme-gta6 .xp-bar-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body.theme-gta6 .time-chip-bar-fill,
+body.theme-gta6 .analytics-bar-fill {
+  background: linear-gradient(90deg, #ff2e97, #ff7b54, #ffd166, #00f5d4);
+}
+
+/* Easter Egg Modal & Footer im Vice-Stil */
+body.theme-gta6 .egg-modal {
+  background: #140b2a;
+  color: #faf5ff;
+  border: 1px solid rgba(0, 245, 212, 0.45);
+}
+
+body.theme-gta6 .egg-modal-header {
+  border-bottom-color: rgba(255, 46, 151, 0.3);
+}
+
+body.theme-gta6 .egg-intro,
+body.theme-gta6 .egg-clue-item p {
+  color: #d6c8f3;
+}
+
+body.theme-gta6 .egg-clue-item {
+  background: rgba(26, 14, 54, 0.9);
+  border-color: rgba(255, 46, 151, 0.25);
+}
+
+body.theme-gta6 .egg-clue-item.is-found,
+body.theme-gta6 .egg-solved-banner {
+  background: rgba(0, 245, 212, 0.12);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: #ecfeff;
+}
+
+body.theme-gta6 .egg-solved-banner h3,
+body.theme-gta6 .egg-solved-banner p {
+  color: #ecfeff;
+}
+
+body.theme-gta6 .egg-spot {
+  background: rgba(255, 46, 151, 0.22);
+  border-color: rgba(0, 245, 212, 0.72);
+  color: #00f5d4;
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.4);
+}
+
+body.theme-gta6 .site-footer {
+  background: rgba(10, 4, 24, 0.9);
+  border-top: 1px solid rgba(255, 46, 151, 0.3);
+  color: #d6c8f3;
+}
+
+/* ==========================================================================
+   GTA 6 Vice-City Bereichswechsel-Animationen (Camera-Swoosh + HUD Stamp)
+   ========================================================================== */
+
+body.theme-gta6 .tab-panel.is-active.enter-forward {
+  animation: gtaTabEnterForward 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body.theme-gta6 .tab-panel.is-active.enter-backward {
+  animation: gtaTabEnterBackward 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes gtaTabEnterForward {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(52px, 12px, 0) scale(0.96) rotateY(-2.5deg);
+    filter: saturate(1.4) brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotateY(0deg);
+    filter: saturate(1) brightness(1);
+  }
+}
+
+@keyframes gtaTabEnterBackward {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(-52px, 12px, 0) scale(0.96) rotateY(2.5deg);
+    filter: saturate(1.4) brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotateY(0deg);
+    filter: saturate(1) brightness(1);
+  }
+}
+
+body.theme-gta6 .tab-transition-fx .tab-fx-wipe {
+  top: -10%;
+  left: -30%;
+  width: 65%;
+  height: 120%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 46, 151, 0.52) 32%,
+    rgba(255, 123, 84, 0.58) 52%,
+    rgba(255, 209, 102, 0.45) 66%,
+    rgba(0, 245, 212, 0.5) 82%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  transform: translateX(-140%) skewX(-18deg);
+}
+
+body.theme-gta6 .tab-transition-fx.is-running.dir-forward .tab-fx-wipe {
+  animation: gtaWipeForward 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.theme-gta6 .tab-transition-fx.is-running.dir-backward .tab-fx-wipe {
+  animation: gtaWipeBackward 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.theme-gta6 .tab-fx-stamp {
+  display: inline-block;
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 46, 151, 0.92), rgba(255, 123, 84, 0.92));
+  border: 2px solid #ffd166;
+  box-shadow: 0 0 28px rgba(255, 46, 151, 0.72), 0 0 42px rgba(0, 245, 212, 0.35);
+  transform: skewX(-10deg) scale(0.8);
+  opacity: 0;
+}
+
+body.theme-gta6 .tab-transition-fx.is-running .tab-fx-stamp {
+  animation: gtaStampFlash 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes gtaWipeForward {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0.95; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes gtaWipeBackward {
+  0% { transform: translateX(260%) skewX(-18deg); opacity: 0.95; }
+  100% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes gtaStampFlash {
+  0% { opacity: 0; transform: skewX(-10deg) translateY(18px) scale(0.84); }
+  28% { opacity: 1; transform: skewX(-10deg) translateY(0) scale(1.04); }
+  75% { opacity: 1; transform: skewX(-10deg) translateY(0) scale(1); }
+  100% { opacity: 0; transform: skewX(-10deg) translateY(-10px) scale(1.06); }
+}
+
+/* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
+@media print {
+  body.theme-gta6,
+  body.theme-gta6 .card,
+  body.theme-gta6 .teacher-detail-row td,
+  body.theme-gta6 .time-chip,
+  body.theme-gta6 .visit-step-pill,
+  body.theme-gta6 .study-table th,
+  body.theme-gta6 .study-table td {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  body.theme-gta6 h1 {
+    color: #0f172a !important;
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+  }
+
+  body.theme-gta6::before {
+    display: none !important;
+  }
+}

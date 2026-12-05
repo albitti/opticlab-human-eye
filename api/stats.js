@@ -49,7 +49,7 @@ function sanitizeBreakdown(raw) {
     bestQuizScore: b.bestQuizScore === null || b.bestQuizScore === undefined ? null : clampInt(b.bestQuizScore, 0, 12),
     escapeStations: clampInt(b.escapeStations, 0, 5),
     escapeCompleted: Boolean(b.escapeCompleted),
-    badgesCount: clampInt(b.badgesCount, 0, 9),
+    badgesCount: clampInt(b.badgesCount, 0, 10),
     xp: clampInt(b.xp, 0, 100000),
   };
 }
@@ -61,6 +61,44 @@ function sanitizeTimeByTab(raw) {
     out[tab] = clampInt(t[tab], 0, 86400);
   });
   return out;
+}
+
+function sanitizeVisitLog(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach((entry) => {
+    if (!entry || typeof entry !== 'object') return;
+    const tab = typeof entry.tab === 'string' ? entry.tab.trim().toLowerCase() : '';
+    if (!VALID_TABS.includes(tab)) return;
+    const enteredAt = sanitizeText(entry.enteredAt, 32, '');
+    if (!enteredAt) return;
+    out.push({
+      tab,
+      enteredAt,
+      durationSec: clampInt(entry.durationSec, 0, 86400),
+    });
+  });
+  return out.slice(-80);
+}
+
+function mergeVisitLogs(prevLog, nextLog) {
+  const map = new Map();
+  [...prevLog, ...nextLog].forEach((entry) => {
+    const key = `${entry.enteredAt}|${entry.tab}`;
+    const existing = map.get(key);
+    if (existing) {
+      existing.durationSec = Math.max(existing.durationSec, entry.durationSec);
+    } else {
+      map.set(key, {
+        tab: entry.tab,
+        enteredAt: entry.enteredAt,
+        durationSec: entry.durationSec,
+      });
+    }
+  });
+  return Array.from(map.values())
+    .sort((a, b) => String(a.enteredAt).localeCompare(String(b.enteredAt)))
+    .slice(-80);
 }
 
 async function readStudents() {
@@ -155,6 +193,7 @@ export async function POST(request) {
       breakdown: sanitizeBreakdown(body?.breakdown),
       activeTimeTotalSec: clampInt(body?.activeTimeTotalSec, 0, 86400),
       activeTimeByTab: sanitizeTimeByTab(body?.activeTimeByTab),
+      visitLog: sanitizeVisitLog(body?.visitLog),
       rank: sanitizeText(body?.rank, 32, 'Augen-Neuling'),
       updatedAt: new Date().toISOString(),
     };
@@ -201,6 +240,7 @@ export async function POST(request) {
         },
         activeTimeTotalSec: Math.max(prev.activeTimeTotalSec || 0, incoming.activeTimeTotalSec),
         activeTimeByTab: mergedTime,
+        visitLog: mergeVisitLogs(sanitizeVisitLog(prev.visitLog), incoming.visitLog),
         rank: incoming.rank,
         updatedAt: incoming.updatedAt,
       };

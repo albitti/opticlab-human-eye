@@ -1,0 +1,972 @@
+/* ==========================================================================
+   SehLabor — Start-Lobby, Schüler-PIN, aktive Zeitmessung & Lehrer-Statistik
+   ========================================================================== */
+window.OpticLab = window.OpticLab || {};
+
+window.OpticLab.Lobby = (function () {
+  const SESSION_KEY = "sehlabor_klasse8_session_v1";
+  const LOCAL_STUDENTS_KEY = "sehlabor_klasse8_local_students_v1";
+  const TEACHER_PIN_KEY = "sehlabor_teacher_pin_v1";
+  const DEFAULT_TEACHER_PIN = "8888";
+
+  const TAB_LABELS = {
+    lobby: "Lobby",
+    explore: "Bau des Auges",
+    labs: "Optik-Versuche",
+    experiments: "Selbstversuche",
+    quiz: "Wissenstest",
+    escape: "Escape Room",
+    arcade: "Spiele & Rekorde",
+    study: "Lernübersicht"
+  };
+
+  let session = {
+    studentId: "",
+    name: "",
+    classCode: "",
+    pinHash: "",
+    loggedIn: false,
+    activeTimeTotalSec: 0,
+    activeTimeByTab: {
+      lobby: 0,
+      explore: 0,
+      labs: 0,
+      experiments: 0,
+      quiz: 0,
+      escape: 0,
+      arcade: 0,
+      study: 0
+    }
+  };
+
+  let localStudents = {};
+  let serverStudents = [];
+  let serverStatsOnline = false;
+  let teacherUnlocked = false;
+  let teacherClassFilter = "";
+  let teacherSort = "score_desc";
+  let expandedRows = {};
+
+  let currentTab = "lobby";
+  let lastActivityMs = Date.now();
+  let tickCount = 0;
+  let syncTimeoutId = null;
+  let pinVisible = false;
+  let lobbyFeedback = "";
+  let teacherFeedback = "";
+
+  function fnv1aHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function computeStudentId(name, classCode, pin) {
+    const norm = [
+      String(name || "").trim().toLowerCase(),
+      String(classCode || "").trim().toLowerCase(),
+      String(pin || "").trim()
+    ].join("|");
+    return "stu_" + fnv1aHash(norm) + fnv1aHash(norm.split("").reverse().join(""));
+  }
+
+  function loadState() {
+    try {
+      const rawSession = localStorage.getItem(SESSION_KEY);
+      if (rawSession) {
+        const parsed = JSON.parse(rawSession);
+        if (parsed && typeof parsed === "object") {
+          session = Object.assign({}, session, parsed);
+          session.activeTimeByTab = Object.assign(
+            { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 },
+            parsed.activeTimeByTab || {}
+          );
+        }
+      }
+      const rawMap = localStorage.getItem(LOCAL_STUDENTS_KEY);
+      if (rawMap) {
+        const parsedMap = JSON.parse(rawMap);
+        if (parsedMap && typeof parsedMap === "object") {
+          localStudents = parsedMap;
+        }
+      }
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function saveSession() {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function saveLocalStudents() {
+    try {
+      localStorage.setItem(LOCAL_STUDENTS_KEY, JSON.stringify(localStudents));
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function getTeacherPin() {
+    try {
+      const stored = localStorage.getItem(TEACHER_PIN_KEY);
+      return stored && stored.length >= 4 ? stored : DEFAULT_TEACHER_PIN;
+    } catch (e) {
+      return DEFAULT_TEACHER_PIN;
+    }
+  }
+
+  function setTeacherPin(newPin) {
+    try {
+      localStorage.setItem(TEACHER_PIN_KEY, newPin);
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.round(sec || 0));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) {
+      return `${hrs}h ${String(mins).padStart(2, "0")}m`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ========================================================================
+     DIFFERENZIERTER PROZENTSCORE & TELEMETRIE-SNAPSHOT
+     ======================================================================== */
+  function computeSnapshot() {
+    const prog = window.OpticLab.Progress && window.OpticLab.Progress.getProgressSnapshot
+      ? window.OpticLab.Progress.getProgressSnapshot()
+      : { exploredCount: 1, labsCount: 0, expCount: 0, challengeCompleted: false, bestQuizScore: null };
+
+    const game = window.OpticLab.Game && window.OpticLab.Game.getStatsSummary
+      ? window.OpticLab.Game.getStatsSummary()
+      : { xp: 0, rank: "Augen-Neuling", badgesCount: 0 };
+
+    const esc = window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.getProgressSummary
+      ? window.OpticLab.EscapeRoom.getProgressSummary()
+      : { stationsSolved: 0, completed: false };
+
+    const anatomyPct = Math.round(
+      Math.min(1, prog.exploredCount / 13) * 70 + (prog.challengeCompleted ? 30 : 0)
+    );
+    const labsExpPct = Math.round(
+      Math.min(1, prog.labsCount / 3) * 60 + Math.min(1, prog.expCount / 2) * 40
+    );
+    const quizPct = prog.bestQuizScore !== null
+      ? Math.round(Math.min(1, prog.bestQuizScore / 12) * 100)
+      : 0;
+    const escapePct = esc.completed
+      ? 100
+      : Math.round(Math.min(1, esc.stationsSolved / 5) * 80);
+    const arcadePct = Math.min(
+      100,
+      Math.round(Math.min(1, game.badgesCount / 9) * 70 + Math.min(1, game.xp / 600) * 30)
+    );
+
+    const percentScore = Math.round(
+      anatomyPct * 0.20 +
+      labsExpPct * 0.20 +
+      quizPct * 0.25 +
+      escapePct * 0.25 +
+      arcadePct * 0.10
+    );
+
+    return {
+      studentId: session.studentId,
+      name: session.name || "Spieler/in",
+      classCode: session.classCode || "",
+      percentScore: percentScore,
+      breakdown: {
+        anatomyPct: anatomyPct,
+        labsExpPct: labsExpPct,
+        quizPct: quizPct,
+        escapePct: escapePct,
+        arcadePct: arcadePct,
+        exploredCount: prog.exploredCount,
+        labsCount: prog.labsCount,
+        expCount: prog.expCount,
+        bestQuizScore: prog.bestQuizScore,
+        escapeStations: esc.stationsSolved,
+        escapeCompleted: esc.completed,
+        badgesCount: game.badgesCount,
+        xp: game.xp
+      },
+      activeTimeTotalSec: session.activeTimeTotalSec || 0,
+      activeTimeByTab: Object.assign({}, session.activeTimeByTab),
+      rank: game.rank,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function saveSnapshotLocally() {
+    if (!session.loggedIn || !session.studentId) return null;
+    const snap = computeSnapshot();
+    const prev = localStudents[session.studentId];
+    if (prev) {
+      snap.percentScore = Math.max(prev.percentScore || 0, snap.percentScore);
+      snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
+    }
+    localStudents[session.studentId] = snap;
+    saveLocalStudents();
+    return snap;
+  }
+
+  function syncNow() {
+    if (!session.loggedIn || !session.studentId) return Promise.resolve(false);
+    const snap = saveSnapshotLocally();
+    if (!snap || !window.location.protocol.startsWith("http")) {
+      return Promise.resolve(false);
+    }
+
+    return fetch("/api/stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(snap)
+    })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (json) {
+        return Boolean(json && json.ok);
+      })
+      .catch(function () {
+        return false;
+      });
+  }
+
+  function scheduleSync() {
+    if (!session.loggedIn) return;
+    if (syncTimeoutId) clearTimeout(syncTimeoutId);
+    syncTimeoutId = setTimeout(function () {
+      syncTimeoutId = null;
+      syncNow();
+    }, 1500);
+  }
+
+  /* ========================================================================
+     AKTIVE ZEITMESSUNG (NUR BEI AKTIVITÄT & SICHTBAREM TAB)
+     ======================================================================== */
+  function startActivityTracking() {
+    const bumpActivity = function () {
+      lastActivityMs = Date.now();
+    };
+    ["pointerdown", "keydown", "input", "scroll", "touchstart"].forEach(function (evt) {
+      window.addEventListener(evt, bumpActivity, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        saveSession();
+        syncNow();
+      } else {
+        lastActivityMs = Date.now();
+      }
+    });
+
+    setInterval(function () {
+      if (document.hidden || !session.loggedIn) return;
+      if (Date.now() - lastActivityMs > 60000) return;
+
+      const tabKey = TAB_LABELS[currentTab] ? currentTab : "lobby";
+      session.activeTimeByTab[tabKey] = (session.activeTimeByTab[tabKey] || 0) + 1;
+      session.activeTimeTotalSec = (session.activeTimeTotalSec || 0) + 1;
+
+      const liveTimeEl = document.getElementById("lobby-active-time");
+      if (liveTimeEl) liveTimeEl.textContent = formatDuration(session.activeTimeTotalSec);
+
+      tickCount += 1;
+      if (tickCount % 10 === 0) {
+        saveSession();
+        saveSnapshotLocally();
+      }
+      if (tickCount % 30 === 0) {
+        syncNow();
+      }
+    }, 1000);
+  }
+
+  function setActiveTab(tabName) {
+    if (currentTab !== tabName) {
+      currentTab = tabName;
+      lastActivityMs = Date.now();
+      saveSession();
+      scheduleSync();
+    }
+  }
+
+  /* ========================================================================
+     HEADER-SPIELERCHIP & IDENTITÄTS-SYNCHRONISATION
+     ======================================================================== */
+  function updateHeaderPlayerChip() {
+    const chipText = document.getElementById("header-player-name");
+    const chip = document.getElementById("header-player-chip");
+    if (!chipText || !chip) return;
+
+    if (session.loggedIn && session.name) {
+      chipText.textContent = session.classCode ? `${session.name} · ${session.classCode}` : session.name;
+      chip.classList.add("is-signed-in");
+    } else {
+      chipText.textContent = "Anmelden";
+      chip.classList.remove("is-signed-in");
+    }
+  }
+
+  function applyIdentityToGame() {
+    if (session.loggedIn && session.name && window.OpticLab.Game && window.OpticLab.Game.setPlayerIdentity) {
+      window.OpticLab.Game.setPlayerIdentity(session.name, session.classCode || "");
+    }
+    updateHeaderPlayerChip();
+  }
+
+  /* ========================================================================
+     LOBBY-ANSICHT (STARTSEITE)
+     ======================================================================== */
+  function renderLobby() {
+    const root = document.getElementById("lobby-root");
+    if (!root) return;
+
+    const snap = computeSnapshot();
+    const signedIn = session.loggedIn && Boolean(session.name);
+
+    const cards = [
+      {
+        tab: "explore",
+        icon: "👁️",
+        title: "Bau des Auges",
+        desc: "Interaktiver Längsschnitt mit 13 Bestandteilen & Zuordnungs-Übung",
+        stat: `${snap.breakdown.exploredCount} / 13 erkundet`
+      },
+      {
+        tab: "labs",
+        icon: "🔬",
+        title: "Optik-Versuche",
+        desc: "Akkommodation, Pupillenreflex & Brillengläser live steuern",
+        stat: `${snap.breakdown.labsCount} / 3 Modelle`
+      },
+      {
+        tab: "experiments",
+        icon: "⚡",
+        title: "Selbstversuche",
+        desc: "Blinden Fleck nachweisen & Farb-Nachbild (Zapfen-Ermüdung)",
+        stat: `${snap.breakdown.expCount} / 2 Versuche`
+      },
+      {
+        tab: "quiz",
+        icon: "📝",
+        title: "Wissenstest",
+        desc: "12 Prüfungsaufgaben Klasse 8 mit direkter Begründung",
+        stat: snap.breakdown.bestQuizScore !== null ? `Bestwert: ${snap.breakdown.bestQuizScore}/12` : "Noch offen"
+      },
+      {
+        tab: "escape",
+        icon: "🔐",
+        title: "Escape Room (Auge & Ohr)",
+        desc: "Smartphones, Kopfhörer, Lärm, Laser & Verkehr in 5 Stationen",
+        stat: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `Station ${snap.breakdown.escapeStations}/5`
+      },
+      {
+        tab: "arcade",
+        icon: "🏆",
+        title: "Spiele & Bestenlisten",
+        desc: "Brillen-Doktor, Lichtweg-Sprint, Online-Highscores & Abzeichen",
+        stat: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/9 Abzeichen`
+      }
+    ];
+
+    const cardsHtml = cards.map(function (c) {
+      return `
+        <button class="card lobby-mission-card" data-lobby-go="${c.tab}" type="button">
+          <div class="mission-top">
+            <span class="mission-icon" aria-hidden="true">${c.icon}</span>
+            <span class="status-pill status-neutral">${c.stat}</span>
+          </div>
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <span class="mission-cta">Öffnen →</span>
+        </button>
+      `;
+    }).join("");
+
+    root.innerHTML = `
+      <div class="card lobby-hero">
+        <div class="lobby-hero-intro">
+          <div class="lobby-emblem" aria-hidden="true">👁️‍🗨️</div>
+          <div>
+            <span class="eyebrow">Biologie Klasse 8 · Gymnasium Sachsen</span>
+            <h1 id="lobby-heading">Willkommen im SehLabor</h1>
+            <p class="section-lead">
+              Trage hier deinen <strong>Namen</strong> und deine persönliche <strong>4-stellige Schüler-PIN</strong> ein. Dein Name erscheint automatisch in allen Online-Bestenlisten und dein Lernstand wird für die Auswertung protokolliert.
+            </p>
+          </div>
+        </div>
+
+        <div class="lobby-auth-card ${signedIn ? "is-logged-in" : ""}">
+          ${signedIn ? `
+            <div class="lobby-signed-banner">
+              <div>
+                <span class="status-pill status-good">✓ Aktiv angemeldet</span>
+                <h2 style="margin-top:6px;">Hallo, ${escapeHtml(session.name)}${session.classCode ? ` (${escapeHtml(session.classCode)})` : ""}!</h2>
+                <p class="muted-note" style="margin:4px 0 0;">
+                  Gesamtscore: <strong>${snap.percentScore} %</strong> · Aktive Lernzeit: <strong id="lobby-active-time" class="mono-readout">${formatDuration(session.activeTimeTotalSec)}</strong>
+                </p>
+              </div>
+              <div class="lobby-signed-actions">
+                <button class="btn btn-primary" id="lobby-quick-start-btn" type="button">👁️ Direkt weiterlernen</button>
+                <button class="btn btn-secondary btn-sm" id="lobby-switch-btn" type="button">🔄 Name / PIN ändern</button>
+              </div>
+            </div>
+          ` : `
+            <div class="lobby-form-grid">
+              <div class="form-field">
+                <label for="lobby-name-input">Dein Vorname / Spitzname *</label>
+                <input type="text" id="lobby-name-input" class="search-input" maxlength="22" placeholder="z. B. Mia oder Lukas" value="${escapeHtml(session.name)}" autocomplete="off" />
+              </div>
+              <div class="form-field">
+                <label for="lobby-class-input">Klasse (optional)</label>
+                <input type="text" id="lobby-class-input" class="search-input" maxlength="10" placeholder="z. B. 8a" value="${escapeHtml(session.classCode)}" autocomplete="off" />
+              </div>
+              <div class="form-field">
+                <label for="lobby-pin-input">Deine 4-stellige PIN *</label>
+                <div class="pin-input-wrap">
+                  <input type="${pinVisible ? "text" : "password"}" id="lobby-pin-input" class="search-input mono-readout" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="z. B. 1234" autocomplete="off" />
+                  <button class="icon-btn" id="lobby-pin-toggle" type="button" aria-label="PIN ein- oder ausblenden">${pinVisible ? "🙈" : "👁️"}</button>
+                </div>
+              </div>
+            </div>
+            <div class="lobby-form-actions">
+              <button class="btn btn-primary btn-lg glow-btn" id="lobby-confirm-btn" type="button">🚀 Name &amp; PIN bestätigen — Los geht's!</button>
+              <span class="muted-note">Die PIN schützt deinen Spielstand auf einem geteilten Klassen-iPad.</span>
+            </div>
+            ${lobbyFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${lobbyFeedback}</div>` : ""}
+          `}
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 22px; margin-bottom: 14px;">
+        <div>
+          <span class="eyebrow">Lernbereiche &amp; Herausforderungen</span>
+          <h2>Wähle deine nächste Station</h2>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="lobby-teacher-btn" type="button">👩‍🏫 Lehrer-Statistik öffnen</button>
+      </div>
+
+      <div class="lobby-cards-grid stagger-grid">
+        ${cardsHtml}
+      </div>
+    `;
+
+    bindLobbyEvents();
+  }
+
+  function bindLobbyEvents() {
+    const confirmBtn = document.getElementById("lobby-confirm-btn");
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", function () {
+        const nameEl = document.getElementById("lobby-name-input");
+        const classEl = document.getElementById("lobby-class-input");
+        const pinEl = document.getElementById("lobby-pin-input");
+
+        const name = (nameEl ? nameEl.value : "").trim().slice(0, 22);
+        const classCode = (classEl ? classEl.value : "").replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "").trim().slice(0, 10);
+        const pin = (pinEl ? pinEl.value : "").replace(/\D/g, "").slice(0, 4);
+
+        if (name.length < 2) {
+          lobbyFeedback = "Bitte gib zuerst deinen Namen (mindestens 2 Zeichen) ein.";
+          renderLobby();
+          return;
+        }
+        if (pin.length !== 4) {
+          lobbyFeedback = "Bitte lege eine genau 4-stellige Zahlen-PIN fest (z. B. 1234).";
+          renderLobby();
+          return;
+        }
+
+        const newId = computeStudentId(name, classCode, pin);
+        const existingLocal = localStudents[newId];
+
+        session.studentId = newId;
+        session.name = name;
+        session.classCode = classCode;
+        session.pinHash = fnv1aHash(pin);
+        session.loggedIn = true;
+
+        if (existingLocal && existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
+          session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
+          if (existingLocal.activeTimeByTab) {
+            session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+          }
+        }
+
+        lobbyFeedback = "";
+        lastActivityMs = Date.now();
+        saveSession();
+        applyIdentityToGame();
+        syncNow();
+
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound("correct");
+          window.OpticLab.Game.showToast("👋", `Willkommen, ${name}!`, "Dein Profil ist aktiv – viel Erfolg im SehLabor!");
+        }
+        renderLobby();
+      });
+    }
+
+    const pinToggle = document.getElementById("lobby-pin-toggle");
+    if (pinToggle) {
+      pinToggle.addEventListener("click", function () {
+        pinVisible = !pinVisible;
+        const pinInput = document.getElementById("lobby-pin-input");
+        if (pinInput) pinInput.type = pinVisible ? "text" : "password";
+        pinToggle.textContent = pinVisible ? "🙈" : "👁️";
+      });
+    }
+
+    const switchBtn = document.getElementById("lobby-switch-btn");
+    if (switchBtn) {
+      switchBtn.addEventListener("click", function () {
+        syncNow();
+        session.loggedIn = false;
+        session.studentId = "";
+        session.pinHash = "";
+        session.activeTimeTotalSec = 0;
+        session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 };
+        saveSession();
+        updateHeaderPlayerChip();
+        renderLobby();
+      });
+    }
+
+    const quickBtn = document.getElementById("lobby-quick-start-btn");
+    if (quickBtn) {
+      quickBtn.addEventListener("click", function () {
+        if (typeof window.OpticLab.switchTab === "function") {
+          window.OpticLab.switchTab("explore");
+        }
+      });
+    }
+
+    const teacherBtn = document.getElementById("lobby-teacher-btn");
+    if (teacherBtn) {
+      teacherBtn.addEventListener("click", function () {
+        if (typeof window.OpticLab.switchTab === "function") {
+          window.OpticLab.switchTab("teacher");
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-lobby-go]").forEach(function (card) {
+      card.addEventListener("click", function () {
+        const target = card.getAttribute("data-lobby-go");
+        if (typeof window.OpticLab.switchTab === "function") {
+          window.OpticLab.switchTab(target);
+        }
+      });
+    });
+  }
+
+  /* ========================================================================
+     LEHRER-STATISTIK (PIN-GESCHÜTZTES AUSWERTUNGS-DASHBOARD)
+     ======================================================================== */
+  function fetchTeacherStats(silent) {
+    saveSnapshotLocally();
+    if (!window.location.protocol.startsWith("http")) {
+      serverStatsOnline = false;
+      renderTeacherView();
+      return Promise.resolve(false);
+    }
+
+    const qs = teacherClassFilter ? `?classCode=${encodeURIComponent(teacherClassFilter)}` : "";
+    return fetch("/api/stats" + qs, { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (json && json.mode === "online" && Array.isArray(json.students)) {
+          serverStatsOnline = true;
+          serverStudents = json.students;
+          renderTeacherView();
+          if (!silent && window.OpticLab.Game) {
+            window.OpticLab.Game.showToast("📊", "Statistik aktualisiert", `${serverStudents.length} Schülerdatensätze geladen.`);
+          }
+          return true;
+        }
+        throw new Error("Ungültige Antwort");
+      })
+      .catch(function () {
+        serverStatsOnline = false;
+        renderTeacherView();
+        return false;
+      });
+  }
+
+  function getMergedStudentsList() {
+    const map = {};
+    Object.keys(localStudents).forEach(function (id) {
+      map[id] = localStudents[id];
+    });
+    if (serverStatsOnline && Array.isArray(serverStudents)) {
+      serverStudents.forEach(function (s) {
+        map[s.studentId] = s;
+      });
+    }
+
+    let list = Object.keys(map).map(function (id) { return map[id]; });
+    const normFilter = teacherClassFilter.trim().toLowerCase();
+    if (normFilter && normFilter !== "alle") {
+      list = list.filter(function (s) {
+        return typeof s.classCode === "string" && s.classCode.toLowerCase() === normFilter;
+      });
+    }
+
+    list.sort(function (a, b) {
+      if (teacherSort === "time_desc") {
+        return (b.activeTimeTotalSec || 0) - (a.activeTimeTotalSec || 0);
+      }
+      if (teacherSort === "name_asc") {
+        return String(a.name || "").localeCompare(String(b.name || ""), "de");
+      }
+      if (teacherSort === "recent") {
+        return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+      }
+      if ((b.percentScore || 0) !== (a.percentScore || 0)) {
+        return (b.percentScore || 0) - (a.percentScore || 0);
+      }
+      return (b.activeTimeTotalSec || 0) - (a.activeTimeTotalSec || 0);
+    });
+
+    return list;
+  }
+
+  function exportTeacherCSV(students) {
+    const headers = [
+      "Schüler", "Klasse", "Gesamtscore (%)",
+      "Aufbau (%)", "Optik/Versuche (%)", "Wissenstest (%)", "Escape Room (%)", "Spiele (%)",
+      "Aktive Zeit Gesamt (Min)", "Zeit Lobby (Sek)", "Zeit Aufbau (Sek)", "Zeit Optik (Sek)",
+      "Zeit Selbstversuche (Sek)", "Zeit Wissenstest (Sek)", "Zeit Escape Room (Sek)",
+      "Zeit Spiele (Sek)", "Zeit Lernübersicht (Sek)", "EP", "Abzeichen", "Letzte Aktivität"
+    ];
+
+    const csvCell = function (val) {
+      const s = String(val === null || val === undefined ? "" : val).replace(/"/g, '""');
+      return `"${s}"`;
+    };
+
+    const rows = students.map(function (s) {
+      const b = s.breakdown || {};
+      const t = s.activeTimeByTab || {};
+      const mins = ((s.activeTimeTotalSec || 0) / 60).toFixed(1).replace(".", ",");
+      return [
+        s.name || "Spieler/in",
+        s.classCode || "",
+        s.percentScore || 0,
+        b.anatomyPct || 0,
+        b.labsExpPct || 0,
+        b.quizPct || 0,
+        b.escapePct || 0,
+        b.arcadePct || 0,
+        mins,
+        t.lobby || 0,
+        t.explore || 0,
+        t.labs || 0,
+        t.experiments || 0,
+        t.quiz || 0,
+        t.escape || 0,
+        t.arcade || 0,
+        t.study || 0,
+        b.xp || 0,
+        b.badgesCount || 0,
+        s.updatedAt ? new Date(s.updatedAt).toLocaleString("de-DE") : ""
+      ].map(csvCell).join(";");
+    });
+
+    const csvContent = "\uFEFF" + headers.map(csvCell).join(";") + "\r\n" + rows.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sehlabor-lehrerstatistik.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function renderTeacherView() {
+    const root = document.getElementById("teacher-root");
+    if (!root) return;
+
+    if (!teacherUnlocked) {
+      root.innerHTML = `
+        <div class="card teacher-lock-card">
+          <span class="eyebrow">Geschützter Bereich für Lehrkräfte</span>
+          <h2>🔒 Lehrer-Statistik entsperren</h2>
+          <p class="section-lead" style="margin-bottom: 14px;">
+            Hier sehen Sie den differenzierten Gesamt-Prozentscore, alle Teilkompetenzen sowie die protokollierten aktiven Lernzeiten je App-Bereich für jede Schülerin und jeden Schüler.
+          </p>
+          <div class="teacher-pin-row">
+            <input type="password" id="teacher-pin-input" class="search-input mono-readout" inputmode="numeric" maxlength="10" placeholder="Lehrer-PIN eingeben..." />
+            <button class="btn btn-primary" id="teacher-unlock-btn" type="button">🔓 Entsperren</button>
+          </div>
+          <p class="muted-note" style="margin-top: 10px;">Standard-PIN bei Auslieferung: <code>8888</code> (kann nach dem Login geändert werden).</p>
+          ${teacherFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${teacherFeedback}</div>` : ""}
+        </div>
+      `;
+
+      const unlockBtn = document.getElementById("teacher-unlock-btn");
+      const pinInput = document.getElementById("teacher-pin-input");
+      const tryUnlock = function () {
+        const entered = (pinInput ? pinInput.value : "").trim();
+        if (entered === getTeacherPin()) {
+          teacherUnlocked = true;
+          teacherFeedback = "";
+          if (window.OpticLab.Game) window.OpticLab.Game.playSound("correct");
+          fetchTeacherStats(true);
+        } else {
+          teacherFeedback = "Falsche Lehrer-PIN. Bitte erneut versuchen (Standard: 8888).";
+          if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
+          renderTeacherView();
+        }
+      };
+      if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+      if (pinInput) {
+        pinInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") tryUnlock();
+        });
+      }
+      return;
+    }
+
+    const students = getMergedStudentsList();
+    const count = students.length;
+    const avgScore = count > 0
+      ? Math.round(students.reduce(function (sum, s) { return sum + (s.percentScore || 0); }, 0) / count)
+      : 0;
+    const avgTime = count > 0
+      ? Math.round(students.reduce(function (sum, s) { return sum + (s.activeTimeTotalSec || 0); }, 0) / count)
+      : 0;
+    const escapeSolvedCount = students.filter(function (s) {
+      return s.breakdown && s.breakdown.escapeCompleted;
+    }).length;
+    const escapeRate = count > 0 ? Math.round((escapeSolvedCount / count) * 100) : 0;
+
+    const rowsHtml = students.length === 0
+      ? `<tr><td colspan="7" style="text-align:center; padding: 24px;" class="muted-note">Noch keine Schülerdatensätze vorhanden. Schülerinnen und Schüler müssen sich zuerst in der Lobby anmelden.</td></tr>`
+      : students.map(function (s) {
+          const b = s.breakdown || {};
+          const t = s.activeTimeByTab || {};
+          const pct = s.percentScore || 0;
+          const scoreCls = pct >= 80 ? "score-high" : pct >= 50 ? "score-mid" : "score-low";
+          const isExpanded = !!expandedRows[s.studentId];
+
+          const timePills = Object.keys(TAB_LABELS).map(function (tabKey) {
+            return `<div class="time-chip"><span>${TAB_LABELS[tabKey]}</span><strong class="mono-readout">${formatDuration(t[tabKey] || 0)}</strong></div>`;
+          }).join("");
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(s.name)}</strong>
+                ${s.classCode ? `<span class="class-pill">${escapeHtml(s.classCode)}</span>` : ""}
+                <div class="muted-note" style="font-size:0.74rem;">${escapeHtml(s.rank || "Augen-Neuling")} · ${b.xp || 0} EP</div>
+              </td>
+              <td>
+                <div class="score-cell">
+                  <span class="score-badge ${scoreCls}">${pct} %</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill ${scoreCls}" style="width:${pct}%"></div></div>
+                </div>
+              </td>
+              <td><strong>${b.anatomyPct || 0} %</strong><div class="muted-note">${b.exploredCount || 0}/13 Teile</div></td>
+              <td><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/5 Labor</div></td>
+              <td><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></td>
+              <td><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></td>
+              <td>
+                <div class="time-cell">
+                  <strong class="mono-readout">${formatDuration(s.activeTimeTotalSec || 0)}</strong>
+                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "⏱️ Zeiten"}</button>
+                </div>
+              </td>
+            </tr>
+            ${isExpanded ? `
+              <tr class="teacher-detail-row">
+                <td colspan="7">
+                  <div class="time-breakdown-grid">${timePills}</div>
+                </td>
+              </tr>
+            ` : ""}
+          `;
+        }).join("");
+
+    root.innerHTML = `
+      <div class="card teacher-toolbar-card no-print">
+        <div class="scores-status-group">
+          <span class="status-pill ${serverStatsOnline ? "status-good" : "status-neutral"}">
+            ${serverStatsOnline ? "🌐 Live-Serverdaten (Vercel Blob)" : "💾 Lokale Gerätedaten"}
+          </span>
+          <input type="text" id="teacher-class-filter" class="search-input class-filter-input" maxlength="10" placeholder="Klasse filtern (z. B. 8a)" value="${escapeHtml(teacherClassFilter)}" />
+          <select id="teacher-sort-select" class="search-input" style="min-width:170px;">
+            <option value="score_desc" ${teacherSort === "score_desc" ? "selected" : ""}>Sortierung: Prozentscore ↓</option>
+            <option value="time_desc" ${teacherSort === "time_desc" ? "selected" : ""}>Sortierung: Aktive Zeit ↓</option>
+            <option value="name_asc" ${teacherSort === "name_asc" ? "selected" : ""}>Sortierung: Name A–Z</option>
+            <option value="recent" ${teacherSort === "recent" ? "selected" : ""}>Sortierung: Zuletzt aktiv</option>
+          </select>
+        </div>
+        <div class="scores-filter-group">
+          <button class="btn btn-secondary btn-sm" id="teacher-refresh-btn" type="button">🔄 Aktualisieren</button>
+          <button class="btn btn-primary btn-sm" id="teacher-csv-btn" type="button">📥 CSV-Export</button>
+          <button class="btn btn-secondary btn-sm" id="teacher-print-btn" type="button">🖨️ Drucken</button>
+          <button class="btn btn-ghost btn-sm" id="teacher-change-pin-btn" type="button">🔑 PIN ändern</button>
+          <button class="btn btn-ghost btn-sm" id="teacher-lock-btn" type="button">🔒 Sperren</button>
+        </div>
+      </div>
+
+      <div class="teacher-kpi-grid stagger-grid">
+        <div class="card kpi-card">
+          <span>Erfasste Schüler</span>
+          <strong>${count}</strong>
+        </div>
+        <div class="card kpi-card">
+          <span>Ø Gesamt-Prozentscore</span>
+          <strong>${avgScore} %</strong>
+        </div>
+        <div class="card kpi-card">
+          <span>Ø Aktive Lernzeit</span>
+          <strong class="mono-readout">${formatDuration(avgTime)}</strong>
+        </div>
+        <div class="card kpi-card">
+          <span>Escape-Room gelöst</span>
+          <strong>${escapeRate} %</strong>
+        </div>
+      </div>
+
+      <div class="card teacher-table-wrap">
+        <p class="muted-note" style="margin: 0 0 10px;">
+          <strong>Berechnung des Gesamt-Prozentscores:</strong> 20 % Bau des Auges · 20 % Optik &amp; Selbstversuche · 25 % Wissenstest · 25 % Escape Room · 10 % Spiele &amp; Abzeichen.
+        </p>
+        <table class="study-table teacher-table">
+          <thead>
+            <tr>
+              <th>Schüler / Klasse</th>
+              <th>Gesamtscore</th>
+              <th>Aufbau</th>
+              <th>Optik &amp; Labor</th>
+              <th>Wissenstest</th>
+              <th>Escape Room</th>
+              <th>Aktive Zeit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    bindTeacherDashboardEvents(students);
+  }
+
+  function bindTeacherDashboardEvents(students) {
+    const filterInput = document.getElementById("teacher-class-filter");
+    if (filterInput) {
+      filterInput.addEventListener("input", function () {
+        teacherClassFilter = filterInput.value.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "");
+        if (window.location.protocol.startsWith("http")) {
+          fetchTeacherStats(true);
+        } else {
+          renderTeacherView();
+        }
+      });
+    }
+
+    const sortSel = document.getElementById("teacher-sort-select");
+    if (sortSel) {
+      sortSel.addEventListener("change", function () {
+        teacherSort = sortSel.value;
+        renderTeacherView();
+      });
+    }
+
+    const refreshBtn = document.getElementById("teacher-refresh-btn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () { fetchTeacherStats(false); });
+    }
+
+    const csvBtn = document.getElementById("teacher-csv-btn");
+    if (csvBtn) {
+      csvBtn.addEventListener("click", function () { exportTeacherCSV(students); });
+    }
+
+    const printBtn = document.getElementById("teacher-print-btn");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () { window.print(); });
+    }
+
+    const changePinBtn = document.getElementById("teacher-change-pin-btn");
+    if (changePinBtn) {
+      changePinBtn.addEventListener("click", function () {
+        const nextPin = prompt("Neue Lehrer-PIN eingeben (mindestens 4 Zeichen):", "");
+        if (nextPin && nextPin.trim().length >= 4) {
+          setTeacherPin(nextPin.trim());
+          if (window.OpticLab.Game) {
+            window.OpticLab.Game.showToast("🔑", "Lehrer-PIN geändert", "Die neue PIN ist ab sofort auf diesem Gerät aktiv.");
+          }
+        }
+      });
+    }
+
+    const lockBtn = document.getElementById("teacher-lock-btn");
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function () {
+        teacherUnlocked = false;
+        renderTeacherView();
+      });
+    }
+
+    document.querySelectorAll("[data-toggle-detail]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-toggle-detail");
+        expandedRows[id] = !expandedRows[id];
+        renderTeacherView();
+      });
+    });
+  }
+
+  function init() {
+    loadState();
+    applyIdentityToGame();
+    renderLobby();
+    renderTeacherView();
+    startActivityTracking();
+    if (session.loggedIn) {
+      scheduleSync();
+    }
+  }
+
+  return {
+    init: init,
+    renderLobby: renderLobby,
+    renderTeacherView: renderTeacherView,
+    fetchTeacherStats: fetchTeacherStats,
+    setActiveTab: setActiveTab,
+    scheduleSync: scheduleSync,
+    syncNow: syncNow
+  };
+})();

@@ -10,7 +10,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>SehLabor — Auge, Ohr &amp; Sinnesschutz | Biologie Klasse 8</title>
-  <link rel="stylesheet" href="css/styles.css?v=de6" />
+  <link rel="stylesheet" href="css/styles.css?v=de7" />
 </head>
 
 <body>
@@ -36,7 +36,11 @@
       </div>
 
       <nav class="main-nav" aria-label="Lernbereiche">
-        <button class="nav-btn is-active" data-tab="explore" aria-current="page">
+        <button class="nav-btn is-active" data-tab="lobby" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>Lobby</span>
+        </button>
+        <button class="nav-btn" data-tab="explore">
           <span class="nav-icon" aria-hidden="true">👁️</span>
           <span>Bau des Auges</span>
         </button>
@@ -67,6 +71,11 @@
       </nav>
 
       <div class="header-actions">
+        <button class="player-chip" id="header-player-chip" type="button" title="Schüler-Profil &amp; Lobby öffnen">
+          <span aria-hidden="true">👤</span>
+          <span id="header-player-name">Anmelden</span>
+        </button>
+
         <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
 
         <button class="xp-pill" id="xp-rank-pill" type="button" title="Erfahrungspunkte, Rang &amp; Spiele öffnen">
@@ -96,9 +105,16 @@
 
   <main id="main-content" class="main-container">
     <!-- =================================================================
+         BEREICH 0: START-LOBBY (NAME, PIN & MISSIONS-ÜBERSICHT)
+         ================================================================= -->
+    <section id="tab-lobby" class="tab-panel is-active" aria-labelledby="lobby-heading">
+      <div id="lobby-root"></div>
+    </section>
+
+    <!-- =================================================================
          BEREICH 1: BAU DES AUGES & ZUORDNUNGS-ÜBUNG
          ================================================================= -->
-    <section id="tab-explore" class="tab-panel is-active" aria-labelledby="explore-heading">
+    <section id="tab-explore" class="tab-panel" aria-labelledby="explore-heading">
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 1 · Bau &amp; Funktion</span>
@@ -699,24 +715,44 @@
         <div class="glossary-grid" id="glossary-grid"></div>
       </div>
     </section>
+
+    <!-- =================================================================
+         BEREICH 6: LEHRER-STATISTIK (PIN-GESCHÜTZT)
+         ================================================================= -->
+    <section id="tab-teacher" class="tab-panel" aria-labelledby="teacher-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Auswertung · Biologie Klasse 8</span>
+          <h1 id="teacher-heading">Lehrer-Statistik &amp; Lernzeit-Protokoll</h1>
+          <p class="section-lead">
+            Differenzierter Prozentscore je Kompetenzbereich und protokollierte aktive Lernzeit für jede Schülerin und jeden Schüler.
+          </p>
+        </div>
+      </div>
+      <div id="teacher-root"></div>
+    </section>
   </main>
 
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast-container" aria-live="polite"></div>
 
   <footer class="site-footer no-print">
-    <p>SehLabor · Interaktive Lernanwendung Biologie Klasse 8 · Dein Lernstand wird lokal im Browser gespeichert.</p>
+    <div class="footer-inner">
+      <p><strong>© 2026 BitApps</strong> · SehLabor — Interaktive Lernanwendung Biologie Klasse 8 (Auge, Ohr &amp; Sinnesschutz)</p>
+      <button class="btn btn-ghost btn-sm" id="footer-teacher-link" type="button">👩‍🏫 Lehrer-Statistik</button>
+    </div>
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de6"></script>
-  <script src="js/gamification.js?v=de6"></script>
-  <script src="js/anatomy.js?v=de6"></script>
-  <script src="js/labs.js?v=de6"></script>
-  <script src="js/experiments.js?v=de6"></script>
-  <script src="js/quiz.js?v=de6"></script>
-  <script src="js/escaperoom.js?v=de6"></script>
-  <script src="js/app.js?v=de6"></script>
+  <script src="js/data.js?v=de7"></script>
+  <script src="js/gamification.js?v=de7"></script>
+  <script src="js/anatomy.js?v=de7"></script>
+  <script src="js/labs.js?v=de7"></script>
+  <script src="js/experiments.js?v=de7"></script>
+  <script src="js/quiz.js?v=de7"></script>
+  <script src="js/escaperoom.js?v=de7"></script>
+  <script src="js/lobby.js?v=de7"></script>
+  <script src="js/app.js?v=de7"></script>
 </body>
 
 </html>

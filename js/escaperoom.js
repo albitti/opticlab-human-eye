@@ -7,6 +7,28 @@ window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.EscapeRoom = (function () {
   const TARGET_CODE = "26485";
+  const ESCAPE_PROGRESS_KEY = "sehlabor_escape_progress_v1";
+
+  let savedEscapeProgress = { stationsSolved: 0, completed: false };
+  try {
+    const rawEsc = localStorage.getItem(ESCAPE_PROGRESS_KEY);
+    if (rawEsc) {
+      const parsedEsc = JSON.parse(rawEsc);
+      if (parsedEsc && typeof parsedEsc === "object") {
+        savedEscapeProgress = Object.assign(savedEscapeProgress, parsedEsc);
+      }
+    }
+  } catch (e) {
+    // Speicherzugriff nicht verfügbar
+  }
+
+  function persistEscapeProgress() {
+    try {
+      localStorage.setItem(ESCAPE_PROGRESS_KEY, JSON.stringify(savedEscapeProgress));
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
 
   const S1_OPTIONS = [
     {
@@ -194,9 +216,17 @@ window.OpticLab.EscapeRoom = (function () {
 
   function unlockDigit(idx, digit) {
     state.digits[idx] = digit;
+    const solvedCount = state.digits.filter(function (d) { return d !== null; }).length;
+    if (solvedCount > savedEscapeProgress.stationsSolved) {
+      savedEscapeProgress.stationsSolved = solvedCount;
+      persistEscapeProgress();
+    }
     if (window.OpticLab.Game) {
       window.OpticLab.Game.playSound("combo");
       window.OpticLab.Game.addXP(20, `escape_station_${idx + 1}`);
+    }
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
     }
   }
 
@@ -592,6 +622,9 @@ window.OpticLab.EscapeRoom = (function () {
       Math.round(1500 + speedBonus - state.mistakes * 60 - state.hintsUsed * 40)
     );
     const timeStr = formatTime(state.elapsedSec);
+    savedEscapeProgress.stationsSolved = 5;
+    savedEscapeProgress.completed = true;
+    persistEscapeProgress();
 
     let hs = null;
     if (window.OpticLab.Game) {
@@ -605,6 +638,9 @@ window.OpticLab.EscapeRoom = (function () {
       window.OpticLab.Game.unlockBadge("escape_hero");
       window.OpticLab.Game.playSound("fanfare");
       window.OpticLab.Game.launchConfetti();
+    }
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
     }
 
     state.lastResult = { points: points, timeStr: timeStr, hs: hs };
@@ -883,5 +919,13 @@ window.OpticLab.EscapeRoom = (function () {
     }
   }
 
-  return { init: init };
+  return {
+    init: init,
+    getProgressSummary: function () {
+      return {
+        stationsSolved: savedEscapeProgress.stationsSolved || 0,
+        completed: Boolean(savedEscapeProgress.completed)
+      };
+    }
+  };
 })();

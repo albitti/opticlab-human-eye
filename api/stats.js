@@ -1,0 +1,231 @@
+import { get, put } from '@vercel/blob';
+import { metric } from '@vercel/functions';
+
+const STATS_PATH = 'stats/students-v1.json';
+const MAX_STUDENTS = 250;
+const VALID_TABS = ['lobby', 'explore', 'labs', 'experiments', 'quiz', 'escape', 'arcade', 'study'];
+
+function sanitizeText(value, maxLen, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+  const cleaned = value
+    .replace(/[<>&"'\x00-\x1F\x7F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return fallback;
+  return cleaned.slice(0, maxLen);
+}
+
+function sanitizeClassCode(value) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, '')
+    .trim()
+    .slice(0, 10);
+}
+
+function sanitizeStudentId(value) {
+  if (typeof value !== 'string') return '';
+  const cleaned = value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+  return cleaned.length >= 4 ? cleaned : '';
+}
+
+function clampInt(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function sanitizeBreakdown(raw) {
+  const b = raw && typeof raw === 'object' ? raw : {};
+  return {
+    anatomyPct: clampInt(b.anatomyPct, 0, 100),
+    labsExpPct: clampInt(b.labsExpPct, 0, 100),
+    quizPct: clampInt(b.quizPct, 0, 100),
+    escapePct: clampInt(b.escapePct, 0, 100),
+    arcadePct: clampInt(b.arcadePct, 0, 100),
+    exploredCount: clampInt(b.exploredCount, 0, 13),
+    labsCount: clampInt(b.labsCount, 0, 3),
+    expCount: clampInt(b.expCount, 0, 2),
+    bestQuizScore: b.bestQuizScore === null || b.bestQuizScore === undefined ? null : clampInt(b.bestQuizScore, 0, 12),
+    escapeStations: clampInt(b.escapeStations, 0, 5),
+    escapeCompleted: Boolean(b.escapeCompleted),
+    badgesCount: clampInt(b.badgesCount, 0, 9),
+    xp: clampInt(b.xp, 0, 100000),
+  };
+}
+
+function sanitizeTimeByTab(raw) {
+  const t = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  VALID_TABS.forEach((tab) => {
+    out[tab] = clampInt(t[tab], 0, 86400);
+  });
+  return out;
+}
+
+async function readStudents() {
+  try {
+    const result = await get(STATS_PATH, {
+      access: 'private',
+      useCache: false,
+    });
+    if (!result || result.statusCode !== 200 || !result.stream) {
+      return [];
+    }
+    const parsed = await new Response(result.stream).json();
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    if (error && (error.name === 'BlobNotFoundError' || error.status === 404)) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+async function writeStudents(students) {
+  await put(STATS_PATH, JSON.stringify(students), {
+    access: 'private',
+    contentType: 'application/json',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
+}
+
+export async function GET(request) {
+  const startedAt = performance.now();
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const classFilter = sanitizeClassCode(searchParams.get('classCode') || '').toLowerCase();
+
+    let students = await readStudents();
+    if (classFilter && classFilter !== 'alle') {
+      students = students.filter(
+        (s) => typeof s.classCode === 'string' && s.classCode.toLowerCase() === classFilter
+      );
+    }
+
+    students.sort((a, b) => {
+      if ((b.percentScore || 0) !== (a.percentScore || 0)) {
+        return (b.percentScore || 0) - (a.percentScore || 0);
+      }
+      return (b.activeTimeTotalSec || 0) - (a.activeTimeTotalSec || 0);
+    });
+
+    metric('stats.read', 1, { outcome: 'success' });
+    return Response.json(
+      {
+        mode: 'online',
+        storage: 'vercel-blob',
+        students,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (error) {
+    console.error('Fehler beim Laden der Lehrer-Statistik:', error);
+    metric('stats.read', 1, { outcome: 'error' });
+    return Response.json(
+      { error: 'Statistik konnte nicht geladen werden.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
+  } finally {
+    metric('stats.duration_ms', performance.now() - startedAt, { operation: 'get' });
+  }
+}
+
+export async function POST(request) {
+  const startedAt = performance.now();
+
+  try {
+    const body = await request.json();
+    const studentId = sanitizeStudentId(body?.studentId);
+    if (!studentId) {
+      metric('stats.sync', 1, { outcome: 'invalid' });
+      return Response.json(
+        { error: 'Ungültige Schüler-ID.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const incoming = {
+      studentId,
+      name: sanitizeText(body?.name, 22, 'Spieler/in'),
+      classCode: sanitizeClassCode(body?.classCode || ''),
+      percentScore: clampInt(body?.percentScore, 0, 100),
+      breakdown: sanitizeBreakdown(body?.breakdown),
+      activeTimeTotalSec: clampInt(body?.activeTimeTotalSec, 0, 86400),
+      activeTimeByTab: sanitizeTimeByTab(body?.activeTimeByTab),
+      rank: sanitizeText(body?.rank, 32, 'Augen-Neuling'),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const students = await readStudents();
+    const idx = students.findIndex((s) => s.studentId === studentId);
+
+    let savedStudent = incoming;
+    if (idx >= 0) {
+      const prev = students[idx];
+      const prevBd = sanitizeBreakdown(prev.breakdown);
+      const prevTime = sanitizeTimeByTab(prev.activeTimeByTab);
+      const mergedTime = {};
+      VALID_TABS.forEach((tab) => {
+        mergedTime[tab] = Math.max(prevTime[tab] || 0, incoming.activeTimeByTab[tab] || 0);
+      });
+
+      const bestQuiz =
+        prevBd.bestQuizScore === null
+          ? incoming.breakdown.bestQuizScore
+          : incoming.breakdown.bestQuizScore === null
+            ? prevBd.bestQuizScore
+            : Math.max(prevBd.bestQuizScore, incoming.breakdown.bestQuizScore);
+
+      savedStudent = {
+        studentId,
+        name: incoming.name,
+        classCode: incoming.classCode || prev.classCode || '',
+        percentScore: Math.max(prev.percentScore || 0, incoming.percentScore),
+        breakdown: {
+          anatomyPct: Math.max(prevBd.anatomyPct, incoming.breakdown.anatomyPct),
+          labsExpPct: Math.max(prevBd.labsExpPct, incoming.breakdown.labsExpPct),
+          quizPct: Math.max(prevBd.quizPct, incoming.breakdown.quizPct),
+          escapePct: Math.max(prevBd.escapePct, incoming.breakdown.escapePct),
+          arcadePct: Math.max(prevBd.arcadePct, incoming.breakdown.arcadePct),
+          exploredCount: Math.max(prevBd.exploredCount, incoming.breakdown.exploredCount),
+          labsCount: Math.max(prevBd.labsCount, incoming.breakdown.labsCount),
+          expCount: Math.max(prevBd.expCount, incoming.breakdown.expCount),
+          bestQuizScore: bestQuiz,
+          escapeStations: Math.max(prevBd.escapeStations, incoming.breakdown.escapeStations),
+          escapeCompleted: prevBd.escapeCompleted || incoming.breakdown.escapeCompleted,
+          badgesCount: Math.max(prevBd.badgesCount, incoming.breakdown.badgesCount),
+          xp: Math.max(prevBd.xp, incoming.breakdown.xp),
+        },
+        activeTimeTotalSec: Math.max(prev.activeTimeTotalSec || 0, incoming.activeTimeTotalSec),
+        activeTimeByTab: mergedTime,
+        rank: incoming.rank,
+        updatedAt: incoming.updatedAt,
+      };
+      students[idx] = savedStudent;
+    } else {
+      students.push(incoming);
+    }
+
+    students.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    const trimmed = students.slice(0, MAX_STUDENTS);
+    await writeStudents(trimmed);
+
+    metric('stats.sync', 1, { outcome: 'success' });
+    return Response.json(
+      { ok: true, student: savedStudent },
+      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (error) {
+    console.error('Fehler beim Speichern der Schüler-Statistik:', error);
+    metric('stats.sync', 1, { outcome: 'error' });
+    return Response.json(
+      { error: 'Statistik konnte nicht gespeichert werden.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
+  } finally {
+    metric('stats.duration_ms', performance.now() - startedAt, { operation: 'post' });
+  }
+}

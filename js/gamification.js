@@ -354,6 +354,9 @@ window.OpticLab.Game = (function () {
           fetchServerHighscores(true);
         } else {
           renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
         }
       });
     }
@@ -372,6 +375,9 @@ window.OpticLab.Game = (function () {
           data.highscores = { escape: [], clinic: [], lightpath: [], anatomy: [], quiz: [] };
           save();
           renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
           showToast("🗑️", "Lokale Bestenlisten geleert", "Geräte-Einträge wurden zurückgesetzt.");
         }
       });
@@ -422,13 +428,54 @@ window.OpticLab.Game = (function () {
     save();
     updateHeaderUI();
     renderHeroStats();
+    spawnFloatingXP(amount);
 
     if (newRank.minXP > oldRank.minXP) {
       playSound("fanfare");
       launchConfetti();
       showToast(newRank.icon, "Neuer Rang erreicht!", `Du bist jetzt ${newRank.name} (${data.xp} EP)`);
     }
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
     return true;
+  }
+
+  function spawnFloatingXP(amount) {
+    const pill = document.getElementById("xp-rank-pill");
+    if (!pill) return;
+    const rect = pill.getBoundingClientRect();
+    const pop = document.createElement("div");
+    pop.className = "floating-xp-pop";
+    pop.textContent = `+${amount} EP`;
+    pop.style.left = Math.max(12, rect.left + rect.width / 2 - 24) + "px";
+    pop.style.top = (rect.bottom + 4) + "px";
+    document.body.appendChild(pop);
+    setTimeout(function () {
+      if (pop.parentNode) pop.parentNode.removeChild(pop);
+    }, 1050);
+  }
+
+  function setPlayerIdentity(name, classCode) {
+    const cleanName = String(name || "").trim().slice(0, 22) || "Spieler/in";
+    const cleanClass = String(classCode || "").replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "").trim().slice(0, 10);
+    data.playerName = cleanName;
+    data.classCode = cleanClass;
+    save();
+
+    const nameEl = document.getElementById("player-name-input");
+    const classEl = document.getElementById("player-class-input");
+    if (nameEl) nameEl.value = cleanName;
+    if (classEl) classEl.value = cleanClass;
+    renderLeaderboards();
+  }
+
+  function getStatsSummary() {
+    return {
+      xp: data.xp,
+      rank: getRankForXP(data.xp).current.name,
+      badgesCount: data.badges.length
+    };
   }
 
   function recordStreak(streak) {
@@ -454,6 +501,9 @@ window.OpticLab.Game = (function () {
     addXP(badge.xp);
     renderBadgesGrid();
     renderHeroStats();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
     return true;
   }
 
@@ -491,6 +541,9 @@ window.OpticLab.Game = (function () {
       serverOnline = false;
       updateServerBadge();
       renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
       return Promise.resolve(false);
     }
 
@@ -506,6 +559,9 @@ window.OpticLab.Game = (function () {
           serverBoards = json.boards;
           updateServerBadge();
           renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
           if (!silent) {
             playSound("tick");
             showToast("🌐", "Bestenliste aktualisiert", "Aktuelle Server-Rekorde geladen.");
@@ -518,6 +574,9 @@ window.OpticLab.Game = (function () {
         serverOnline = false;
         updateServerBadge();
         renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
         if (!silent) {
           showToast("💾", "Offline-Modus", "Server nicht erreichbar – zeige lokale Geräte-Rekorde.");
         }
@@ -562,6 +621,9 @@ window.OpticLab.Game = (function () {
     }
 
     renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
 
     // Server-Synchronisation im Hintergrund (Vercel Function + Blob)
     if (window.location.protocol.startsWith("http")) {
@@ -787,6 +849,9 @@ window.OpticLab.Game = (function () {
     if (!clinicState.running) renderClinicStartScreen();
     if (!lightState.running) renderLightPathStartScreen();
     renderLeaderboards();
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
     renderBadgesGrid();
   }
 
@@ -1272,6 +1337,8 @@ window.OpticLab.Game = (function () {
     checkProgressBadges: checkProgressBadges,
     recordHighscore: recordHighscore,
     fetchServerHighscores: fetchServerHighscores,
+    setPlayerIdentity: setPlayerIdentity,
+    getStatsSummary: getStatsSummary,
     playSound: playSound,
     launchConfetti: launchConfetti,
     showToast: showToast,

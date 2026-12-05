@@ -35,10 +35,17 @@ window.OpticLab.Progress = (function () {
     }
   }
 
+  function notifySync() {
+    if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+      window.OpticLab.Lobby.scheduleSync();
+    }
+  }
+
   function markPartExplored(id) {
     if (data.exploredParts.indexOf(id) === -1) {
       data.exploredParts.push(id);
       save();
+      notifySync();
     }
   }
 
@@ -46,6 +53,7 @@ window.OpticLab.Progress = (function () {
     if (data.labsTried.indexOf(id) === -1) {
       data.labsTried.push(id);
       save();
+      notifySync();
     }
   }
 
@@ -53,18 +61,21 @@ window.OpticLab.Progress = (function () {
     if (data.experimentsTried.indexOf(id) === -1) {
       data.experimentsTried.push(id);
       save();
+      notifySync();
     }
   }
 
   function markChallengeCompleted() {
     data.challengeCompleted = true;
     save();
+    notifySync();
   }
 
   function saveQuizScore(score) {
     if (data.bestQuizScore === null || score > data.bestQuizScore) {
       data.bestQuizScore = score;
       save();
+      notifySync();
     }
   }
 
@@ -87,6 +98,15 @@ window.OpticLab.Progress = (function () {
     getLabsCount: function () { return data.labsTried.length; },
     getExperimentsTried: function () { return new Set(data.experimentsTried); },
     getBestQuizScore: function () { return data.bestQuizScore; },
+    getProgressSnapshot: function () {
+      return {
+        exploredCount: data.exploredParts.length,
+        labsCount: data.labsTried.length,
+        expCount: data.experimentsTried.length,
+        challengeCompleted: Boolean(data.challengeCompleted),
+        bestQuizScore: data.bestQuizScore
+      };
+    },
     markPartExplored: markPartExplored,
     markLabTried: markLabTried,
     markExperimentTried: markExperimentTried,
@@ -121,8 +141,28 @@ window.OpticLab.Progress = (function () {
     });
 
     panels.forEach(function (panel) {
-      panel.classList.toggle("is-active", panel.id === "tab-" + target);
+      const isTarget = panel.id === "tab-" + target;
+      if (isTarget) {
+        panel.classList.remove("is-active");
+        void panel.offsetWidth;
+        panel.classList.add("is-active");
+      } else {
+        panel.classList.remove("is-active");
+      }
     });
+
+    if (window.scrollY > 40) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (window.OpticLab.Lobby) {
+      window.OpticLab.Lobby.setActiveTab(target);
+      if (target === "lobby") {
+        window.OpticLab.Lobby.renderLobby();
+      } else if (target === "teacher") {
+        window.OpticLab.Lobby.renderTeacherView();
+      }
+    }
 
     if (target === "labs") {
       window.OpticLab.Progress.markLabTried("accommodation");
@@ -236,6 +276,18 @@ window.OpticLab.Progress = (function () {
     window.OpticLab.Quiz.init(callbacks);
     if (window.OpticLab.EscapeRoom) {
       window.OpticLab.EscapeRoom.init();
+    }
+    if (window.OpticLab.Lobby) {
+      window.OpticLab.Lobby.init();
+    }
+
+    const playerChip = document.getElementById("header-player-chip");
+    if (playerChip) {
+      playerChip.addEventListener("click", function () { switchTab("lobby"); });
+    }
+    const footerTeacherLink = document.getElementById("footer-teacher-link");
+    if (footerTeacherLink) {
+      footerTeacherLink.addEventListener("click", function () { switchTab("teacher"); });
     }
 
     updateProgressUI();

@@ -4411,6 +4411,162 @@ input[type="range"]::-moz-range-thumb {
   color: #991b1b;
 }
 
+/* ==========================================================================
+   Jump & Run Mini-Spiel: Nerven-Hopser (iPad-Touch & Tastatur)
+   ========================================================================== */
+
+.jnr-card {
+  padding: 18px 20px;
+}
+
+.jnr-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.jnr-header h2 {
+  margin: 4px 0 6px;
+}
+
+.jnr-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.jnr-canvas-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  background: #0b1126;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+}
+
+#jnr-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.jnr-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 17, 38, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.jnr-overlay.is-hidden {
+  display: none !important;
+}
+
+.jnr-overlay-box {
+  max-width: 520px;
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.jnr-overlay-box h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  color: #fde047;
+}
+
+.jnr-overlay-box p {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.jnr-touch-controls {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jnr-move-cluster {
+  display: flex;
+  gap: 10px;
+}
+
+.jnr-pad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  min-height: 54px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.jnr-pad-btn.is-pressed,
+.jnr-pad-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+  background: var(--primary-soft);
+}
+
+.jnr-jump-btn {
+  min-width: 170px;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  border-color: #0369a1;
+}
+
+.jnr-jump-btn.is-pressed,
+.jnr-jump-btn:active {
+  background: #0369a1;
+}
+
+@media (max-width: 560px) {
+  .jnr-pad-btn {
+    min-width: 78px;
+    min-height: 50px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
+  .jnr-jump-btn {
+    min-width: 140px;
+  }
+}
+
 .finaltest-prev-row {
   display: flex;
   flex-wrap: wrap;

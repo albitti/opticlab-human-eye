@@ -265,6 +265,10 @@ window.OpticLab.Progress = (function () {
       window.OpticLab.FinalTest.render();
     }
 
+    if (target !== "arcade" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
+      window.OpticLab.JumpNRun.pauseIfRunning();
+    }
+
     if (window.OpticLab.Media && window.OpticLab.Media.setActiveTab) {
       window.OpticLab.Media.setActiveTab(target);
     }
@@ -373,6 +377,9 @@ window.OpticLab.Progress = (function () {
     if (window.OpticLab.FinalTest) {
       window.OpticLab.FinalTest.init();
     }
+    if (window.OpticLab.JumpNRun) {
+      window.OpticLab.JumpNRun.init();
+    }
     if (window.OpticLab.EasterEgg) {
       window.OpticLab.EasterEgg.init();
     }
@@ -405,6 +412,9 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.FinalTest && window.OpticLab.FinalTest.reloadForUser) {
         window.OpticLab.FinalTest.reloadForUser();
       }
+      if (window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.reloadForUser) {
+        window.OpticLab.JumpNRun.reloadForUser();
+      }
       if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
         window.OpticLab.Anatomy.refreshUI();
       }
@@ -429,6 +439,9 @@ window.OpticLab.Progress = (function () {
       }
       if (window.OpticLab.FinalTest && window.OpticLab.FinalTest.resetForUser) {
         window.OpticLab.FinalTest.resetForUser();
+      }
+      if (window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.resetForUser) {
+        window.OpticLab.JumpNRun.resetForUser();
       }
       if (window.OpticLab.Lobby && window.OpticLab.Lobby.resetActiveSessionProgress) {
         window.OpticLab.Lobby.resetActiveSessionProgress();

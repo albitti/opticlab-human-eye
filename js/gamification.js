@@ -458,6 +458,9 @@ window.OpticLab.Game = (function () {
         document.querySelectorAll(".arcade-pane").forEach(function (pane) {
           pane.classList.toggle("is-active", pane.id === "arcade-" + target);
         });
+        if (target !== "jumpnrun" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
+          window.OpticLab.JumpNRun.pauseIfRunning();
+        }
         if (target === "scores") renderLeaderboards();
         if (target === "badges") renderBadgesGrid();
       });

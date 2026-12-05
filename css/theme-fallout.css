@@ -308,6 +308,23 @@ body.theme-fallout .arcade-reset-btn:hover {
   color: #ffffff;
 }
 
+body.theme-fallout .jnr-canvas-wrap {
+  border: 2px solid #39ff84;
+  box-shadow: 0 0 22px rgba(57, 255, 132, 0.28);
+}
+
+body.theme-fallout .jnr-pad-btn {
+  background: rgba(9, 28, 15, 0.94);
+  border: 1.5px solid #39ff84;
+  color: #dcffe8;
+}
+
+body.theme-fallout .jnr-jump-btn {
+  background: #f4c430;
+  color: #07180c;
+  border-color: #39ff84;
+}
+
 body.theme-fallout .chip,
 body.theme-fallout .subtab-btn,
 body.theme-fallout .mode-btn,

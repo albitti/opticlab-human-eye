@@ -522,6 +522,23 @@ body.theme-gta6 .arcade-reset-btn:hover {
   color: #ffffff;
 }
 
+body.theme-gta6 .jnr-canvas-wrap {
+  border: 2px solid #ff2e97;
+  box-shadow: 0 0 28px rgba(255, 46, 151, 0.3), 0 0 44px rgba(0, 245, 212, 0.16);
+}
+
+body.theme-gta6 .jnr-pad-btn {
+  background: rgba(28, 15, 58, 0.92);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .jnr-jump-btn {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54, #ffd166);
+  color: #120624;
+  border-color: transparent;
+}
+
 /* Easter Egg Modal & Footer im Vice-Stil */
 body.theme-gta6 .egg-modal {
   background: #140b2a;

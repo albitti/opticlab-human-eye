@@ -1651,6 +1651,8 @@ input[type="range"] {
 @media print {
   .site-header,
   .no-print,
+  #confetti-canvas,
+  #toast-container,
   .tab-panel:not(#tab-study) {
     display: none !important;
   }
@@ -1663,5 +1665,673 @@ input[type="range"] {
   .card {
     box-shadow: none;
     break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   iPad & Touch Ergonomie + Gamification (Spiele, Highscores, Abzeichen)
+   ========================================================================== */
+button,
+input[type="range"],
+.eye-part,
+.pin-group {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-btn,
+.mode-btn,
+.subtab-btn,
+.btn,
+.seg-btn,
+.quiz-option-btn,
+.arcade-option-btn,
+.light-tile {
+  min-height: 44px;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 31, 51, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 31, 51, 0.28);
+  cursor: pointer;
+}
+
+.pin-hit-area {
+  cursor: pointer;
+}
+
+/* Header-Aktionen (Ton + EP-Rang + Lernstand) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  min-height: 44px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #f59e0b;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.xp-pill:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.xp-rank-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.xp-pill .progress-label {
+  color: #92400e;
+}
+
+.xp-pill .progress-value {
+  color: #78350f;
+}
+
+.quiz-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-lg {
+  font-size: 1.02rem;
+  padding: 13px 24px;
+  min-height: 50px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   TAB 4B: SPIELE, BESTENLISTEN & ABZEICHEN
+   ========================================================================== */
+.arcade-hero {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+.arcade-hero-left {
+  flex: 1 1 320px;
+}
+
+.arcade-hero-left h2 {
+  font-size: 1.45rem;
+  margin-bottom: 4px;
+}
+
+.arcade-xp-text {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.xp-bar-track {
+  height: 12px;
+  background: #dbeafe;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #bae6fd;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0e7490, #06b6d4);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.arcade-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex: 0 1 320px;
+}
+
+.player-name-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.player-name-box label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.player-name-box .search-input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
+
+.arcade-pane {
+  display: none;
+}
+
+.arcade-pane.is-active {
+  display: block;
+}
+
+.arcade-stage-card {
+  padding: 24px;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.arcade-intro {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.arcade-rules-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 4px 0 8px;
+}
+
+.rule-pill {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Minispiel 1: Brillen-Doktor */
+.clinic-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.hud-pill {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.clinic-timer-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.clinic-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #059669, #0e7490);
+  transition: width 0.35s linear;
+}
+
+.clinic-patient-card {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.patient-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.patient-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.patient-quote {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #0c4a6e;
+}
+
+.arcade-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.arcade-option-btn {
+  min-height: 62px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.arcade-option-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.arcade-option-btn.is-correct {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: #064e3b;
+}
+
+.arcade-option-btn.is-wrong {
+  border-color: var(--accent-rose);
+  background: var(--accent-rose-soft);
+  color: #7f1d1d;
+}
+
+.clinic-feedback {
+  min-height: 54px;
+}
+
+/* Minispiel 2: Lichtweg-Sprint */
+.lightpath-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.lightpath-slot {
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  font-size: 0.84rem;
+}
+
+.lightpath-slot.is-current {
+  border-color: var(--primary);
+  background: #f0f9ff;
+}
+
+.lightpath-slot.is-filled {
+  border-style: solid;
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: #064e3b;
+  font-weight: 700;
+}
+
+.slot-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.lightpath-slot.is-filled .slot-num {
+  background: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+  color: #fff;
+}
+
+.lightpath-bank {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.light-tile {
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 74px;
+  transition: all 0.14s ease;
+}
+
+.light-tile:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.light-tile strong {
+  font-size: 0.92rem;
+}
+
+.light-tile span {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.light-tile.is-used {
+  opacity: 0.35;
+  background: var(--bg);
+  cursor: default;
+}
+
+.light-tile.is-wrong-shake {
+  border-color: var(--accent-rose);
+  background: var(--accent-rose-soft);
+  animation: tileShake 0.36s ease;
+}
+
+@keyframes tileShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Bestenlisten */
+.leaderboards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.hs-card {
+  padding: 18px;
+}
+
+.hs-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hs-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.hs-row.is-first {
+  background: #fefce8;
+  border-color: #fde047;
+}
+
+.hs-medal {
+  font-weight: 800;
+  text-align: center;
+}
+
+.hs-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-detail {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.hs-points {
+  font-family: var(--font-mono);
+  color: var(--primary-hover);
+}
+
+/* Abzeichen */
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+
+.badge-card {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.badge-card.is-locked {
+  opacity: 0.65;
+  filter: grayscale(0.75);
+}
+
+.badge-card.is-unlocked {
+  border-color: #a7f3d0;
+  background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+}
+
+.badge-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.55rem;
+  flex-shrink: 0;
+}
+
+.badge-card.is-unlocked .badge-icon-circle {
+  background: var(--accent-emerald-soft);
+}
+
+.badge-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-top-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-xp-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-info p {
+  margin: 4px 0 6px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.badge-status {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.badge-card.is-locked .badge-status {
+  color: var(--ink-muted);
+}
+
+/* Konfetti & Toast-Benachrichtigungen */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 200;
+}
+
+#toast-container {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: 340px;
+}
+
+.toast-item {
+  background: #0f1f33;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toastIn 0.25s ease;
+}
+
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.25s ease;
+}
+
+.toast-icon {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.toast-body strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.toast-body span {
+  display: block;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .lightpath-slots,
+  .lightpath-bank {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .leaderboards-grid {
+    grid-template-columns: 1fr;
+  }
+  .arcade-hero-right {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .arcade-options-grid {
+    grid-template-columns: 1fr;
+  }
+  .xp-pill .progress-meta {
+    display: none;
   }
 }

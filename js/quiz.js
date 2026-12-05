@@ -9,6 +9,8 @@ window.OpticLab.Quiz = (function () {
   let currentIdx = 0;
   let answered = false;
   let answers = [];
+  let quizPoints = 0;
+  let quizStreak = 0;
   let onProgressUpdate = null;
 
   function init(callbacks) {
@@ -23,7 +25,17 @@ window.OpticLab.Quiz = (function () {
     currentIdx = 0;
     answered = false;
     answers = [];
+    quizPoints = 0;
+    quizStreak = 0;
+    updateQuizHeaderBadges();
     renderQuestion();
+  }
+
+  function updateQuizHeaderBadges() {
+    const ptsBadge = document.getElementById("quiz-points-badge");
+    const comboBadge = document.getElementById("quiz-combo-badge");
+    if (ptsBadge) ptsBadge.innerHTML = `Punkte: <strong>${quizPoints}</strong>`;
+    if (comboBadge) comboBadge.innerHTML = `Serie: <strong>${quizStreak}</strong> 🔥`;
   }
 
   function updateBestScoreBadge() {
@@ -103,6 +115,24 @@ window.OpticLab.Quiz = (function () {
 
     answers.push({ question: q, chosen: chosenIdx, isCorrect: isCorrect });
 
+    let gained = 0;
+    if (isCorrect) {
+      quizStreak += 1;
+      const mult = quizStreak >= 6 ? 2 : quizStreak >= 4 ? 1.5 : quizStreak >= 2 ? 1.25 : 1;
+      gained = Math.round(100 * mult);
+      quizPoints += gained;
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound(quizStreak >= 3 ? "combo" : "correct");
+        window.OpticLab.Game.recordStreak(quizStreak);
+      }
+    } else {
+      quizStreak = 0;
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound("wrong");
+      }
+    }
+    updateQuizHeaderBadges();
+
     const optionBtns = document.querySelectorAll("#quiz-options-list .quiz-option-btn");
     optionBtns.forEach(function (btn, idx) {
       btn.disabled = true;
@@ -113,7 +143,7 @@ window.OpticLab.Quiz = (function () {
     const feedbackSlot = document.getElementById("quiz-feedback-slot");
     feedbackSlot.innerHTML = `
       <div class="quiz-feedback ${isCorrect ? "correct" : "wrong"}">
-        <strong>${isCorrect ? "✓ Richtig beantwortet!" : "✗ Nicht richtig – fachliche Begründung:"}</strong>
+        <strong>${isCorrect ? `✓ Richtig beantwortet! (+${gained} Punkte)` : "✗ Nicht richtig – fachliche Begründung:"}</strong>
         ${q.explanation}
       </div>
     `;
@@ -127,10 +157,24 @@ window.OpticLab.Quiz = (function () {
     const correctCount = answers.filter(function (a) { return a.isCorrect; }).length;
     const pct = Math.round((correctCount / total) * 100);
 
+    let hs = null;
+    let xpEarned = 0;
     if (total === questions.length) {
       window.OpticLab.Progress.saveQuizScore(correctCount);
       updateBestScoreBadge();
       onProgressUpdate();
+
+      if (window.OpticLab.Game) {
+        xpEarned = Math.min(180, Math.max(20, Math.round(quizPoints / 12)));
+        hs = window.OpticLab.Game.recordHighscore("quiz", quizPoints, `${correctCount}/${total} richtig`);
+        window.OpticLab.Game.addXP(xpEarned);
+        if (correctCount >= 10) {
+          window.OpticLab.Game.unlockBadge("quiz_ace");
+        }
+      }
+    } else if (window.OpticLab.Game && correctCount > 0) {
+      xpEarned = correctCount * 10;
+      window.OpticLab.Game.addXP(xpEarned);
     }
 
     const byTopic = {};
@@ -163,8 +207,14 @@ window.OpticLab.Quiz = (function () {
           <strong>${pct} %</strong>
           <span>${correctCount} von ${total}</span>
         </div>
-        <h2>${pct >= 80 ? "🎉 Sehr gute Leistung!" : "Dranbleiben lohnt sich!"}</h2>
+        <h2>${hs && hs.isNewRecord ? "🏆 Neuer Wissenstest-Rekord!" : (pct >= 80 ? "🎉 Sehr gute Leistung!" : "Dranbleiben lohnt sich!")}</h2>
         <p class="section-lead" style="margin: 8px auto 0;">${message}</p>
+
+        <div class="arcade-rules-row" style="justify-content:center; margin-top: 14px;">
+          <div class="rule-pill">🏆 Punkte: <strong>${quizPoints}</strong></div>
+          ${xpEarned > 0 ? `<div class="rule-pill">✨ Verdiente EP: <strong>+${xpEarned} EP</strong></div>` : ""}
+          ${hs && hs.rank ? `<div class="rule-pill">🥇 Bestenliste: <strong>Platz ${hs.rank}</strong></div>` : ""}
+        </div>
 
         <div class="topic-breakdown">
           ${topicsHtml}

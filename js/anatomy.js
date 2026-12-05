@@ -29,9 +29,13 @@ window.OpticLab.Anatomy = (function () {
       queue: [],
       currentId: null,
       score: 0,
+      points: 0,
       streak: 0,
       attemptsOnCurrent: 0,
-      finished: false
+      finished: false,
+      startTimeMs: 0,
+      elapsedSec: 0,
+      timerId: null
     }
   };
 
@@ -84,6 +88,7 @@ window.OpticLab.Anatomy = (function () {
       pinsMarkup += `
         <g class="pin-group" data-part="${part.id}" data-category="${part.category}" tabindex="0" role="button" aria-label="${part.name}">
           <line class="pin-leader" x1="${lx}" y1="${ly}" x2="${px}" y2="${py}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2" />
+          <circle class="pin-hit-area" cx="${px}" cy="${py}" r="17" fill="transparent" />
           <circle class="pin-dot" cx="${px}" cy="${py}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="2.2" />
           <g class="pin-label-wrap">
             <rect class="pin-label-bg" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
@@ -314,6 +319,7 @@ window.OpticLab.Anatomy = (function () {
       state.filter = "all";
       startChallenge();
     } else {
+      stopChallengeTimer();
       exploreToolbar.classList.remove("is-hidden");
       challengeBanner.classList.add("is-hidden");
       labelsWrap.classList.remove("is-hidden");
@@ -337,6 +343,10 @@ window.OpticLab.Anatomy = (function () {
 
     if (markExplored) {
       window.OpticLab.Progress.markPartExplored(partId);
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.addXP(15, "part_" + partId);
+        window.OpticLab.Game.checkProgressBadges();
+      }
       onProgressUpdate();
     }
 
@@ -451,7 +461,21 @@ window.OpticLab.Anatomy = (function () {
   }
 
   /* -------- Zuordnungs-Übung -------- */
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function stopChallengeTimer() {
+    if (state.challenge.timerId) {
+      clearInterval(state.challenge.timerId);
+      state.challenge.timerId = null;
+    }
+  }
+
   function startChallenge() {
+    stopChallengeTimer();
     const shuffled = parts.map(function (p) { return p.id; });
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -464,10 +488,27 @@ window.OpticLab.Anatomy = (function () {
       queue: shuffled,
       currentId: shuffled[0],
       score: 0,
+      points: 0,
       streak: 0,
       attemptsOnCurrent: 0,
-      finished: false
+      finished: false,
+      startTimeMs: Date.now(),
+      elapsedSec: 0,
+      timerId: null
     };
+
+    const timerEl = document.getElementById("challenge-timer");
+    if (timerEl) timerEl.textContent = "00:00";
+
+    state.challenge.timerId = setInterval(function () {
+      if (state.challenge.finished || state.mode !== "challenge") {
+        stopChallengeTimer();
+        return;
+      }
+      state.challenge.elapsedSec = Math.floor((Date.now() - state.challenge.startTimeMs) / 1000);
+      const tEl = document.getElementById("challenge-timer");
+      if (tEl) tEl.textContent = formatTime(state.challenge.elapsedSec);
+    }, 1000);
 
     clearChallengePinMarks();
     updateLabelVisibility();
@@ -489,11 +530,13 @@ window.OpticLab.Anatomy = (function () {
     const targetEl = document.getElementById("challenge-target-text");
     const hintEl = document.getElementById("challenge-hint-text");
     document.getElementById("challenge-score").textContent = ch.score;
+    const pointsEl = document.getElementById("challenge-points");
+    if (pointsEl) pointsEl.textContent = ch.points;
     document.getElementById("challenge-streak").textContent = ch.streak;
     document.getElementById("challenge-remaining").textContent = ch.queue.length;
 
     if (ch.finished) {
-      targetEl.textContent = `🎉 Übung abgeschlossen! Treffer: ${ch.score} von ${parts.length}`;
+      targetEl.textContent = `🎉 Übung abgeschlossen! ${ch.score}/${parts.length} · ${ch.points} Punkte`;
       hintEl.textContent = "Sehr gut! Klicke auf „Neu beginnen“ für einen weiteren Durchgang oder kehre zu „Erkunden“ zurück.";
     } else {
       const targetPart = partsById[ch.currentId];
@@ -521,7 +564,16 @@ window.OpticLab.Anatomy = (function () {
       if (ch.attemptsOnCurrent === 0) {
         ch.score += 1;
         ch.streak += 1;
+        ch.points += 100 + ch.streak * 20;
+      } else {
+        ch.points += 40;
       }
+
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound(ch.streak >= 3 ? "combo" : "correct");
+        window.OpticLab.Game.recordStreak(ch.streak);
+      }
+
       if (clickedPin) {
         clickedPin.classList.remove("is-wrong");
         clickedPin.classList.add("is-correct");
@@ -531,6 +583,10 @@ window.OpticLab.Anatomy = (function () {
       }
 
       window.OpticLab.Progress.markPartExplored(clickedId);
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.addXP(15, "part_" + clickedId);
+        window.OpticLab.Game.checkProgressBadges();
+      }
       onProgressUpdate();
       renderPartPills();
       updateExploredCounter();
@@ -541,10 +597,34 @@ window.OpticLab.Anatomy = (function () {
       if (ch.queue.length === 0) {
         ch.finished = true;
         ch.currentId = null;
+        stopChallengeTimer();
+        ch.elapsedSec = Math.max(1, Math.floor((Date.now() - ch.startTimeMs) / 1000));
+        const timeStr = formatTime(ch.elapsedSec);
+        const speedBonus = Math.max(0, Math.round((120 - ch.elapsedSec) * 5));
+        ch.points += speedBonus;
+
+        const tEl = document.getElementById("challenge-timer");
+        if (tEl) tEl.textContent = timeStr;
+
         window.OpticLab.Progress.markChallengeCompleted();
         onProgressUpdate();
+
+        if (window.OpticLab.Game) {
+          const xpEarned = Math.min(120, Math.max(25, Math.round(ch.points / 25)));
+          window.OpticLab.Game.recordHighscore(
+            "anatomy",
+            ch.points,
+            `${ch.score}/${parts.length} · ${timeStr}`,
+            ch.elapsedSec
+          );
+          window.OpticLab.Game.addXP(xpEarned);
+          if (ch.score >= 11) {
+            window.OpticLab.Game.unlockBadge("sharpshooter");
+          }
+        }
+
         renderChallengeSidebar(
-          `Du hast alle ${parts.length} Bestandteile des menschlichen Auges richtig zugeordnet! Erstversuchs-Treffer: ${ch.score} von ${parts.length}.`,
+          `Du hast alle ${parts.length} Bestandteile in ${timeStr} richtig zugeordnet! Erstversuchs-Treffer: ${ch.score}/${parts.length} · Zeitbonus: +${speedBonus} · Gesamt: ${ch.points} Punkte.`,
           "good",
           part
         );
@@ -560,6 +640,9 @@ window.OpticLab.Anatomy = (function () {
     } else {
       ch.attemptsOnCurrent += 1;
       ch.streak = 0;
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound("wrong");
+      }
       const wrongPart = partsById[clickedId];
       if (clickedPin) {
         clickedPin.classList.add("is-wrong");

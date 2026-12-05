@@ -4,11 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SehLabor" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>SehLabor — Das menschliche Auge | Biologie Klasse 8</title>
-  <link rel="stylesheet" href="css/styles.css?v=de4" />
+  <link rel="stylesheet" href="css/styles.css?v=de5" />
 </head>
 
 <body>
@@ -50,23 +52,39 @@
           <span class="nav-icon" aria-hidden="true">📝</span>
           <span>Wissenstest</span>
         </button>
+        <button class="nav-btn" data-tab="arcade">
+          <span class="nav-icon" aria-hidden="true">🏆</span>
+          <span>Spiele &amp; Rekorde</span>
+        </button>
         <button class="nav-btn" data-tab="study">
           <span class="nav-icon" aria-hidden="true">📚</span>
           <span>Lernübersicht</span>
         </button>
       </nav>
 
-      <div class="progress-pill" id="overall-progress-pill" title="Dein gesamter Lernfortschritt">
-        <div class="progress-ring-wrap">
-          <svg viewBox="0 0 36 36" width="30" height="30">
-            <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
-            <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
-              stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
-          </svg>
-        </div>
-        <div class="progress-meta">
-          <span class="progress-label">Lernstand</span>
-          <strong class="progress-value" id="overall-progress-text">0 %</strong>
+      <div class="header-actions">
+        <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
+
+        <button class="xp-pill" id="xp-rank-pill" type="button" title="Erfahrungspunkte, Rang &amp; Spiele öffnen">
+          <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
+          <div class="progress-meta">
+            <span class="progress-label" id="header-rank-name">Augen-Neuling</span>
+            <strong class="progress-value" id="header-xp-value">0 EP</strong>
+          </div>
+        </button>
+
+        <div class="progress-pill" id="overall-progress-pill" title="Dein gesamter Lernfortschritt">
+          <div class="progress-ring-wrap">
+            <svg viewBox="0 0 36 36" width="30" height="30">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
+              <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
+                stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
+            </svg>
+          </div>
+          <div class="progress-meta">
+            <span class="progress-label">Lernstand</span>
+            <strong class="progress-value" id="overall-progress-text">0 %</strong>
+          </div>
         </div>
       </div>
     </div>
@@ -115,7 +133,9 @@
         <div class="challenge-controls">
           <div class="challenge-stats">
             <span>Treffer: <strong id="challenge-score">0</strong></span>
+            <span>Punkte: <strong id="challenge-points">0</strong></span>
             <span>Serie: <strong id="challenge-streak">0</strong> 🔥</span>
+            <span>Zeit: <strong id="challenge-timer">00:00</strong></span>
             <span>Verbleibend: <strong id="challenge-remaining">13</strong></span>
           </div>
           <div class="challenge-btns">
@@ -550,11 +570,69 @@
           </p>
         </div>
         <div class="quiz-header-meta">
+          <span class="stat-badge" id="quiz-points-badge">Punkte: <strong>0</strong></span>
+          <span class="stat-badge" id="quiz-combo-badge">Serie: <strong>0</strong> 🔥</span>
           <span class="stat-badge" id="quiz-best-badge">Bestes Ergebnis: <strong>—</strong></span>
         </div>
       </div>
 
       <div class="card quiz-card" id="quiz-container"></div>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 4B: SPIELE, HIGHSCORES & ABZEICHEN
+         ================================================================= -->
+    <section id="tab-arcade" class="tab-panel" aria-labelledby="arcade-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Spielen &amp; Sammeln · Optimiert für iPad</span>
+          <h1 id="arcade-heading">Spiele, Highscores &amp; Abzeichen</h1>
+          <p class="section-lead">
+            Sammle Erfahrungspunkte (EP), schalte alle 8 Biologie-Abzeichen frei und sichere dir Platz 1 in den lokalen Bestenlisten!
+          </p>
+        </div>
+      </div>
+
+      <!-- Spieler-Status & XP-Fortschritt -->
+      <div class="card arcade-hero">
+        <div class="arcade-hero-left">
+          <span class="eyebrow" style="margin-bottom: 2px;">Dein aktueller Rang</span>
+          <h2 id="arcade-rank-title">🔎 Augen-Neuling</h2>
+          <p class="arcade-xp-text" id="arcade-xp-readout">0 EP · Noch 150 EP bis „Licht-Entdecker“</p>
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="arcade-xp-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="arcade-hero-right">
+          <div class="player-name-box">
+            <label for="player-name-input">Name für die Bestenliste (z. B. auf dem Klassen-iPad):</label>
+            <input type="text" id="player-name-input" class="search-input" maxlength="22" placeholder="Dein Vorname..." />
+          </div>
+          <div class="stat-badge" id="arcade-badge-count">0 / 8 Abzeichen</div>
+        </div>
+      </div>
+
+      <div class="subtab-bar" role="tablist" aria-label="Spielmodus oder Übersicht wählen">
+        <button class="subtab-btn is-active" data-arcade="clinic">1. 👓 Brillen-Doktor (60 s)</button>
+        <button class="subtab-btn" data-arcade="lightpath">2. 💡 Lichtweg-Sprint</button>
+        <button class="subtab-btn" data-arcade="scores">3. 🏆 Bestenlisten</button>
+        <button class="subtab-btn" data-arcade="badges">4. 🏅 Abzeichen</button>
+      </div>
+
+      <div id="arcade-clinic" class="arcade-pane is-active"></div>
+      <div id="arcade-lightpath" class="arcade-pane"></div>
+
+      <div id="arcade-scores" class="arcade-pane">
+        <div class="toolbar-row">
+          <h2 style="margin:0;">Lokale Bestenlisten (Top 5 je Disziplin)</h2>
+          <button class="btn btn-secondary btn-sm" id="reset-highscores-btn">Bestenlisten zurücksetzen</button>
+        </div>
+        <div class="leaderboards-grid" id="leaderboards-grid"></div>
+      </div>
+
+      <div id="arcade-badges" class="arcade-pane">
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
     </section>
 
     <!-- =================================================================
@@ -590,17 +668,21 @@
     </section>
   </main>
 
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" aria-live="polite"></div>
+
   <footer class="site-footer no-print">
     <p>SehLabor · Interaktive Lernanwendung Biologie Klasse 8 · Dein Lernstand wird lokal im Browser gespeichert.</p>
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de4"></script>
-  <script src="js/anatomy.js?v=de4"></script>
-  <script src="js/labs.js?v=de4"></script>
-  <script src="js/experiments.js?v=de4"></script>
-  <script src="js/quiz.js?v=de4"></script>
-  <script src="js/app.js?v=de4"></script>
+  <script src="js/data.js?v=de5"></script>
+  <script src="js/gamification.js?v=de5"></script>
+  <script src="js/anatomy.js?v=de5"></script>
+  <script src="js/labs.js?v=de5"></script>
+  <script src="js/experiments.js?v=de5"></script>
+  <script src="js/quiz.js?v=de5"></script>
+  <script src="js/app.js?v=de5"></script>
 </body>
 
 </html>

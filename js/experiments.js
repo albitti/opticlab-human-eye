@@ -18,6 +18,16 @@ window.OpticLab.Experiments = (function () {
     syncDoneButtons();
   }
 
+  function recordExpProgress(expId) {
+    window.OpticLab.Progress.markExperimentTried(expId);
+    syncDoneButtons();
+    if (window.OpticLab.Game) {
+      window.OpticLab.Game.addXP(40, "exp_" + expId);
+      window.OpticLab.Game.checkProgressBadges();
+    }
+    onProgressUpdate();
+  }
+
   function syncDoneButtons() {
     const tried = window.OpticLab.Progress.getExperimentsTried();
     const bsBtn = document.getElementById("exp-blindspot-done-btn");
@@ -84,9 +94,7 @@ window.OpticLab.Experiments = (function () {
     });
 
     doneBtn.addEventListener("click", function () {
-      window.OpticLab.Progress.markExperimentTried("blindspot");
-      syncDoneButtons();
-      onProgressUpdate();
+      recordExpProgress("blindspot");
     });
 
     updateDotPos();
@@ -136,9 +144,7 @@ window.OpticLab.Experiments = (function () {
           startBtn.disabled = false;
           startBtn.textContent = "Versuch wiederholen";
 
-          window.OpticLab.Progress.markExperimentTried("afterimage");
-          syncDoneButtons();
-          onProgressUpdate();
+          recordExpProgress("afterimage");
         }
       }, 1000);
     });
@@ -146,9 +152,7 @@ window.OpticLab.Experiments = (function () {
     resetBtn.addEventListener("click", resetPattern);
 
     doneBtn.addEventListener("click", function () {
-      window.OpticLab.Progress.markExperimentTried("afterimage");
-      syncDoneButtons();
-      onProgressUpdate();
+      recordExpProgress("afterimage");
     });
   }
 

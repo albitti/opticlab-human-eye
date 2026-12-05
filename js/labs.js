@@ -29,6 +29,15 @@ window.OpticLab.Labs = (function () {
     initDefectsLab();
   }
 
+  function recordLabProgress(labId) {
+    window.OpticLab.Progress.markLabTried(labId);
+    if (window.OpticLab.Game) {
+      window.OpticLab.Game.addXP(25, "lab_" + labId);
+      window.OpticLab.Game.checkProgressBadges();
+    }
+    onProgressUpdate();
+  }
+
   function bindSubtabs() {
     document.querySelectorAll("[data-lab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -40,8 +49,7 @@ window.OpticLab.Labs = (function () {
           pane.classList.toggle("is-active", pane.id === "lab-" + labId);
         });
 
-        window.OpticLab.Progress.markLabTried(labId);
-        onProgressUpdate();
+        recordLabProgress(labId);
 
         if (labId === "accommodation") drawAccommodation();
         if (labId === "pupil") drawPupil();
@@ -59,8 +67,7 @@ window.OpticLab.Labs = (function () {
 
     slider.addEventListener("input", function () {
       accValue = Number(slider.value);
-      window.OpticLab.Progress.markLabTried("accommodation");
-      onProgressUpdate();
+      recordLabProgress("accommodation");
       drawAccommodation();
     });
 
@@ -68,8 +75,7 @@ window.OpticLab.Labs = (function () {
       btn.addEventListener("click", function () {
         accValue = Number(btn.getAttribute("data-acc-preset"));
         slider.value = accValue;
-        window.OpticLab.Progress.markLabTried("accommodation");
-        onProgressUpdate();
+        recordLabProgress("accommodation");
         drawAccommodation();
       });
     });
@@ -387,8 +393,7 @@ window.OpticLab.Labs = (function () {
 
     slider.addEventListener("input", function () {
       pupilTargetLight = Number(slider.value);
-      window.OpticLab.Progress.markLabTried("pupil");
-      onProgressUpdate();
+      recordLabProgress("pupil");
       animatePupil();
     });
 
@@ -396,8 +401,7 @@ window.OpticLab.Labs = (function () {
       btn.addEventListener("click", function () {
         pupilTargetLight = Number(btn.getAttribute("data-pupil-preset"));
         slider.value = pupilTargetLight;
-        window.OpticLab.Progress.markLabTried("pupil");
-        onProgressUpdate();
+        recordLabProgress("pupil");
         animatePupil();
       });
     });
@@ -611,8 +615,7 @@ window.OpticLab.Labs = (function () {
         document.querySelectorAll("[data-condition]").forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
-        window.OpticLab.Progress.markLabTried("defects");
-        onProgressUpdate();
+        recordLabProgress("defects");
         drawDefects();
       });
     });
@@ -623,8 +626,7 @@ window.OpticLab.Labs = (function () {
         document.querySelectorAll("[data-glasses]").forEach(function (b) {
           b.classList.toggle("is-active", b === btn);
         });
-        window.OpticLab.Progress.markLabTried("defects");
-        onProgressUpdate();
+        recordLabProgress("defects");
         drawDefects();
       });
     });

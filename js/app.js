@@ -84,6 +84,7 @@ window.OpticLab.Progress = (function () {
 
   return {
     getExploredParts: function () { return new Set(data.exploredParts); },
+    getLabsCount: function () { return data.labsTried.length; },
     getExperimentsTried: function () { return new Set(data.experimentsTried); },
     getBestQuizScore: function () { return data.bestQuizScore; },
     markPartExplored: markPartExplored,
@@ -108,32 +109,41 @@ window.OpticLab.Progress = (function () {
     }
   }
 
-  function initTabs() {
+  function switchTab(target) {
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
     const panels = document.querySelectorAll(".tab-panel");
 
-    navBtns.forEach(function (btn) {
+    navBtns.forEach(function (b) {
+      const active = b.getAttribute("data-tab") === target;
+      b.classList.toggle("is-active", active);
+      if (active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+
+    panels.forEach(function (panel) {
+      panel.classList.toggle("is-active", panel.id === "tab-" + target);
+    });
+
+    if (target === "labs") {
+      window.OpticLab.Progress.markLabTried("accommodation");
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.addXP(25, "lab_accommodation");
+        window.OpticLab.Game.checkProgressBadges();
+      }
+      updateProgressUI();
+      window.OpticLab.Labs.drawAccommodation();
+      window.OpticLab.Labs.drawPupil();
+      window.OpticLab.Labs.drawDefects();
+    } else if (target === "arcade" && window.OpticLab.Game) {
+      window.OpticLab.Game.renderArcadeHub();
+    }
+  }
+
+  function initTabs() {
+    window.OpticLab.switchTab = switchTab;
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const target = btn.getAttribute("data-tab");
-
-        navBtns.forEach(function (b) {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          if (active) b.setAttribute("aria-current", "page");
-          else b.removeAttribute("aria-current");
-        });
-
-        panels.forEach(function (panel) {
-          panel.classList.toggle("is-active", panel.id === "tab-" + target);
-        });
-
-        if (target === "labs") {
-          window.OpticLab.Progress.markLabTried("accommodation");
-          updateProgressUI();
-          window.OpticLab.Labs.drawAccommodation();
-          window.OpticLab.Labs.drawPupil();
-          window.OpticLab.Labs.drawDefects();
-        }
+        switchTab(btn.getAttribute("data-tab"));
       });
     });
   }
@@ -216,6 +226,9 @@ window.OpticLab.Progress = (function () {
     initStudySheet();
 
     const callbacks = { onProgressUpdate: updateProgressUI };
+    if (window.OpticLab.Game) {
+      window.OpticLab.Game.init();
+    }
     window.OpticLab.Anatomy.init(callbacks);
     window.OpticLab.Labs.init(callbacks);
     window.OpticLab.Experiments.init(callbacks);

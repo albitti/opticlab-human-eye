@@ -10,7 +10,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>SehLabor — Auge, Ohr &amp; Sinnesschutz | Biologie Klasse 8</title>
-  <link rel="stylesheet" href="css/styles.css?v=de10" />
+  <link rel="stylesheet" href="css/styles.css?v=de11" />
 </head>
 
 <body>
@@ -19,19 +19,61 @@
   <!-- Kopfzeile & Fortschrittsanzeige -->
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-            <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z"
-              stroke="currentColor" stroke-width="2.4" fill="#E0F2FE" />
-            <circle cx="18" cy="18" r="6.5" fill="#0E7490" />
-            <circle cx="18" cy="18" r="3" fill="#0F172A" />
-            <circle cx="15.8" cy="15.8" r="1.4" fill="#FFFFFF" />
-          </svg>
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z"
+                stroke="currentColor" stroke-width="2.4" fill="#E0F2FE" />
+              <circle cx="18" cy="18" r="6.5" fill="#0E7490" />
+              <circle cx="18" cy="18" r="3" fill="#0F172A" />
+              <circle cx="15.8" cy="15.8" r="1.4" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">SehLabor</span>
+            <span class="brand-sub">Biologie Klasse 8 · Auge, Ohr &amp; Sinnesschutz</span>
+          </div>
         </div>
-        <div>
-          <span class="brand-name">SehLabor</span>
-          <span class="brand-sub">Biologie Klasse 8 · Auge, Ohr &amp; Sinnesschutz</span>
+
+        <aside id="header-bible-verse" class="bible-verse-card header-verse-card" data-verse-tab="lobby" aria-label="Ermutigende Bibelstelle">
+          <span class="bible-verse-icon" aria-hidden="true">✨</span>
+          <div class="bible-verse-body">
+            <span class="bible-verse-quote">„Ich danke dir dafür, dass ich wunderbar gemacht bin; wunderbar sind deine Werke; das erkennt meine Seele.“</span>
+            <cite class="bible-verse-ref">— Psalm 139,14</cite>
+          </div>
+          <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
+        </aside>
+
+        <div class="header-actions">
+          <button class="player-chip" id="header-player-chip" type="button" title="Schüler-Profil &amp; Lobby öffnen">
+            <span aria-hidden="true">👤</span>
+            <span id="header-player-name">Anmelden</span>
+          </button>
+
+          <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
+
+          <button class="xp-pill" id="xp-rank-pill" type="button" title="Erfahrungspunkte, Rang &amp; Spiele öffnen">
+            <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
+            <div class="progress-meta">
+              <span class="progress-label" id="header-rank-name">Augen-Neuling</span>
+              <strong class="progress-value" id="header-xp-value">0 EP</strong>
+            </div>
+          </button>
+
+          <div class="progress-pill" id="overall-progress-pill" title="Dein gesamter Lernfortschritt">
+            <div class="progress-ring-wrap">
+              <svg viewBox="0 0 36 36" width="30" height="30">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
+                <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
+                  stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
+              </svg>
+            </div>
+            <div class="progress-meta">
+              <span class="progress-label">Lernstand</span>
+              <strong class="progress-value" id="overall-progress-text">0 %</strong>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -69,37 +111,6 @@
           <span>Lernübersicht</span>
         </button>
       </nav>
-
-      <div class="header-actions">
-        <button class="player-chip" id="header-player-chip" type="button" title="Schüler-Profil &amp; Lobby öffnen">
-          <span aria-hidden="true">👤</span>
-          <span id="header-player-name">Anmelden</span>
-        </button>
-
-        <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
-
-        <button class="xp-pill" id="xp-rank-pill" type="button" title="Erfahrungspunkte, Rang &amp; Spiele öffnen">
-          <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
-          <div class="progress-meta">
-            <span class="progress-label" id="header-rank-name">Augen-Neuling</span>
-            <strong class="progress-value" id="header-xp-value">0 EP</strong>
-          </div>
-        </button>
-
-        <div class="progress-pill" id="overall-progress-pill" title="Dein gesamter Lernfortschritt">
-          <div class="progress-ring-wrap">
-            <svg viewBox="0 0 36 36" width="30" height="30">
-              <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
-              <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
-                stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
-            </svg>
-          </div>
-          <div class="progress-meta">
-            <span class="progress-label">Lernstand</span>
-            <strong class="progress-value" id="overall-progress-text">0 %</strong>
-          </div>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -108,15 +119,6 @@
          BEREICH 0: START-LOBBY (NAME, PIN & MISSIONS-ÜBERSICHT)
          ================================================================= -->
     <section id="tab-lobby" class="tab-panel is-active" aria-labelledby="lobby-heading">
-      <aside class="bible-verse-card" data-verse-tab="lobby" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Wunderbar geschaffen</span>
-          <span class="bible-verse-quote">„Ich danke dir dafür, dass ich wunderbar gemacht bin; wunderbar sind deine Werke; das erkennt meine Seele.“</span>
-          <cite class="bible-verse-ref">— Psalm 139,14</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div id="lobby-root"></div>
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
@@ -137,15 +139,6 @@
          BEREICH 1: BAU DES AUGES & ZUORDNUNGS-ÜBUNG
          ================================================================= -->
     <section id="tab-explore" class="tab-panel" aria-labelledby="explore-heading">
-      <aside class="bible-verse-card" data-verse-tab="explore" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Auge &amp; Ohr</span>
-          <span class="bible-verse-quote">„Ein hörendes Ohr und ein sehendes Auge, die macht beide der HERR.“</span>
-          <cite class="bible-verse-ref">— Sprüche 20,12</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 1 · Bau &amp; Funktion</span>
@@ -161,20 +154,6 @@
           <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Zuordnungs-Übung</button>
         </div>
       </div>
-
-      <figure class="topic-figure-card">
-        <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/topic-explore-iris.jpg"
-          data-lightbox-title="Hornhaut, Regenbogenhaut (Iris) und Pupille"
-          data-lightbox-caption="Die klare Hornhaut schützt das Auge und bündelt erstes Licht; die fein gezeichnete Iris regelt wie eine Blende die Weite der Pupille.">
-          <img src="images/topic-explore-iris.jpg" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
-          <span class="topic-zoom-pill">🔍 Vergrößern</span>
-        </button>
-        <figcaption class="topic-figure-caption">
-          <strong>Nahaufnahme: Iris &amp; Lichteinfall — Klick zum Vergrößern</strong>
-          <p>Die feinen Muskelfasern der Regenbogenhaut passen unsere Sehöffnung in Sekundenbruchteilen an die Helligkeit an.</p>
-        </figcaption>
-      </figure>
 
       <!-- Filterleiste / Übungs-Banner -->
       <div id="explore-toolbar" class="toolbar-row">
@@ -242,21 +221,26 @@
         </div>
         <div class="parts-pill-grid" id="parts-pill-grid"></div>
       </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/topic-explore-iris.jpg"
+          data-lightbox-title="Hornhaut, Regenbogenhaut (Iris) und Pupille"
+          data-lightbox-caption="Die klare Hornhaut schützt das Auge und bündelt erstes Licht; die fein gezeichnete Iris regelt wie eine Blende die Weite der Pupille.">
+          <img src="images/topic-explore-iris.jpg" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Nahaufnahme: Iris &amp; Lichteinfall — Klick zum Vergrößern</strong>
+          <p>Die feinen Muskelfasern der Regenbogenhaut passen unsere Sehöffnung in Sekundenbruchteilen an die Helligkeit an.</p>
+        </figcaption>
+      </figure>
     </section>
 
     <!-- =================================================================
          BEREICH 2: OPTIK- & PHYSIOLOGIE-VERSUCHE
          ================================================================= -->
     <section id="tab-labs" class="tab-panel" aria-labelledby="labs-heading">
-      <aside class="bible-verse-card" data-verse-tab="labs" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Licht &amp; Klarheit</span>
-          <span class="bible-verse-quote">„Das Auge ist des Leibes Licht. Wenn dein Auge lauter ist, so wird dein ganzer Leib licht sein.“</span>
-          <cite class="bible-verse-ref">— Matthäus 6,22</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 2 · Interaktive Modelle</span>
@@ -267,20 +251,6 @@
           </p>
         </div>
       </div>
-
-      <figure class="topic-figure-card">
-        <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/topic-labs-optics.jpg"
-          data-lightbox-title="Lichtbrechung an Sammellinse und Prisma"
-          data-lightbox-caption="Konvexe Sammellinsen bündeln parallele Lichtstrahlen in einem Brennpunkt — genau nach diesem Prinzip projiziert auch die elastische Augenlinse das Bild auf die Netzhaut.">
-          <img src="images/topic-labs-optics.jpg" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
-          <span class="topic-zoom-pill">🔍 Vergrößern</span>
-        </button>
-        <figcaption class="topic-figure-caption">
-          <strong>Physik des Sehens: Linsen &amp; Brechkraft — Klick zum Vergrößern</strong>
-          <p>Je stärker die Wölbung einer Sammellinse, desto stärker werden einfallende Lichtstrahlen zum Brennpunkt hin gebrochen.</p>
-        </figcaption>
-      </figure>
 
       <div class="subtab-bar" role="tablist" aria-label="Versuch auswählen">
         <button class="subtab-btn is-active" data-lab="accommodation">1. Akkommodation (Nah &amp; Fern)</button>
@@ -510,21 +480,26 @@
           </aside>
         </div>
       </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/topic-labs-optics.jpg"
+          data-lightbox-title="Lichtbrechung an Sammellinse und Prisma"
+          data-lightbox-caption="Konvexe Sammellinsen bündeln parallele Lichtstrahlen in einem Brennpunkt — genau nach diesem Prinzip projiziert auch die elastische Augenlinse das Bild auf die Netzhaut.">
+          <img src="images/topic-labs-optics.jpg" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Physik des Sehens: Linsen &amp; Brechkraft — Klick zum Vergrößern</strong>
+          <p>Je stärker die Wölbung einer Sammellinse, desto stärker werden einfallende Lichtstrahlen zum Brennpunkt hin gebrochen.</p>
+        </figcaption>
+      </figure>
     </section>
 
     <!-- =================================================================
          BEREICH 3: SELBSTVERSUCHE
          ================================================================= -->
     <section id="tab-experiments" class="tab-panel" aria-labelledby="exp-heading">
-      <aside class="bible-verse-card" data-verse-tab="experiments" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Freude am Licht</span>
-          <span class="bible-verse-quote">„Es ist das Licht süß, und den Augen lieblich, die Sonne zu sehen.“</span>
-          <cite class="bible-verse-ref">— Prediger 11,7</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 3 · Eigene Beobachtungen</span>
@@ -535,20 +510,6 @@
           </p>
         </div>
       </div>
-
-      <figure class="topic-figure-card">
-        <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/topic-experiments-color.jpg"
-          data-lightbox-title="Farbspektrum &amp; Zapfen in der Netzhaut"
-          data-lightbox-caption="Drei verschiedene Zapfentypen (Rot, Grün, Blau) ermöglichen uns das Farbensehen im Sonnenlicht — bei intensiver Betrachtung ermüden einzelne Zapfen vorübergehend und lassen Komplementärfarben erscheinen.">
-          <img src="images/topic-experiments-color.jpg" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
-          <span class="topic-zoom-pill">🔍 Vergrößern</span>
-        </button>
-        <figcaption class="topic-figure-caption">
-          <strong>Farbwahrnehmung &amp; Lichtsinneszellen — Klick zum Vergrößern</strong>
-          <p>Stäbchen liefern Hell-Dunkel-Kontraste in der Dämmerung, während Zapfen am Tag Millionen Farbnuancen unterscheiden.</p>
-        </figcaption>
-      </figure>
 
       <div class="experiments-stack">
         <!-- SELBSTVERSUCH 1: BLINDER FLECK -->
@@ -665,21 +626,26 @@
           </div>
         </article>
       </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/topic-experiments-color.jpg"
+          data-lightbox-title="Farbspektrum &amp; Zapfen in der Netzhaut"
+          data-lightbox-caption="Drei verschiedene Zapfentypen (Rot, Grün, Blau) ermöglichen uns das Farbensehen im Sonnenlicht — bei intensiver Betrachtung ermüden einzelne Zapfen vorübergehend und lassen Komplementärfarben erscheinen.">
+          <img src="images/topic-experiments-color.jpg" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Farbwahrnehmung &amp; Lichtsinneszellen — Klick zum Vergrößern</strong>
+          <p>Stäbchen liefern Hell-Dunkel-Kontraste in der Dämmerung, während Zapfen am Tag Millionen Farbnuancen unterscheiden.</p>
+        </figcaption>
+      </figure>
     </section>
 
     <!-- =================================================================
          BEREICH 4: WISSENSTEST
          ================================================================= -->
     <section id="tab-quiz" class="tab-panel" aria-labelledby="quiz-heading">
-      <aside class="bible-verse-card" data-verse-tab="quiz" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Quelle des Lichts</span>
-          <span class="bible-verse-quote">„Denn bei dir ist die Quelle des Lebens, und in deinem Lichte sehen wir das Licht.“</span>
-          <cite class="bible-verse-ref">— Psalm 36,10</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 4 · Lernkontrolle</span>
@@ -703,15 +669,6 @@
          BEREICH 4A: ESCAPE ROOM — SCHUTZ VON AUGE & OHR (KLASSE 8 SACHSEN)
          ================================================================= -->
     <section id="tab-escape" class="tab-panel" aria-labelledby="escape-heading">
-      <aside class="bible-verse-card" data-verse-tab="escape" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Schutz &amp; Bewahrung</span>
-          <span class="bible-verse-quote">„Behüte mich wie einen Augapfel im Auge, beschirme mich unter dem Schatten deiner Flügel.“</span>
-          <cite class="bible-verse-ref">— Psalm 17,8</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 4A · Biologie Klasse 8 Gymnasium Sachsen</span>
@@ -721,6 +678,8 @@
           </p>
         </div>
       </div>
+
+      <div id="escape-room-root"></div>
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
@@ -735,23 +694,12 @@
           <p>Achte auf die 20-20-20-Regel beim Smartphone, die 60/60-Regel bei Kopfhörern und zuverlässigen UV400-Schutz.</p>
         </figcaption>
       </figure>
-
-      <div id="escape-room-root"></div>
     </section>
 
     <!-- =================================================================
          BEREICH 4B: SPIELE, HIGHSCORES & ABZEICHEN
          ================================================================= -->
     <section id="tab-arcade" class="tab-panel" aria-labelledby="arcade-heading">
-      <aside class="bible-verse-card" data-verse-tab="arcade" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Freundlicher Blick</span>
-          <span class="bible-verse-quote">„Freundlicher Blick erfreut das Herz; eine gute Botschaft labt das Gebein.“</span>
-          <cite class="bible-verse-ref">— Sprüche 15,30</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Spielen &amp; Sammeln · Optimiert für iPad</span>
@@ -821,15 +769,6 @@
          BEREICH 5: LERNÜBERSICHT & FACHBEGRIFFE
          ================================================================= -->
     <section id="tab-study" class="tab-panel" aria-labelledby="study-heading">
-      <aside class="bible-verse-card" data-verse-tab="study" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Staunen über die Sinne</span>
-          <span class="bible-verse-quote">„Der das Ohr gepflanzt hat, sollte der nicht hören? Der das Auge gemacht hat, sollte der nicht sehen?“</span>
-          <cite class="bible-verse-ref">— Psalm 94,9</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 5 · Zusammenfassung für Klassenarbeiten</span>
@@ -841,20 +780,6 @@
         </div>
         <button class="btn btn-secondary no-print" id="print-study-btn">🖨️ Lernübersicht drucken</button>
       </div>
-
-      <figure class="topic-figure-card">
-        <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/topic-study-camera-eye.jpg"
-          data-lightbox-title="Vergleich: Fotoapparat &amp; menschliches Auge"
-          data-lightbox-caption="Wie ein Fotoapparat besitzen Augen eine verstellbare Blende (Iris), ein Linsensystem (Hornhaut &amp; Linse), eine lichtdichte Kammer (Aderhaut) und eine lichtempfindliche Schicht (Netzhaut).">
-          <img src="images/topic-study-camera-eye.jpg" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
-          <span class="topic-zoom-pill">🔍 Vergrößern</span>
-        </button>
-        <figcaption class="topic-figure-caption">
-          <strong>Fotoapparat vs. Auge — Klick zum Vergrößern</strong>
-          <p>Die optischen Bauteile unseres Auges funktionieren erstaunlich ähnlich wie eine moderne Kamera — nur mit lebendiger Anpassung.</p>
-        </figcaption>
-      </figure>
 
       <div class="study-section">
         <h2>Vergleichstabellen im Überblick</h2>
@@ -870,21 +795,26 @@
         </div>
         <div class="glossary-grid" id="glossary-grid"></div>
       </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/topic-study-camera-eye.jpg"
+          data-lightbox-title="Vergleich: Fotoapparat &amp; menschliches Auge"
+          data-lightbox-caption="Wie ein Fotoapparat besitzen Augen eine verstellbare Blende (Iris), ein Linsensystem (Hornhaut &amp; Linse), eine lichtdichte Kammer (Aderhaut) und eine lichtempfindliche Schicht (Netzhaut).">
+          <img src="images/topic-study-camera-eye.jpg" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Fotoapparat vs. Auge — Klick zum Vergrößern</strong>
+          <p>Die optischen Bauteile unseres Auges funktionieren erstaunlich ähnlich wie eine moderne Kamera — nur mit lebendiger Anpassung.</p>
+        </figcaption>
+      </figure>
     </section>
 
     <!-- =================================================================
          BEREICH 6: LEHRER-STATISTIK (PIN-GESCHÜTZT)
          ================================================================= -->
     <section id="tab-teacher" class="tab-panel" aria-labelledby="teacher-heading">
-      <aside class="bible-verse-card" data-verse-tab="teacher" aria-label="Ermutigende Bibelstelle">
-        <span class="bible-verse-icon" aria-hidden="true">✨</span>
-        <div class="bible-verse-body">
-          <span class="bible-verse-tag">Erleuchtete Augen</span>
-          <span class="bible-verse-quote">„Er erleuchte die Augen eures Herzens, damit ihr erkennt, zu welcher Hoffnung ihr berufen seid.“</span>
-          <cite class="bible-verse-ref">— Epheser 1,18</cite>
-        </div>
-        <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
-      </aside>
       <div class="section-header">
         <div>
           <span class="eyebrow">Auswertung · Biologie Klasse 8</span>
@@ -909,17 +839,17 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de10"></script>
-  <script src="js/gamification.js?v=de10"></script>
-  <script src="js/anatomy.js?v=de10"></script>
-  <script src="js/labs.js?v=de10"></script>
-  <script src="js/experiments.js?v=de10"></script>
-  <script src="js/quiz.js?v=de10"></script>
-  <script src="js/escaperoom.js?v=de10"></script>
-  <script src="js/lobby.js?v=de10"></script>
-  <script src="js/easteregg.js?v=de10"></script>
-  <script src="js/media.js?v=de10"></script>
-  <script src="js/app.js?v=de10"></script>
+  <script src="js/data.js?v=de11"></script>
+  <script src="js/gamification.js?v=de11"></script>
+  <script src="js/anatomy.js?v=de11"></script>
+  <script src="js/labs.js?v=de11"></script>
+  <script src="js/experiments.js?v=de11"></script>
+  <script src="js/quiz.js?v=de11"></script>
+  <script src="js/escaperoom.js?v=de11"></script>
+  <script src="js/lobby.js?v=de11"></script>
+  <script src="js/easteregg.js?v=de11"></script>
+  <script src="js/media.js?v=de11"></script>
+  <script src="js/app.js?v=de11"></script>
 </body>
 
 </html>

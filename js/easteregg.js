@@ -75,6 +75,10 @@
   let selectedSlot = null;
   let fabEl = null;
   let modalBackdropEl = null;
+  let stage3DEl = null;
+  let canvas3DRafId = null;
+  let confetti3DTimer = null;
+  let after3DCloseCb = null;
 
   function loadState() {
     try {
@@ -294,7 +298,9 @@
     updateFab();
 
     if (state.foundIds.length === TOTAL_PIECES) {
-      openModal();
+      launchWild3DCelebration("found", function () {
+        openModal();
+      });
     }
   }
 
@@ -360,10 +366,228 @@
     }
 
     document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && stage3DEl && !stage3DEl.hidden) {
+        close3DStage();
+        return;
+      }
       if (ev.key === "Escape" && modalBackdropEl && !modalBackdropEl.hidden) {
         closeModal();
       }
     });
+  }
+
+  function create3DStage() {
+    stage3DEl = document.createElement("div");
+    stage3DEl.id = "egg-3d-stage";
+    stage3DEl.className = "egg-3d-stage no-print";
+    stage3DEl.hidden = true;
+
+    let tilesHtml = "";
+    for (let i = 0; i < TOTAL_PIECES; i++) {
+      tilesHtml +=
+        '<div class="egg-3d-tile egg-3d-tile-' + i + '">' +
+        buildFishSvg(pieceViewBox(i), "egg-3d-tile-svg") +
+        "</div>";
+    }
+
+    stage3DEl.innerHTML =
+      '<canvas id="egg-3d-canvas" class="egg-3d-canvas" aria-hidden="true"></canvas>' +
+      '<div class="egg-3d-scene" aria-hidden="true">' +
+      '  <div class="egg-3d-shockwave"></div>' +
+      '  <div class="egg-3d-shockwave is-delay"></div>' +
+      '  <div class="egg-3d-orbit-wrap">' +
+      '    <div class="egg-3d-ring">' + tilesHtml + "</div>" +
+      "  </div>" +
+      '  <div class="egg-3d-core">' +
+      buildFishSvg("0 0 360 200", "egg-3d-core-svg") +
+      "  </div>" +
+      "</div>" +
+      '<div class="egg-3d-hud" role="dialog" aria-modal="true" aria-labelledby="egg-3d-title">' +
+      '  <span id="egg-3d-badge" class="egg-3d-badge"></span>' +
+      '  <h2 id="egg-3d-title"></h2>' +
+      '  <p id="egg-3d-sub"></p>' +
+      '  <button type="button" id="egg-3d-cta" class="btn btn-primary egg-3d-cta"></button>' +
+      "</div>";
+
+    stage3DEl.addEventListener("click", function (ev) {
+      if (ev.target === stage3DEl) {
+        close3DStage();
+      }
+    });
+
+    document.body.appendChild(stage3DEl);
+
+    const ctaBtn = document.getElementById("egg-3d-cta");
+    if (ctaBtn) {
+      ctaBtn.addEventListener("click", close3DStage);
+    }
+  }
+
+  function stop3DCanvas() {
+    if (canvas3DRafId !== null) {
+      cancelAnimationFrame(canvas3DRafId);
+      canvas3DRafId = null;
+    }
+    if (confetti3DTimer !== null) {
+      clearTimeout(confetti3DTimer);
+      confetti3DTimer = null;
+    }
+  }
+
+  function start3DCanvas() {
+    stop3DCanvas();
+    const canvas = document.getElementById("egg-3d-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    function syncSize() {
+      canvas.width = window.innerWidth || 1024;
+      canvas.height = window.innerHeight || 768;
+    }
+    syncSize();
+
+    const colors = ["#38bdf8", "#fde047", "#34d399", "#f472b6", "#a78bfa", "#fb923c"];
+    const depthMax = 1100;
+    const particles = [];
+
+    function spawnParticle(randomZ) {
+      const angle = Math.random() * Math.PI * 2;
+      const spread = 80 + Math.random() * 540;
+      return {
+        x: Math.cos(angle) * spread,
+        y: Math.sin(angle) * spread,
+        z: randomZ ? Math.random() * depthMax + 40 : depthMax,
+        vz: 11 + Math.random() * 17,
+        size: 4 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        spin: Math.random() * Math.PI * 2,
+        vSpin: (Math.random() - 0.5) * 0.24
+      };
+    }
+
+    for (let i = 0; i < 145; i++) {
+      particles.push(spawnParticle(true));
+    }
+
+    function tick() {
+      if (!stage3DEl || stage3DEl.hidden) {
+        stop3DCanvas();
+        return;
+      }
+
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        syncSize();
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.42;
+      const focal = Math.min(w, h) * 0.55;
+
+      ctx.fillStyle = "rgba(2, 6, 23, 0.26)";
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const prevZ = p.z;
+        p.z -= p.vz;
+        p.spin += p.vSpin;
+
+        if (p.z <= 24) {
+          particles[i] = spawnParticle(false);
+          continue;
+        }
+
+        const scale = focal / p.z;
+        const prevScale = focal / prevZ;
+        const sx = cx + p.x * scale;
+        const sy = cy + p.y * scale;
+        const px = cx + p.x * prevScale;
+        const py = cy + p.y * prevScale;
+        const r = Math.max(1.5, p.size * scale * 0.85);
+
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1, r * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        // Rotierender 3D-Kristallsplitter
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(p.spin);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.lineTo(r * 0.72, 0);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-r * 0.72, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      canvas3DRafId = requestAnimationFrame(tick);
+    }
+
+    canvas3DRafId = requestAnimationFrame(tick);
+  }
+
+  function close3DStage() {
+    stop3DCanvas();
+    if (stage3DEl) {
+      stage3DEl.hidden = true;
+    }
+    const cb = after3DCloseCb;
+    after3DCloseCb = null;
+    if (typeof cb === "function") {
+      cb();
+    }
+  }
+
+  function launchWild3DCelebration(mode, onAfterClose) {
+    if (!stage3DEl) return;
+
+    const badgeEl = document.getElementById("egg-3d-badge");
+    const titleEl = document.getElementById("egg-3d-title");
+    const subEl = document.getElementById("egg-3d-sub");
+    const ctaEl = document.getElementById("egg-3d-cta");
+
+    if (mode === "solved") {
+      if (badgeEl) badgeEl.textContent = "🏆 GEHEIMES EASTER EGG GEKNACKT 🏆";
+      if (titleEl) titleEl.textContent = "🐠 BITAPPS FISCHLOGO KOMPLETT! ✨";
+      if (subEl) {
+        subEl.textContent =
+          "Abzeichen „Fisch-Detektiv“ & +100 EP wurden deinem Profil gutgeschrieben!";
+      }
+      if (ctaEl) ctaEl.textContent = "✨ Zur Erfolgsansicht";
+    } else {
+      if (badgeEl) badgeEl.textContent = "⚡ MEGA-ERFOLG · 6 / 6 PUZZLETEILE ⚡";
+      if (titleEl) titleEl.textContent = "🎉 ALLE 6 PUZZLETEILE GEFUNDEN! 🐠";
+      if (subEl) {
+        subEl.textContent =
+          "Stark gemacht! Starte jetzt das interaktive Fischlogo-Puzzle und hol dir dein geheimes Abzeichen!";
+      }
+      if (ctaEl) ctaEl.textContent = "🧩 Jetzt Fischlogo puzzeln!";
+    }
+
+    after3DCloseCb = typeof onAfterClose === "function" ? onAfterClose : null;
+    stage3DEl.hidden = false;
+    start3DCanvas();
+
+    const Game = window.OpticLab.Game;
+    if (Game) {
+      Game.playSound("fanfare");
+      Game.launchConfetti();
+      confetti3DTimer = setTimeout(function () {
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.launchConfetti();
+        }
+      }, 1200);
+    }
   }
 
   function bindFooterTrigger() {
@@ -465,7 +689,10 @@
         '  <div class="egg-solved-banner">' +
         "    <h3>🐠 Geschafft! Das geheime Fischlogo leuchtet!</h3>" +
         '    <p>Du hast alle 6 Verstecke aufgespürt und das BitApps-Fischlogo richtig zusammengesetzt. Dafür hast du das geheime Abzeichen <strong>„Fisch-Detektiv“</strong> und <strong>+100 EP</strong> erhalten!</p>' +
-        '    <button type="button" id="egg-replay-btn" class="btn btn-secondary btn-sm">Puzzle neu mischen &amp; nochmal legen</button>' +
+        '    <div class="egg-solved-actions">' +
+        '      <button type="button" id="egg-replay-btn" class="btn btn-secondary btn-sm">Puzzle neu mischen &amp; nochmal legen</button>' +
+        '      <button type="button" id="egg-3d-replay-btn" class="btn btn-primary btn-sm">🌀 3D-Show abspielen</button>' +
+        "    </div>" +
         "  </div>" +
         "</div>";
 
@@ -478,6 +705,15 @@
           saveState();
           updateFab();
           renderModalContent();
+        });
+      }
+      const replay3DBtn = document.getElementById("egg-3d-replay-btn");
+      if (replay3DBtn) {
+        replay3DBtn.addEventListener("click", function () {
+          if (modalBackdropEl) modalBackdropEl.hidden = true;
+          launchWild3DCelebration("solved", function () {
+            openModal();
+          });
         });
       }
       return;
@@ -494,7 +730,10 @@
         ? "Schritt 1: Erstes Puzzleteil antippen"
         : "Feld " + (selectedSlot + 1) + " gewählt — jetzt zweites Feld zum Tauschen antippen!") +
       "    </span>" +
-      '    <button type="button" id="egg-shuffle-btn" class="btn btn-ghost btn-sm">🔀 Neu mischen</button>' +
+      '    <div class="egg-puzzle-btns">' +
+      '      <button type="button" id="egg-3d-replay-btn" class="btn btn-ghost btn-sm">🌀 3D-Show</button>' +
+      '      <button type="button" id="egg-shuffle-btn" class="btn btn-ghost btn-sm">🔀 Neu mischen</button>' +
+      "    </div>" +
       "  </div>" +
       "</div>";
 
@@ -512,6 +751,16 @@
         selectedSlot = null;
         saveState();
         renderModalContent();
+      });
+    }
+
+    const active3DBtn = document.getElementById("egg-3d-replay-btn");
+    if (active3DBtn) {
+      active3DBtn.addEventListener("click", function () {
+        if (modalBackdropEl) modalBackdropEl.hidden = true;
+        launchWild3DCelebration("found", function () {
+          openModal();
+        });
       });
     }
   }
@@ -542,11 +791,12 @@
       state.solved = true;
       saveState();
       updateFab();
-      renderModalContent();
+
+      if (modalBackdropEl) {
+        modalBackdropEl.hidden = true;
+      }
 
       if (Game) {
-        Game.playSound("fanfare");
-        Game.launchConfetti();
         Game.addXP(100, "egg_fish_solved");
         Game.unlockBadge("fish_hunter");
         Game.showToast(
@@ -555,6 +805,10 @@
           "Abzeichen „Fisch-Detektiv“ +100 EP freigeschaltet!"
         );
       }
+
+      launchWild3DCelebration("solved", function () {
+        openModal();
+      });
       return;
     }
 
@@ -567,11 +821,13 @@
     injectHiddenSpots();
     createFab();
     createModal();
+    create3DStage();
     bindFooterTrigger();
   }
 
   window.OpticLab.EasterEgg = {
     init: init,
-    openModal: openModal
+    openModal: openModal,
+    launchWild3DCelebration: launchWild3DCelebration
   };
 })();

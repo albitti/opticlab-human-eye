@@ -1,7 +1,7 @@
 /**
  * SehLabor Medien & Ermutigungs-Impulse:
- * 1) Lädt bei jedem Seitenaufruf rotierende Bibelverse vom Server (/api/verses)
- * 2) Stellt eine iPad-freundliche Zoom-Lightbox für die Themenbilder bereit
+ * 1. Lädt bei jedem Seitenaufruf rotierende Bibelverse vom Server (/api/verses) in die Kopfzeile
+ * 2. Stellt eine iPad-freundliche Zoom-Lightbox für die Themenbilder bereit
  */
 (function () {
   "use strict";
@@ -83,9 +83,27 @@
     }
   ];
 
+  const TAB_KEYS = [
+    "lobby",
+    "explore",
+    "labs",
+    "experiments",
+    "quiz",
+    "escape",
+    "arcade",
+    "study",
+    "teacher"
+  ];
+
+  let serverSelection = null;
+  let activeTab = "lobby";
   let lightboxItems = [];
   let activeLightboxIdx = 0;
   let lightboxBackdrop = null;
+
+  function getHeaderVerseCard() {
+    return document.getElementById("header-bible-verse");
+  }
 
   function applyVerseToCard(card, verse) {
     if (!card || !verse) return;
@@ -109,7 +127,7 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
-  function applyLocalRotation() {
+  function buildLocalSelection() {
     const shuffled = FALLBACK_VERSES.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -118,16 +136,37 @@
       shuffled[j] = tmp;
     }
 
-    const cards = document.querySelectorAll(".bible-verse-card[data-verse-tab]");
-    cards.forEach(function (card, idx) {
-      const verse = shuffled[idx % shuffled.length];
-      applyVerseToCard(card, verse);
+    const map = {};
+    TAB_KEYS.forEach(function (tab, idx) {
+      map[tab] = shuffled[idx % shuffled.length];
     });
+    return map;
+  }
+
+  function renderHeaderVerseForTab(tabId) {
+    const card = getHeaderVerseCard();
+    if (!card) return;
+    const key = tabId || activeTab || "lobby";
+    card.setAttribute("data-verse-tab", key);
+
+    let verse = null;
+    if (serverSelection && serverSelection[key]) {
+      verse = serverSelection[key];
+    } else {
+      verse = pickLocalVerse(card.getAttribute("data-verse-id") || "");
+    }
+    applyVerseToCard(card, verse);
+  }
+
+  function setActiveTab(tabId) {
+    activeTab = tabId || "lobby";
+    renderHeaderVerseForTab(activeTab);
   }
 
   function loadServerVerses() {
     if (window.location.protocol === "file:") {
-      applyLocalRotation();
+      serverSelection = buildLocalSelection();
+      renderHeaderVerseForTab(activeTab);
       return;
     }
 
@@ -141,25 +180,21 @@
       })
       .then(function (payload) {
         if (!payload || !payload.selection) {
-          applyLocalRotation();
-          return;
+          serverSelection = buildLocalSelection();
+        } else {
+          serverSelection = payload.selection;
         }
-        const cards = document.querySelectorAll(".bible-verse-card[data-verse-tab]");
-        cards.forEach(function (card) {
-          const tab = card.getAttribute("data-verse-tab");
-          if (tab && payload.selection[tab]) {
-            applyVerseToCard(card, payload.selection[tab]);
-          }
-        });
+        renderHeaderVerseForTab(activeTab);
       })
       .catch(function () {
-        applyLocalRotation();
+        serverSelection = buildLocalSelection();
+        renderHeaderVerseForTab(activeTab);
       });
   }
 
   function refreshSingleVerse(card) {
     if (!card) return;
-    const tab = card.getAttribute("data-verse-tab") || "";
+    const tab = activeTab || card.getAttribute("data-verse-tab") || "lobby";
     const currentId = card.getAttribute("data-verse-id") || "";
     card.classList.add("is-updating");
 
@@ -167,8 +202,14 @@
       window.OpticLab.Game.playSound("tick");
     }
 
+    function applyNext(verse) {
+      if (!serverSelection) serverSelection = {};
+      serverSelection[tab] = verse;
+      applyVerseToCard(card, verse);
+    }
+
     if (window.location.protocol === "file:") {
-      applyVerseToCard(card, pickLocalVerse(currentId));
+      applyNext(pickLocalVerse(currentId));
       return;
     }
 
@@ -190,20 +231,20 @@
       })
       .then(function (payload) {
         if (payload && payload.verse) {
-          applyVerseToCard(card, payload.verse);
+          applyNext(payload.verse);
         } else {
-          applyVerseToCard(card, pickLocalVerse(currentId));
+          applyNext(pickLocalVerse(currentId));
         }
       })
       .catch(function () {
-        applyVerseToCard(card, pickLocalVerse(currentId));
+        applyNext(pickLocalVerse(currentId));
       });
   }
 
   function setupVerseRefreshButtons() {
     document.querySelectorAll(".bible-verse-refresh-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const card = btn.closest(".bible-verse-card");
+        const card = btn.closest(".bible-verse-card") || getHeaderVerseCard();
         refreshSingleVerse(card);
       });
     });
@@ -339,6 +380,7 @@
 
   window.OpticLab.Media = {
     init: init,
+    setActiveTab: setActiveTab,
     openLightbox: openLightbox,
     refreshVerses: loadServerVerses
   };

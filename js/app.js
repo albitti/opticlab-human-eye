@@ -178,6 +178,10 @@ window.OpticLab.Progress = (function () {
       window.OpticLab.Game.renderArcadeHub();
       window.OpticLab.Game.fetchServerHighscores(true);
     }
+
+    if (window.OpticLab.Media && window.OpticLab.Media.setActiveTab) {
+      window.OpticLab.Media.setActiveTab(target);
+    }
   }
 
   function initTabs() {

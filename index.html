@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpticLab — The Human Eye | Grade 8 Biology</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation & Progress Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z" stroke="currentColor" stroke-width="2.4" fill="#E0F2FE"/>
+            <circle cx="18" cy="18" r="6.5" fill="#0E7490"/>
+            <circle cx="18" cy="18" r="3" fill="#0F172A"/>
+            <circle cx="15.8" cy="15.8" r="1.4" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">OpticLab</span>
+          <span class="brand-sub">Grade 8 Biology · The Human Eye</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Learning modules">
+        <button class="nav-btn is-active" data-tab="explore" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">👁️</span>
+          <span>Anatomy</span>
+        </button>
+        <button class="nav-btn" data-tab="labs">
+          <span class="nav-icon" aria-hidden="true">🔬</span>
+          <span>Optics Labs</span>
+        </button>
+        <button class="nav-btn" data-tab="experiments">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span>Try It</span>
+        </button>
+        <button class="nav-btn" data-tab="quiz">
+          <span class="nav-icon" aria-hidden="true">📝</span>
+          <span>Quiz</span>
+        </button>
+        <button class="nav-btn" data-tab="study">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Study Sheet</span>
+        </button>
+      </nav>
+
+      <div class="progress-pill" id="overall-progress-pill" title="Your overall learning progress">
+        <div class="progress-ring-wrap">
+          <svg viewBox="0 0 36 36" width="30" height="30">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
+            <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
+              stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96"
+              transform="rotate(-90 18 18)" />
+          </svg>
+        </div>
+        <div class="progress-meta">
+          <span class="progress-label">Mastery</span>
+          <strong class="progress-value" id="overall-progress-text">0%</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container">
+    <!-- =================================================================
+         TAB 1: INTERACTIVE ANATOMY & LABEL CHALLENGE
+         ================================================================= -->
+    <section id="tab-explore" class="tab-panel is-active" aria-labelledby="explore-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 1 · Structure &amp; Function</span>
+          <h1 id="explore-heading">Inside the Human Eye</h1>
+          <p class="section-lead">
+            Click any structure in the cross-section to explore how light travels from the cornea to your brain, or switch to <strong>Label Challenge</strong> to test your recall.
+          </p>
+        </div>
+        <div class="mode-switcher" role="tablist" aria-label="Anatomy mode">
+          <button class="mode-btn is-active" id="mode-explore-btn" data-anatomy-mode="explore">Explore Mode</button>
+          <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Label Challenge</button>
+        </div>
+      </div>
+
+      <!-- Explore Filters / Challenge Banner -->
+      <div id="explore-toolbar" class="toolbar-row">
+        <div class="filter-group" role="group" aria-label="Filter anatomical layers">
+          <button class="chip is-active" data-filter="all">All 13 Parts</button>
+          <button class="chip" data-filter="optics">Front Optics</button>
+          <button class="chip" data-filter="coats">Coats &amp; Chambers</button>
+          <button class="chip" data-filter="neural">Retina &amp; Brain</button>
+        </div>
+        <div class="stat-badge" id="explored-counter">
+          Explored: <strong>0 / 13</strong>
+        </div>
+      </div>
+
+      <div id="challenge-banner" class="challenge-banner is-hidden" aria-live="polite">
+        <div class="challenge-prompt-wrap">
+          <span class="challenge-tag">FIND ON DIAGRAM</span>
+          <h2 id="challenge-target-text">Click on the Cornea</h2>
+          <p id="challenge-hint-text" class="challenge-hint"></p>
+        </div>
+        <div class="challenge-controls">
+          <div class="challenge-stats">
+            <span>Score: <strong id="challenge-score">0</strong></span>
+            <span>Streak: <strong id="challenge-streak">0</strong> 🔥</span>
+            <span>Left: <strong id="challenge-remaining">13</strong></span>
+          </div>
+          <div class="challenge-btns">
+            <button class="btn btn-secondary btn-sm" id="challenge-hint-btn">Show Hint</button>
+            <button class="btn btn-ghost btn-sm" id="challenge-reset-btn">Restart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="anatomy-grid">
+        <!-- Interactive Cross-Section SVG Diagram -->
+        <div class="card diagram-card">
+          <div class="diagram-header">
+            <span class="diagram-caption">Horizontal Cross-Section of the Human Eye (Left = Front, Right = Brain)</span>
+            <label class="toggle-inline" id="labels-toggle-wrap">
+              <input type="checkbox" id="toggle-diagram-labels" checked />
+              <span>Show labels</span>
+            </label>
+          </div>
+          <div class="svg-stage" id="eye-svg-stage">
+            <!-- Populated cleanly by js/anatomy.js -->
+          </div>
+          <div class="diagram-legend">
+            <span><i class="dot dot-optics"></i> Front Optics</span>
+            <span><i class="dot dot-coats"></i> Protective Coats &amp; Gel</span>
+            <span><i class="dot dot-neural"></i> Retina &amp; Nerve Pathway</span>
+            <span><i class="dot dot-light"></i> Light Path</span>
+          </div>
+        </div>
+
+        <!-- Detail Card / Photoreceptor Micro-View -->
+        <aside class="card detail-card" id="part-detail-card" aria-live="polite">
+          <!-- Populated by js/anatomy.js -->
+        </aside>
+      </div>
+
+      <!-- Quick Part Selector Strip -->
+      <div class="card parts-strip-card">
+        <div class="parts-strip-header">
+          <h3>Quick Jump — All Eye Structures</h3>
+          <span class="muted-note">Green checkmark = already explored</span>
+        </div>
+        <div class="parts-pill-grid" id="parts-pill-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: INTERACTIVE OPTICS & PHYSIOLOGY LABS
+         ================================================================= -->
+    <section id="tab-labs" class="tab-panel" aria-labelledby="labs-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 2 · Interactive Simulations</span>
+          <h1 id="labs-heading">Optics &amp; Physiology Labs</h1>
+          <p class="section-lead">
+            Don't just memorize—experiment! Adjust distances, brightness, and eyeglass lenses to watch how your eye focuses light in real time.
+          </p>
+        </div>
+      </div>
+
+      <div class="subtab-bar" role="tablist" aria-label="Choose a lab simulation">
+        <button class="subtab-btn is-active" data-lab="accommodation">1. Accommodation (Near vs. Far)</button>
+        <button class="subtab-btn" data-lab="pupil">2. Pupil Light Reflex</button>
+        <button class="subtab-btn" data-lab="defects">3. Vision Defects &amp; Glasses</button>
+      </div>
+
+      <!-- LAB 1: ACCOMMODATION -->
+      <div id="lab-accommodation" class="lab-pane is-active">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Live Ray-Tracing &amp; Lens Accommodation</h2>
+              <span class="status-pill status-good" id="acc-focus-badge">Focused on Retina</span>
+            </div>
+            <canvas id="accommodation-canvas" width="760" height="370" aria-label="Interactive ray tracing of eye accommodation"></canvas>
+            <div class="controls-panel">
+              <div class="slider-row">
+                <label for="acc-distance-slider">
+                  <strong>Object Distance:</strong>
+                  <span id="acc-distance-label" class="mono-readout">Near (20 cm — Reading a book)</span>
+                </label>
+                <input type="range" id="acc-distance-slider" min="0" max="100" value="20" />
+                <div class="slider-ticks">
+                  <span>Near (15 cm)</span>
+                  <span>Mid-Range (1 m)</span>
+                  <span>Far (∞ Horizon)</span>
+                </div>
+              </div>
+              <div class="controls-inline-row">
+                <div class="preset-btns">
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="10">📖 Reading (Near)</button>
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="50">🧑‍🏫 Whiteboard (Mid)</button>
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="95">⛰️ Mountains (Far)</button>
+                </div>
+                <label class="toggle-inline">
+                  <input type="checkbox" id="acc-brain-flip" checked />
+                  <span>Show Brain's Upright View</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>What's Happening Inside?</h3>
+            <div class="state-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Ciliary Muscle</span>
+                <strong id="acc-ciliary-state">Contracted</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Suspensory Ligaments</span>
+                <strong id="acc-ligament-state">Slack / Loose</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Crystalline Lens</span>
+                <strong id="acc-lens-state">Thick &amp; Rounded</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Retinal Image</span>
+                <strong>Upside Down &amp; Smaller</strong>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="acc-explanation">
+              Light rays from a nearby object spread outward (diverge). Your ciliary muscles contract so the ligaments loosen, letting the elastic lens bulge thicker to bend the rays sharply onto the retina.
+            </div>
+
+            <div class="brain-preview-box" id="acc-brain-box">
+              <div class="mini-compare">
+                <div>
+                  <span class="mini-label">On Retina</span>
+                  <div class="mini-tree inverted" aria-hidden="true">🌲</div>
+                  <small>Inverted (real image)</small>
+                </div>
+                <div class="mini-arrow" aria-hidden="true">→ 🧠 →</div>
+                <div>
+                  <span class="mini-label">Brain Perceives</span>
+                  <div class="mini-tree" aria-hidden="true">🌲</div>
+                  <small>Flipped right-side up!</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- LAB 2: PUPIL LIGHT REFLEX -->
+      <div id="lab-pupil" class="lab-pane">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Pupil Light Reflex (Adaptation)</h2>
+              <span class="status-pill status-neutral" id="pupil-env-badge">Classroom Light</span>
+            </div>
+            <div class="pupil-stage" id="pupil-stage">
+              <canvas id="pupil-canvas" width="760" height="340" aria-label="Interactive front-view animation of the iris and pupil"></canvas>
+            </div>
+            <div class="controls-panel">
+              <div class="slider-row">
+                <label for="pupil-light-slider">
+                  <strong>Ambient Brightness:</strong>
+                  <span id="pupil-lux-readout" class="mono-readout">50% · Indoor Room</span>
+                </label>
+                <input type="range" id="pupil-light-slider" min="0" max="100" value="50" />
+                <div class="slider-ticks">
+                  <span>🌑 Dark Cave</span>
+                  <span>🕯️ Dim Lamp</span>
+                  <span>🏫 Classroom</span>
+                  <span>☀️ Noon Sun</span>
+                </div>
+              </div>
+              <div class="preset-btns">
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="5">🌑 Pitch Dark</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="30">🕯️ Evening</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="60">🏫 Classroom</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="96">☀️ Bright Sun</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>Iris Muscle &amp; Retina Monitor</h3>
+            <div class="state-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Pupil Diameter</span>
+                <strong id="pupil-mm-readout" class="mono-readout">4.8 mm</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Relative Area</span>
+                <strong id="pupil-area-readout" class="mono-readout">5.8× min</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Active Iris Muscle</span>
+                <strong id="pupil-muscle-readout">Balanced</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Main Photoreceptors</span>
+                <strong id="pupil-receptor-readout">Cones + Rods</strong>
+              </div>
+            </div>
+
+            <div class="receptor-meter">
+              <div class="meter-row">
+                <span>Rod Cells (Dim / B&amp;W)</span>
+                <div class="meter-track"><div class="meter-fill meter-rods" id="meter-rods-bar" style="width: 50%"></div></div>
+              </div>
+              <div class="meter-row">
+                <span>Cone Cells (Bright / Color)</span>
+                <div class="meter-track"><div class="meter-fill meter-cones" id="meter-cones-bar" style="width: 50%"></div></div>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="pupil-explanation">
+              The iris automatically adjusts pupil diameter without you even thinking about it—this involuntary reflex protects your delicate retina from glare while maximizing light in the dark.
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- LAB 3: VISION DEFECTS & CORRECTIVE LENSES -->
+      <div id="lab-defects" class="lab-pane">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Vision Defects &amp; Corrective Glasses</h2>
+              <span class="status-pill status-good" id="defect-status-badge">Sharp Focus!</span>
+            </div>
+            <canvas id="defects-canvas" width="760" height="360" aria-label="Interactive simulation of myopia, hyperopia, and corrective lenses"></canvas>
+            <div class="controls-panel defects-controls">
+              <div class="control-group">
+                <span class="control-label">1. Select Eye Condition:</span>
+                <div class="segmented-row" id="defect-condition-group">
+                  <button class="seg-btn is-active" data-condition="normal">Normal Vision</button>
+                  <button class="seg-btn" data-condition="myopia">Nearsighted (Myopia)</button>
+                  <button class="seg-btn" data-condition="hyperopia">Farsighted (Hyperopia)</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="control-label">2. Put On Corrective Glasses:</span>
+                <div class="segmented-row" id="defect-lens-group">
+                  <button class="seg-btn is-active" data-glasses="none">No Glasses</button>
+                  <button class="seg-btn" data-glasses="concave">Concave Lens ) (</button>
+                  <button class="seg-btn" data-glasses="convex">Convex Lens ( )</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>What Does the Person See?</h3>
+            <div class="vision-sim-box">
+              <div class="vision-sim-scene" id="vision-sim-scene">
+                <div class="sim-sign" id="vision-sim-target">
+                  <span class="sim-kicker">GRADE 8 BIOLOGY</span>
+                  <strong class="sim-letters">E F P T O Z</strong>
+                  <small class="sim-sub" id="vision-sim-distance-tag">Classroom Whiteboard (Far)</small>
+                </div>
+              </div>
+              <p class="vision-sim-caption" id="vision-sim-caption">Crystal-clear focus right on the retina.</p>
+            </div>
+
+            <div class="state-metrics two-col">
+              <div class="metric-box">
+                <span class="metric-label">Eyeball Shape</span>
+                <strong id="defect-shape-readout">Normal Length</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Focal Point</span>
+                <strong id="defect-focal-readout">On the Retina</strong>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="defect-explanation">
+              In a normal (emmetropic) eye, parallel rays from a distant object bend cleanly through the cornea and lens to converge right on the retina.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: HANDS-ON EXPERIMENTS (TRY IT YOURSELF!)
+         ================================================================= -->
+    <section id="tab-experiments" class="tab-panel" aria-labelledby="exp-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 3 · Real Biology Experiments</span>
+          <h1 id="exp-heading">Test Your Own Eyes!</h1>
+          <p class="section-lead">
+            Prove two classic biology discoveries right now using your own retina: locate your <strong>blind spot</strong> and trigger <strong>color cone fatigue</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="experiments-stack">
+        <!-- EXPERIMENT 1: BLIND SPOT -->
+        <article class="card experiment-card">
+          <div class="exp-header">
+            <div>
+              <span class="exp-badge">Experiment 1 · Optic Disc</span>
+              <h2>Find Your Own Blind Spot</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exp-blindspot-done-btn">Mark Experiment Tried ✓</button>
+          </div>
+
+          <ol class="exp-steps">
+            <li>Sit about <strong>40–50 cm (an arm's length)</strong> from your screen.</li>
+            <li>Close or gently cover your <strong>LEFT eye</strong> with your hand.</li>
+            <li>With your <strong>RIGHT eye</strong>, stare steadily at the <strong>+</strong> cross on the left—do NOT look directly at the circle!</li>
+            <li>Slowly move your head closer or drag the <strong>Dot Position</strong> slider below until the circle <strong>completely disappears</strong>!</li>
+          </ol>
+
+          <div class="blindspot-arena" id="blindspot-arena">
+            <div class="bs-cross" aria-label="Fixation cross">+</div>
+            <div class="bs-dot" id="bs-dot" aria-label="Target dot"></div>
+          </div>
+
+          <div class="exp-controls">
+            <label for="bs-slider">
+              <strong>Adjust Dot Distance from Cross:</strong>
+              <span id="bs-slider-val" class="mono-readout">65%</span>
+            </label>
+            <input type="range" id="bs-slider" min="25" max="92" value="65" />
+            <div class="preset-btns">
+              <button class="btn btn-secondary btn-sm" id="bs-animate-btn">▶ Auto-Scan Slowly</button>
+              <button class="btn btn-ghost btn-sm" id="bs-swap-btn">Test Left Eye Instead (Swap Sides)</button>
+            </div>
+          </div>
+
+          <div class="callout callout-science">
+            <strong>Why did the dot vanish?</strong> At that exact angle, light from the dot lands directly on your eye's <em>optic disc</em>—where the optic nerve exits and there are zero rods or cones. Notice you don't see a black hole: your brain automatically paints in the white background!
+          </div>
+        </article>
+
+        <!-- EXPERIMENT 2: CONE FATIGUE AFTERIMAGE -->
+        <article class="card experiment-card">
+          <div class="exp-header">
+            <div>
+              <span class="exp-badge">Experiment 2 · Cone Photoreceptors</span>
+              <h2>Color Afterimage (Cone Fatigue)</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exp-afterimage-done-btn">Mark Experiment Tried ✓</button>
+          </div>
+
+          <ol class="exp-steps">
+            <li>Click <strong>Start 15-Second Stare</strong> and lock your eyes onto the <strong>black dot</strong> in the center of the weird inverted-color flag.</li>
+            <li>Try not to move your eyes away from the dot while the timer counts down.</li>
+            <li>When the screen turns pure white, keep staring at the center dot—watch the <strong>real colors</strong> magically appear!</li>
+          </ol>
+
+          <div class="afterimage-arena" id="afterimage-arena">
+            <!-- Flag SVG with inverted complementary colors: cyan/yellow/black -> turns red/blue/white -->
+            <div class="afterimage-stimulus" id="afterimage-stimulus">
+              <svg viewBox="0 0 360 220" width="360" height="220" role="img" aria-label="Inverted color optical illusion stimulus">
+                <!-- Background cyan/greenish stripes -> afterimage turns red/magenta & white -->
+                <rect x="0" y="0" width="360" height="220" fill="#00E5FF" />
+                <rect x="0" y="0" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="31" width="360" height="31" fill="#111111" />
+                <rect x="0" y="62" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="93" width="360" height="31" fill="#111111" />
+                <rect x="0" y="124" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="155" width="360" height="31" fill="#111111" />
+                <rect x="0" y="186" width="360" height="34" fill="#00E5FF" />
+                <!-- Yellow corner -> afterimage turns deep blue! -->
+                <rect x="0" y="0" width="150" height="124" fill="#FFE600" />
+                <!-- Black stars/dots -> afterimage turns glowing white! -->
+                <g fill="#0A0A0A">
+                  <circle cx="30" cy="26" r="7" /><circle cx="75" cy="26" r="7" /><circle cx="120" cy="26" r="7" />
+                  <circle cx="52" cy="62" r="7" /><circle cx="98" cy="62" r="7" />
+                  <circle cx="30" cy="98" r="7" /><circle cx="75" cy="98" r="7" /><circle cx="120" cy="98" r="7" />
+                </g>
+                <!-- Central fixation dot -->
+                <circle cx="180" cy="110" r="6" fill="#000000" stroke="#FFFFFF" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="afterimage-blank is-hidden" id="afterimage-blank">
+              <div class="center-fix-dot" aria-hidden="true"></div>
+              <span class="afterimage-blank-hint">Keep staring at the dot! Do you see a blue corner &amp; red stripes?</span>
+            </div>
+            <div class="afterimage-timer-bar">
+              <span id="afterimage-status">Ready to test your Cone cells</span>
+              <strong id="afterimage-countdown" class="mono-readout">15s</strong>
+            </div>
+          </div>
+
+          <div class="exp-controls inline-actions">
+            <button class="btn btn-primary" id="afterimage-start-btn">Start 15-Second Stare</button>
+            <button class="btn btn-secondary" id="afterimage-reset-btn">Reset Pattern</button>
+          </div>
+
+          <div class="callout callout-science">
+            <strong>Why did the colors flip?</strong> Your retina has three types of color Cones: <strong>Red, Green, and Blue</strong>. Staring at bright yellow (which stimulates Red + Green cones) tires them out temporarily. When you suddenly look at white light, the rested <strong>Blue cones</strong> fire much more strongly—making you see a vivid blue afterimage!
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: GRADE 8 QUIZ
+         ================================================================= -->
+    <section id="tab-quiz" class="tab-panel" aria-labelledby="quiz-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 4 · Knowledge Check</span>
+          <h1 id="quiz-heading">Grade 8 Eye Biology Quiz</h1>
+          <p class="section-lead">
+            12 curriculum questions covering anatomy, accommodation, the pupil reflex, photoreceptors, and vision correction—with instant explanations.
+          </p>
+        </div>
+        <div class="quiz-header-meta">
+          <span class="stat-badge" id="quiz-best-badge">Best Score: <strong>—</strong></span>
+        </div>
+      </div>
+
+      <div class="card quiz-card" id="quiz-container">
+        <!-- Populated dynamically by js/quiz.js -->
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 5: STUDY SHEET & GLOSSARY
+         ================================================================= -->
+    <section id="tab-study" class="tab-panel" aria-labelledby="study-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 5 · Exam Prep</span>
+          <h1 id="study-heading">Grade 8 Study Cheat Sheet</h1>
+          <p class="section-lead">
+            Key comparisons, camera analogies, and a searchable vocabulary list—perfect for quick revision before a biology test.
+          </p>
+        </div>
+        <button class="btn btn-secondary no-print" id="print-study-btn">🖨️ Print Study Sheet</button>
+      </div>
+
+      <div class="study-section">
+        <h2>Essential Comparison Tables</h2>
+        <div class="comparison-stack" id="comparison-tables-container"></div>
+      </div>
+
+      <div class="study-section">
+        <div class="glossary-header">
+          <h2>Eye Anatomy &amp; Camera Analogy Glossary</h2>
+          <input type="search" id="glossary-search" class="search-input no-print" placeholder="Search terms (e.g., cornea, rods, lens)..." aria-label="Search glossary terms" />
+        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <p>OpticLab · Interactive Grade 8 Biology Learning App · Progress is saved automatically in your browser.</p>
+  </footer>
+
+  <!-- Scripts (Classic script tags so the app also works cleanly via file://) -->
+  <script src="js/data.js"></script>
+  <script src="js/anatomy.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/experiments.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

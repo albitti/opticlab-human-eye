@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpticLab — Interaktiver Augenaufbau & Beschriftungs-Challenge (Deutsch)
+   SehLabor — Interaktiver Augenbau & Zuordnungs-Übung (100 % Deutsch)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -14,14 +14,14 @@ window.OpticLab.Anatomy = (function () {
     "sclera":        { pin: [364, 64],  box: [386, 10, 82],  short: "Lederhaut" },
     "choroid":       { pin: [426, 94],  box: [508, 38, 78],  short: "Aderhaut" },
     "retina":        { pin: [456, 148], box: [528, 102, 78], short: "Netzhaut" },
-    "fovea":         { pin: [472, 210], box: [514, 174, 154], short: "Gelber Fleck (Fovea)" },
+    "fovea":         { pin: [472, 210], box: [524, 174, 100], short: "Gelber Fleck" },
     "optic-nerve":   { pin: [552, 276], box: [540, 226, 76], short: "Sehnerv" },
     "blind-spot":    { pin: [458, 266], box: [522, 336, 108], short: "Blinder Fleck" },
     "vitreous-humor":{ pin: [348, 268], box: [294, 380, 92], short: "Glaskörper" }
   };
 
   let state = {
-    mode: "explore", // "explore" | "challenge"
+    mode: "explore",
     selectedId: "cornea",
     filter: "all",
     showLabels: true,
@@ -94,7 +94,7 @@ window.OpticLab.Anatomy = (function () {
     });
 
     stage.innerHTML = `
-      <svg id="eye-anatomy-svg" viewBox="0 0 680 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interaktiver Querschnitt des menschlichen Auges">
+      <svg id="eye-anatomy-svg" viewBox="0 0 680 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interaktiver Längsschnitt durch das menschliche Auge">
         <defs>
           <radialGradient id="vitreousGrad" cx="45%" cy="45%" r="58%">
             <stop offset="0%" stop-color="#f0f9ff" />
@@ -121,12 +121,12 @@ window.OpticLab.Anatomy = (function () {
           </linearGradient>
         </defs>
 
-        <!-- Lichtrichtung -->
+        <!-- Lichteinfall -->
         <g opacity="0.78">
           <text x="12" y="20" font-size="11" font-weight="700" fill="#d97706">☀ Lichteinfall →</text>
         </g>
 
-        <!-- 1. LEDERHAUT (Sclera) -->
+        <!-- 1. LEDERHAUT -->
         <g class="eye-part" data-part="sclera" data-category="coats">
           <path d="M 214 128
                    A 152 152 0 1 1 214 292
@@ -137,7 +137,7 @@ window.OpticLab.Anatomy = (function () {
                 fill="#e2e8f0" stroke="#64748b" stroke-width="1.8" />
         </g>
 
-        <!-- 2. ADERHAUT (Choroidea) -->
+        <!-- 2. ADERHAUT -->
         <g class="eye-part" data-part="choroid" data-category="coats">
           <path d="M 225 140
                    A 137 137 0 1 1 225 280
@@ -152,7 +152,7 @@ window.OpticLab.Anatomy = (function () {
           <ellipse cx="326" cy="172" rx="46" ry="20" fill="#ffffff" opacity="0.35" transform="rotate(-16 326 172)" />
         </g>
 
-        <!-- 4. NETZHAUT (Retina) -->
+        <!-- 4. NETZHAUT -->
         <g class="eye-part" data-part="retina" data-category="neural">
           <path d="M 234 148
                    A 126 126 0 0 1 469 196
@@ -170,13 +170,13 @@ window.OpticLab.Anatomy = (function () {
                 fill="#fbbf24" stroke="#d97706" stroke-width="1.5" />
         </g>
 
-        <!-- 5. GELBER FLECK (Fovea centralis) -->
+        <!-- 5. GELBER FLECK -->
         <g class="eye-part" data-part="fovea" data-category="neural">
           <ellipse cx="471" cy="210" rx="8" ry="15" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
           <circle cx="472" cy="210" r="3.5" fill="#d97706" />
         </g>
 
-        <!-- 6. SEHNERV (Nervus opticus) -->
+        <!-- 6. SEHNERV -->
         <g class="eye-part" data-part="optic-nerve" data-category="neural">
           <path d="M 454 256 L 596 263 L 596 291 L 444 282 Z"
                 fill="url(#nerveGrad)" stroke="#b45309" stroke-width="1.6" />
@@ -197,7 +197,7 @@ window.OpticLab.Anatomy = (function () {
                 fill="url(#aqueousGrad)" />
         </g>
 
-        <!-- 9. HORNHAUT (Cornea) -->
+        <!-- 9. HORNHAUT -->
         <g class="eye-part" data-part="cornea" data-category="optics">
           <path d="M 215 128 Q 126 210 215 292 L 207 284 Q 142 210 207 136 Z"
                 fill="#bae6fd" stroke="#0284c7" stroke-width="2.2" />
@@ -219,7 +219,7 @@ window.OpticLab.Anatomy = (function () {
           </g>
         </g>
 
-        <!-- 11. REGENBOGENHAUT (Iris) -->
+        <!-- 11. REGENBOGENHAUT -->
         <g class="eye-part" data-part="iris" data-category="optics">
           <path d="M 192 144 Q 204 146 204 180 Q 196 184 188 180 Q 186 154 192 144 Z"
                 fill="url(#irisGrad)" stroke="#0f4c5c" stroke-width="1.5" />
@@ -239,14 +239,14 @@ window.OpticLab.Anatomy = (function () {
           <path d="M 227 174 Q 220 210 227 246" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.7" />
         </g>
 
-        <!-- Strahlengang des Lichts -->
+        <!-- Strahlengang -->
         <g pointer-events="none" opacity="0.78">
           <polyline points="82,188 158,188 232,193 470,210" fill="none" stroke="#f59e0b" stroke-width="1.7" stroke-dasharray="6 4" />
           <polyline points="82,210 470,210" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" />
           <polyline points="82,232 158,232 232,227 470,210" fill="none" stroke="#f59e0b" stroke-width="1.7" stroke-dasharray="6 4" />
         </g>
 
-        <!-- Interaktive Pins & Beschriftungen -->
+        <!-- Beschriftungspfeile & Schilder -->
         <g id="eye-pins-layer">
           ${pinsMarkup}
         </g>
@@ -377,15 +377,15 @@ window.OpticLab.Anatomy = (function () {
 
     const extraRetinaCard = (part.id === "retina" || part.id === "fovea")
       ? `<div class="micro-retina-box">
-           <h4>Mikro-Ansicht: Lichtsinneszellen (Fotorezeptoren)</h4>
+           <h4>Feinbau: Lichtsinneszellen (Fotorezeptoren)</h4>
            <div class="micro-cells">
              <div class="micro-cell">
-               <strong>🌙 Stäbchen (~120 Mio.)</strong>
-               <span>Extrem lichtempfindlich für Dämmerungs- und Hell-Dunkel-Sehen (keine Farben).</span>
+               <strong>🌙 Stäbchen (ca. 120 Mio.)</strong>
+               <span>Sehr lichtempfindlich für Dämmerungs- und Hell-Dunkel-Sehen (nur Grautöne).</span>
              </div>
              <div class="micro-cell">
-               <strong>🌈 Zapfen (~6 Mio.)</strong>
-               <span>Für Tageslicht. Rot-, Grün- und Blau-Zapfen sorgen für Farbsehen und hohe Schärfe.</span>
+               <strong>🌈 Zapfen (ca. 6 Mio.)</strong>
+               <span>Für helles Tageslicht. Rot-, Grün- und Blau-Zapfen ermöglichen Farbsehen und hohe Sehschärfe.</span>
              </div>
            </div>
          </div>`
@@ -394,18 +394,19 @@ window.OpticLab.Anatomy = (function () {
     card.innerHTML = `
       <span class="detail-cat-pill cat-${part.category}">${part.categoryLabel}</span>
       <h2 class="detail-title">${part.name}</h2>
+      <p class="muted-note" style="margin: -8px 0 0;">Wissenschaftlicher Fachbegriff: <em>${part.latin}</em></p>
       <p class="detail-role">${part.shortRole}</p>
       <p class="detail-desc">${part.description}</p>
 
       ${extraRetinaCard}
 
       <div class="detail-box">
-        <span class="detail-box-title">📷 Fotoapparat-Vergleich</span>
+        <span class="detail-box-title">📷 Vergleich mit dem Fotoapparat</span>
         ${part.analogy}
       </div>
 
       <div class="detail-box">
-        <span class="detail-box-title">✨ Schon gewusst?</span>
+        <span class="detail-box-title">✨ Biologisches Wissen</span>
         ${part.funFact}
       </div>
 
@@ -445,11 +446,11 @@ window.OpticLab.Anatomy = (function () {
     const explored = getExploredSet();
     const el = document.getElementById("explored-counter");
     if (el) {
-      el.innerHTML = `Entdeckt: <strong>${explored.size} / ${parts.length}</strong>`;
+      el.innerHTML = `Erkundet: <strong>${explored.size} / ${parts.length}</strong>`;
     }
   }
 
-  /* -------- Beschriftungs-Challenge -------- */
+  /* -------- Zuordnungs-Übung -------- */
   function startChallenge() {
     const shuffled = parts.map(function (p) { return p.id; });
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -472,7 +473,7 @@ window.OpticLab.Anatomy = (function () {
     updateLabelVisibility();
     applyVisualHighlights();
     updateChallengeUI();
-    renderChallengeSidebar("Klicke den passenden farbigen Punkt oder Bereich im Augenquerschnitt an!", "neutral");
+    renderChallengeSidebar("Klicke den gesuchten Punkt oder das passende Bauteil direkt im Längsschnitt an!", "neutral");
   }
 
   function clearChallengePinMarks() {
@@ -492,11 +493,11 @@ window.OpticLab.Anatomy = (function () {
     document.getElementById("challenge-remaining").textContent = ch.queue.length;
 
     if (ch.finished) {
-      targetEl.textContent = `🎉 Challenge geschafft! Ergebnis: ${ch.score} / ${parts.length}`;
-      hintEl.textContent = "Stark gemacht! Klicke auf „Neu starten“ für eine neue Runde oder wechsle zurück zu „Entdecken“.";
+      targetEl.textContent = `🎉 Übung abgeschlossen! Treffer: ${ch.score} von ${parts.length}`;
+      hintEl.textContent = "Sehr gut! Klicke auf „Neu beginnen“ für einen weiteren Durchgang oder kehre zu „Erkunden“ zurück.";
     } else {
       const targetPart = partsById[ch.currentId];
-      targetEl.textContent = `Klicke auf: ${targetPart.name}`;
+      targetEl.textContent = `Klicke auf: ${targetPart.name} (${targetPart.latin})`;
       hintEl.textContent = "";
     }
   }
@@ -505,7 +506,7 @@ window.OpticLab.Anatomy = (function () {
     if (state.challenge.finished || !state.challenge.currentId) return;
     const targetPart = partsById[state.challenge.currentId];
     document.getElementById("challenge-hint-text").textContent =
-      `Tipp (${targetPart.categoryLabel}): ${targetPart.shortRole}.`;
+      `Hinweis (${targetPart.categoryLabel}): ${targetPart.shortRole}.`;
   }
 
   function handleChallengeGuess(clickedId) {
@@ -543,14 +544,14 @@ window.OpticLab.Anatomy = (function () {
         window.OpticLab.Progress.markChallengeCompleted();
         onProgressUpdate();
         renderChallengeSidebar(
-          `Du hast alle ${parts.length} Bestandteile des menschlichen Auges gefunden! Treffer im ersten Versuch: ${ch.score}/${parts.length}.`,
+          `Du hast alle ${parts.length} Bestandteile des menschlichen Auges richtig zugeordnet! Erstversuchs-Treffer: ${ch.score} von ${parts.length}.`,
           "good",
           part
         );
       } else {
         ch.currentId = ch.queue[0];
         renderChallengeSidebar(
-          `Richtig! Das ist: ${part.name} — ${part.shortRole}.`,
+          `Richtig erkannt! Das ist: ${part.name} (${part.latin}) — ${part.shortRole}.`,
           "good",
           part
         );
@@ -567,7 +568,7 @@ window.OpticLab.Anatomy = (function () {
         }, 650);
       }
       renderChallengeSidebar(
-        `Nicht ganz! Du hast „${wrongPart.name}“ angeklickt. Gesucht wird: ${partsById[ch.currentId].name} (nutze ggf. „Tipp anzeigen“).`,
+        `Knapp daneben! Du hast „${wrongPart.name}“ ausgewählt. Gesucht ist: ${partsById[ch.currentId].name} (nutze bei Bedarf „Hinweis zeigen“).`,
         "warn"
       );
       updateChallengeUI();
@@ -577,25 +578,25 @@ window.OpticLab.Anatomy = (function () {
   function renderChallengeSidebar(message, tone, foundPart) {
     const card = document.getElementById("part-detail-card");
     const badgeClass = tone === "good" ? "status-good" : tone === "warn" ? "status-warn" : "status-neutral";
-    const badgeText = tone === "good" ? "Volltreffer!" : tone === "warn" ? "Noch einmal versuchen" : "Beschriftungs-Challenge aktiv";
+    const badgeText = tone === "good" ? "Richtig zugeordnet!" : tone === "warn" ? "Noch einmal prüfen" : "Zuordnungs-Übung läuft";
 
     card.innerHTML = `
       <span class="status-pill ${badgeClass}" style="width:fit-content">${badgeText}</span>
-      <h2 class="detail-title">${state.challenge.finished ? "Augenaufbau gemeistert!" : "Finde die gesuchte Struktur"}</h2>
+      <h2 class="detail-title">${state.challenge.finished ? "Alle Begriffe sitzen!" : "Bestandteil zuordnen"}</h2>
       <p class="detail-desc">${message}</p>
       ${foundPart ? `
         <div class="detail-box">
-          <span class="detail-box-title">Kurz-Merkhilfe · ${foundPart.name}</span>
+          <span class="detail-box-title">Merksatz · ${foundPart.name} (${foundPart.latin})</span>
           ${foundPart.description}
         </div>
       ` : `
         <div class="detail-box">
-          <span class="detail-box-title">Spielregeln</span>
-          Alle Beschriftungen sind ausgeblendet! Klicke direkt auf die farbigen Punkte oder Strukturen im Querschnitt. Richtig erkannte Stellen bleiben grün und zeigen ihre Bezeichnung.
+          <span class="detail-box-title">Anleitung</span>
+          Alle Beschriftungsschilder sind verdeckt. Klicke direkt auf den passenden Punkt oder das gesuchte Gewebe im Längsschnitt. Richtige Antworten färben sich grün und decken das Schild auf.
         </div>
       `}
       <div class="detail-nav-row">
-        <button class="btn btn-secondary btn-sm" id="challenge-back-explore">Zurück zu „Entdecken“</button>
+        <button class="btn btn-secondary btn-sm" id="challenge-back-explore">Zurück zum Erkunden</button>
       </div>
     `;
 

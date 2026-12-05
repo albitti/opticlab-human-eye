@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OpticLab — Biologie Klasse 8: Datensatz „Das menschliche Auge“
-   Alle Lehrplaninhalte, Fachbegriffe, Vergleiche und Quizfragen auf Deutsch.
+   SehLabor — Biologie Klasse 8: Datensatz „Das menschliche Auge“
+   Alle Lehrplaninhalte, deutschen Fachbegriffe, Vergleiche und Prüfungsfragen.
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -8,217 +8,204 @@ window.OpticLab.DATA = {
   parts: [
     {
       id: "cornea",
-      name: "Hornhaut (Cornea)",
+      name: "Hornhaut",
+      latin: "Cornea",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Durchsichtige Schutzhülle mit stärkster Lichtbrechung",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Glasklare Schutzhülle mit der stärksten Brechkraft",
       description:
-        "Die Hornhaut ist das durchsichtige, uhrglasförmig gewölbte Fenster an der Vorderseite des Auges. Da sie stark gekrümmt und dichter als Luft ist, übernimmt sie rund 70 % der gesamten Lichtbrechung, noch bevor das Licht die Augenlinse erreicht.",
-      analogy: "Wie die gewölbte Frontlinse bzw. das Schutzglas eines Kameraobjektivs.",
+        "Die Hornhaut ist das durchsichtige, uhrglasförmig gewölbte Fenster an der Vorderseite des Augapfels. Da sie stark gekrümmt und optisch dichter als Luft ist, bewirkt sie rund 70 % der gesamten Lichtbrechung des Auges – noch bevor die Lichtstrahlen auf die Augenlinse treffen.",
+      analogy: "Entspricht der gewölbten Frontlinse bzw. dem Schutzglas eines Fotoapparats.",
       funFact:
-        "Die Hornhaut enthält keinerlei Blutgefäße, damit sie glasklar bleibt – sie wird direkt über die Tränenflüssigkeit und die Luft mit Sauerstoff versorgt!",
-      pin: { x: 148, y: 185 },
-      labelPos: { x: 52, y: 112 }
+        "Die Hornhaut besitzt keinerlei Blutgefäße, damit sie vollkommen durchsichtig bleibt – sie wird außen über die Tränenflüssigkeit und innen über das Kammerwasser ernährt!"
     },
     {
       id: "aqueous-humor",
       name: "Kammerwasser",
+      latin: "Humor aquosus",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Klare Flüssigkeit zwischen Hornhaut und Augenlinse",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Klare Nährflüssigkeit in den Augenkammern",
       description:
-        "Eine glasklare, wässrige Flüssigkeit in der vorderen und hinteren Augenkammer. Es versorgt die gefäßfreie Hornhaut und Augenlinse mit Nährstoffen und hält den Augeninnendruck stabil.",
-      analogy: "Wie eine klare Hydraulikflüssigkeit, die eine Kuppel in Form hält.",
+        "Eine glasklare, wässrige Flüssigkeit in der vorderen und hinteren Augenkammer (zwischen Hornhaut, Regenbogenhaut und Augenlinse). Es versorgt die gefäßfreie Hornhaut und Augenlinse mit Sauerstoff und Nährstoffen und erhält den Augeninnendruck.",
+      analogy: "Entspricht einer klaren Füllflüssigkeit, die die vordere Kuppel stabil in Form hält.",
       funFact:
-        "Dein Auge erneuert das Kammerwasser ununterbrochen – etwa alle 90 bis 100 Minuten wird es komplett ausgetauscht.",
-      pin: { x: 173, y: 205 },
-      labelPos: { x: 52, y: 165 }
+        "Das Kammerwasser wird im Ziliarkörper ständig neu gebildet und etwa alle 90 bis 100 Minuten vollständig ausgetauscht."
     },
     {
       id: "iris",
-      name: "Regenbogenhaut (Iris)",
+      name: "Regenbogenhaut",
+      latin: "Iris",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Farbiger Muskelring, der den Lichteinfall steuert",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Farbige Muskelschicht zur Regelung des Lichteinfalls",
       description:
-        "Der farbige Muskelring rund um die Pupille. Die Iris besitzt Ring- und Radialmuskeln, die die Größe der Pupille reflexartig an die Umgebungshelligkeit anpassen (Pupillenreflex / Adaptation).",
-      analogy: "Wie die verstellbare Blende im Objektiv einer Kamera.",
+        "Die farbige, ringförmige Muskelschicht vor der Augenlinse, die deinem Auge seine Augenfarbe verleiht. Durch das Zusammenspiel von Ringmuskel und Radialmuskeln verengt oder erweitert sie unwillkürlich das Sehloch (Pupillenreflex bzw. Hell-Dunkel-Adaptation).",
+      analogy: "Entspricht der verstellbaren Blende im Objektiv eines Fotoapparats.",
       funFact:
-        "Das Muster jeder Regenbogenhaut ist einzigartig – sogar eineiige Zwillinge haben unterschiedliche Iris-Strukturen!",
-      pin: { x: 196, y: 158 },
-      labelPos: { x: 118, y: 60 }
+        "Die feine Struktur der Regenbogenhaut ist bei jedem Menschen einmalig – selbst eineiige Zwillinge unterscheiden sich darin!"
     },
     {
       id: "pupil",
       name: "Pupille (Sehloch)",
+      latin: "Pupilla",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Verstellbare Öffnung in der Iris für einfallendes Licht",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Verstellbare Eintrittsöffnung für das Licht",
       description:
-        "Die dunkle Kreisfläche in der Mitte der Iris. Die Pupille ist kein schwarzer Fleck, sondern eine verstellbare Öffnung! Sie erscheint schwarz, weil das Licht ins Augeninnere eintritt und dort von der Aderhaut absorbiert wird.",
-      analogy: "Wie die eigentliche Blendenöffnung einer Kamera.",
+        "Die kreisrunde Öffnung in der Mitte der Regenbogenhaut. Die Pupille ist kein schwarzes Bauteil, sondern ein echtes Sehloch! Sie erscheint nur deshalb tiefschwarz, weil das einfallende Licht im dunklen Augeninneren von der Pigmentschicht verschluckt wird.",
+      analogy: "Entspricht der Blendenöffnung eines Fotoapparats.",
       funFact:
-        "Bei grellem Sonnenlicht verengt sich deine Pupille auf ca. 2 mm, im Dunkeln weitet sie sich auf bis zu 8 mm – so fällt bis zu 16-mal mehr Licht ein!",
-      pin: { x: 198, y: 210 },
-      labelPos: { x: 48, y: 245 }
+        "Bei hellem Sonnenschein verengt sich die Pupille auf rund 2 mm, bei Dunkelheit erweitert sie sich auf bis zu 8 mm – dadurch gelangt bis zu 16-mal mehr Licht auf die Netzhaut!"
     },
     {
       id: "lens",
       name: "Augenlinse",
+      latin: "Lens crystallina",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Elastische Sammellinse zur Scharfstellung auf nah & fern",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Verformbare Sammellinse zur Naheinstellung und Ferneinstellung",
       description:
-        "Eine durchsichtige, elastische Sammellinse direkt hinter der Pupille. Anders als eine starre Glaslinse kann sie ihre Krümmung verändern: Für nahe Gegenstände wird sie dick und kugelig, für ferne Gegenstände flach und langgezogen (Akkommodation).",
-      analogy: "Wie das bewegliche Autofokus-Linsensystem einer Kamera.",
+        "Ein durchsichtiger, elastischer, beidseitig nach außen gewölbter Körper (bikonvexe Sammellinse) hinter der Pupille. Sie verändert ihre Wölbung, um nahe wie entfernte Gegenstände scharf auf der Netzhaut abzubilden – diesen Vorgang nennt man Akkommodation.",
+      analogy: "Entspricht der verstellbaren Sammellinse zur Scharfstellung im Fotoapparat.",
       funFact:
-        "Die Augenlinse bildet ein Leben lang neue, hauchdünne Proteinschichten – ähnlich wie die Schalen einer Zwiebel.",
-      pin: { x: 230, y: 210 },
-      labelPos: { x: 86, y: 318 }
+        "Im Laufe des Lebens verliert die Augenlinse langsam an Elastizität – deshalb benötigen viele Erwachsene ab etwa 45 Jahren eine Lesebrille (Altersweitsichtigkeit)."
     },
     {
       id: "ciliary-body",
       name: "Ziliarmuskel & Linsenbänder",
+      latin: "Ziliarkörper & Zonulafasern",
       category: "optics",
-      categoryLabel: "Lichtbrechung & Optik",
-      shortRole: "Ringmuskel und Fasern zur Verformung der Linse",
+      categoryLabel: "Lichtbrechende Medien",
+      shortRole: "Ringmuskel und Haltefasern zur Verformung der Augenlinse",
       description:
-        "Ein ringförmiger Muskel (Ziliarmuskel), der über feine Linsenbänder (Zonulafasern) mit der Augenlinse verbunden ist. Beim Nahsehen spannt sich der Ziliarmuskel an, die Bänder erschlaffen und die elastische Linse rundet sich ab. Beim Fernsehen entspannt der Muskel, die gespannten Bänder ziehen die Linse flach.",
-      analogy: "Wie der Autofokus-Motor, der die Linsen scharf stellt.",
+        "Der ringförmige Ziliarmuskel ist über feine Linsenbänder (Zonulafasern) mit dem Rand der Augenlinse verbunden. Beim Nahsehen zieht sich der Ziliarmuskel zusammen, die Linsenbänder erschlaffen und die elastische Linse kugelt sich ab. Beim Fernsehen erschlafft der Ziliarmuskel und die gespannten Linsenbänder ziehen die Linse flach.",
+      analogy: "Entspricht dem Einstellmechanismus zur Scharfstellung am Objektiv.",
       funFact:
-        "Wenn du stundenlang aufs Handy oder ins Buch schaust, bleibt der Ziliarmuskel dauerhaft angespannt – alle 20 Minuten kurz in die Ferne schauen entspannt ihn!",
-      pin: { x: 228, y: 126 },
-      labelPos: { x: 225, y: 42 }
+        "Langes Lesen im Heft oder auf einem Bildschirm hält den Ziliarmuskel dauerhaft angespannt – ein kurzer Blick aus dem Fenster in die Ferne entspannt ihn sofort!"
     },
     {
       id: "vitreous-humor",
       name: "Glaskörper",
+      latin: "Corpus vitreum",
       category: "coats",
-      categoryLabel: "Augenhäute & Kammern",
-      shortRole: "Durchsichtige Gelmasse, die dem Augapfel Form gibt",
+      categoryLabel: "Augenhäute & Glaskörper",
+      shortRole: "Durchsichtige Gallertmasse zur Formgebung des Augapfels",
       description:
-        "Eine durchsichtige, geleeartige Masse (zu etwa 98 % aus Wasser sowie Kollagenfasern), die den großen Innenraum des Augapfels ausfüllt. Der Glaskörper verleiht dem Auge seine runde Form und drückt die dünne Netzhaut glatt an die Rückwand.",
-      analogy: "Wie der lichtdurchlässige Hohlraum im Inneren einer Kamera.",
+        "Eine glasklare, geleeartige Masse (aus rund 98 % Wasser und einem feinen Netz aus Bindegewebsfasern), die den großen hinteren Augeninnenraum ausfüllt. Der Glaskörper erhält die Kugelform des Augapfels und legt die empfindliche Netzhaut glatt an die Aderhaut an.",
+      analogy: "Entspricht dem dunklen, formstabilen Innenraum zwischen Objektiv und Bildsensor.",
       funFact:
-        "Manchmal sieht man gegen einen hellen Himmel winzige schwebende Fäden oder Punkte – das sind harmlose Schatten mikroskopischer Fasern im Glaskörper („Mouches volantes“).",
-      pin: { x: 358, y: 212 },
-      labelPos: { x: 356, y: 378 }
+        "Winzige Faserverdichtungen im Glaskörper werfen manchmal zarte Schatten auf die Netzhaut, die man beim Blick in den hellen Himmel als kleine „fliegende Mücken“ wahrnimmt."
     },
     {
       id: "sclera",
-      name: "Lederhaut (Sclera)",
+      name: "Lederhaut",
+      latin: "Sclera",
       category: "coats",
-      categoryLabel: "Augenhäute & Kammern",
-      shortRole: "Zähe, weiße Außenhülle zum Schutz des Augapfels",
+      categoryLabel: "Augenhäute & Glaskörper",
+      shortRole: "Feste, weiße äußere Schutzhaut des Augapfels",
       description:
-        "Die feste, undurchsichtige, weiße äußere Schicht, die fast den gesamten Augapfel umgibt. Sie schützt das empfindliche Augeninnere vor Verletzungen, gibt dem Augapfel Stabilität und dient den sechs äußeren Augenmuskeln als Ansatzstelle.",
-      analogy: "Wie das robuste, lichtdichte Gehäuse einer Kamera.",
+        "Die zähe, widerstandsfähige weiße Außenhaut, die den Augapfel schützend umschließt und vorn in die durchsichtige Hornhaut übergeht. An der Lederhaut setzen außen sechs Augenmuskeln an, mit denen wir den Blick in alle Richtungen wenden können.",
+      analogy: "Entspricht dem stabilen, schützenden Außengehäuse eines Fotoapparats.",
       funFact:
-        "Menschen haben im Vergleich zu anderen Primaten besonders viel sichtbares Weiß im Auge – dadurch können wir blitzschnell erkennen, wohin jemand schaut!",
-      pin: { x: 375, y: 74 },
-      labelPos: { x: 382, y: 34 }
+        "Beim Menschen ist viel mehr weiße Lederhaut sichtbar als bei Menschenaffen – das erleichtert uns die wortlose Verständigung über Blickrichtungen!"
     },
     {
       id: "choroid",
-      name: "Aderhaut (Choroidea)",
+      name: "Aderhaut",
+      latin: "Choroidea",
       category: "coats",
-      categoryLabel: "Augenhäute & Kammern",
-      shortRole: "Blutgefäßreiche, dunkle Mittelschicht zur Versorgung",
+      categoryLabel: "Augenhäute & Glaskörper",
+      shortRole: "Blutgefäßreiche und dunkel pigmentierte Mittelschicht",
       description:
-        "Die mittlere Schicht zwischen Lederhaut und Netzhaut. Sie ist von zahlreichen feinen Blutgefäßen durchzogen, die die Netzhaut mit Sauerstoff und Nährstoffen versorgen. Ihre dunklen Pigmente schlucken Streulicht, damit im Auge keine störenden Reflexionen entstehen.",
-      analogy: "Wie die mattschwarze Innenbeschichtung einer Kamera gegen Streulicht.",
+        "Die mittlere Augenhaut zwischen Lederhaut und Netzhaut. Ihr dichtes Netz aus feinen Blutgefäßen versorgt die Netzhaut mit Sauerstoff und Nährstoffen. Gleichzeitig enthält die angrenzende Pigmentschicht dunklen Farbstoff (Melanin), der störendes Streulicht verschluckt.",
+      analogy: "Entspricht der mattschwarzen Innenauskleidung eines Fotoapparats gegen Reflexionen.",
       funFact:
-        "Der „Rote-Augen-Effekt“ auf Blitzlichtfotos entsteht, weil der Kamerablitz von den roten Blutgefäßen der Aderhaut zurückgeworfen wird!",
-      pin: { x: 432, y: 94 },
-      labelPos: { x: 525, y: 60 }
+        "Rote Augen auf Blitzlichtaufnahmen entstehen, wenn das helle Blitzlicht durch die geweitete Pupille direkt von den roten Blutgefäßen der Aderhaut zurückgestrahlt wird!"
     },
     {
       id: "retina",
-      name: "Netzhaut (Retina)",
+      name: "Netzhaut",
+      latin: "Retina",
       category: "neural",
-      categoryLabel: "Netzhaut & Gehirn",
-      shortRole: "Lichtempfindliche Innenschicht mit Stäbchen & Zapfen",
+      categoryLabel: "Netzhaut & Reizleitung",
+      shortRole: "Lichtempfindliche Innenschicht mit Stäbchen und Zapfen",
       description:
-        "Die innerste, lichtempfindliche Schicht im Augenhintergrund. Sie enthält rund 120 Millionen Stäbchen (für Hell-Dunkel- und Dämmerungssehen) sowie 6 Millionen Zapfen (für Tages- und Farbsehen in Rot, Grün und Blau). Diese Sinneszellen wandeln Lichtreize in elektrische Nervenimpulse um.",
-      analogy: "Wie der digitale Bildsensor (CMOS) oder Film einer Kamera.",
+        "Die innerste Augenhaut kleidet den hinteren Teil des Augapfels aus. Sie beherbergt zwei Arten von Lichtsinneszellen (Fotorezeptoren): rund 120 Millionen Stäbchen für das Hell-Dunkel-Sehen bei Dämmerung sowie rund 6 Millionen Zapfen für das Farbsehen (Rot, Grün, Blau) bei Tageslicht. Sie wandeln Lichtreize in elektrische Erregungen um.",
+      analogy: "Entspricht dem lichtempfindlichen Bildsensor bzw. Film im Fotoapparat.",
       funFact:
-        "Da sich die Lichtstrahlen im Auge kreuzen, entsteht auf deiner Netzhaut immer ein umgekehrtes (auf dem Kopf stehendes) und verkleinertes Bild!",
-      pin: { x: 465, y: 146 },
-      labelPos: { x: 565, y: 118 }
+        "Durch die Lichtbrechung in Hornhaut und Sammellinse entsteht auf der Netzhaut stets ein verkleinertes, seitenverkehrtes und auf dem Kopf stehendes Bild!"
     },
     {
       id: "fovea",
-      name: "Gelber Fleck (Fovea centralis)",
+      name: "Gelber Fleck",
+      latin: "Fovea centralis (Sehgrube)",
       category: "neural",
-      categoryLabel: "Netzhaut & Gehirn",
-      shortRole: "Stelle des schärfsten Sehens in der Netzhautmitte",
+      categoryLabel: "Netzhaut & Reizleitung",
+      shortRole: "Ort des schärfsten Sehens im Zentrum der Netzhaut",
       description:
-        "Eine kleine Vertiefung direkt auf der optischen Achse in der Mitte der Netzhaut. Hier liegen fast ausschließlich Zapfen extrem dicht beieinander – sie ermöglichen gestochen scharfes Sehen und feine Farbwahrnehmung, etwa beim Lesen.",
-      analogy: "Wie der höchstauflösende Mittelpunkt eines Bildsensors.",
+        "Eine kleine Einsenkung (Sehgrube) genau gegenüber der Pupille auf der optischen Achse. Hier sitzen ausschließlich Zapfen in höchster Dichte beieinander, während Stäbchen fehlen. Wenn du ein Wort fixierst, lenkst du sein Abbild genau auf den Gelben Fleck.",
+      analogy: "Entspricht dem hochauflösenden Messfeld in der Mitte eines Bildsensors.",
       funFact:
-        "Obwohl der Gelbe Fleck nur etwa 1,5 mm groß ist, verarbeitet fast die Hälfte des gesamten Sehzentrums im Gehirn ausschließlich Signale aus dieser winzigen Stelle!",
-      pin: { x: 492, y: 210 },
-      labelPos: { x: 590, y: 186 }
+        "Obwohl der Gelbe Fleck nur rund 1,5 mm Durchmesser hat, ist fast die Hälfte der gesamten Sehrinde im Gehirn allein für die Auswertung seiner Signale zuständig!"
     },
     {
       id: "blind-spot",
       name: "Blinder Fleck",
+      latin: "Sehnervenpapille",
       category: "neural",
-      categoryLabel: "Netzhaut & Gehirn",
+      categoryLabel: "Netzhaut & Reizleitung",
       shortRole: "Austrittsstelle des Sehnervs ohne Lichtsinneszellen",
       description:
-        "Die kleine Stelle auf der Netzhaut, an der alle Nervenfasern gebündelt den Augapfel verlassen und den Sehnerv bilden. Weil dort weder Stäbchen noch Zapfen sitzen, kann Licht an dieser Stelle nicht wahrgenommen werden.",
-      analogy: "Wie die Durchführung eines Kabels auf der Rückseite eines Sensors.",
+        "Die Stelle der Netzhaut, an der sämtliche ableitenden Nervenfasern zusammentreffen und den Augapfel als Sehnerv verlassen. Da dort weder Stäbchen noch Zapfen vorhanden sind, ist die Netzhaut an diesem Punkt vollkommen lichtunempfindlich.",
+      analogy: "Entspricht der Kabeldurchführung auf der Rückseite eines Bildsensors.",
       funFact:
-        "Im Alltag bemerkst du kein Loch im Blickfeld, weil sich beide Augen gegenseitig ergänzen und dein Gehirn die fehlende Stelle automatisch mit dem Hintergrund „auffüllt“!",
-      pin: { x: 478, y: 264 },
-      labelPos: { x: 582, y: 318 }
+        "Du bemerkst im Alltag keine Lücke im Gesichtsfeld, weil das zweite Auge den Bereich abdeckt und dein Gehirn fehlende Bildteile unbemerkt aus der Umgebung ergänzt!"
     },
     {
       id: "optic-nerve",
-      name: "Sehnerv (Nervus opticus)",
+      name: "Sehnerv",
+      latin: "Nervus opticus",
       category: "neural",
-      categoryLabel: "Netzhaut & Gehirn",
-      shortRole: "Nervenkabel, das elektrische Signale zum Gehirn leitet",
+      categoryLabel: "Netzhaut & Reizleitung",
+      shortRole: "Nervenstrang zur Weiterleitung der Erregung ans Gehirn",
       description:
-        "Ein dickes Bündel aus über einer Million Nervenfasern, das die elektrischen Impulse der Netzhaut zum Sehzentrum im Hinterhauptslappen des Gehirns weiterleitet. Erst dort entsteht das bewusste, aufrechte und räumliche Bild.",
-      analogy: "Wie das Datenkabel vom Kamerasensor zum Computer.",
+        "Ein Strang aus über einer Million Nervenfasern, der die elektrischen Impulse von den Sinneszellen der Netzhaut zum Sehzentrum in der Großhirnrinde (Hinterhauptslappen) leitet. Erst durch die Verarbeitung im Gehirn sehen wir ein aufrechtes, scharfes und räumliches Bild.",
+      analogy: "Entspricht der Datenleitung vom Bildsensor zum Bildprozessor.",
       funFact:
-        "Nervenimpulse rasen mit bis zu 100 Metern pro Sekunde durch den Sehnerv – deshalb nimmst du deine Umgebung praktisch verzögerungsfrei wahr!",
-      pin: { x: 556, y: 266 },
-      labelPos: { x: 580, y: 256 }
+        "Die elektrischen Signale werden mit Geschwindigkeiten von bis zu 100 Metern pro Sekunde an das Sehzentrum im Gehirn weitergeleitet!"
     }
   ],
 
   comparisons: [
     {
-      title: "Stäbchen vs. Zapfen (Lichtsinneszellen in der Netzhaut)",
-      headers: ["Merkmal", "Stäbchen (~120 Millionen)", "Zapfen (~6 Millionen)"],
+      title: "Stäbchen und Zapfen im Vergleich (Lichtsinneszellen der Netzhaut)",
+      headers: ["Merkmal", "Stäbchen (ca. 120 Millionen)", "Zapfen (ca. 6 Millionen)"],
       rows: [
-        ["Lichtempfindlichkeit", "Sehr hoch – ermöglichen Dämmerungs- und Nachtsehen", "Geringer – benötigen helles Tageslicht"],
-        ["Farbwahrnehmung", "Nur Hell-Dunkel / Graustufen (keine Farben)", "Farbsehen (Rot-, Grün- und Blau-Zapfen)"],
-        ["Sehschärfe", "Geringere Schärfe (erkennen Bewegungen gut)", "Sehr hohe Sehschärfe für feine Details"],
-        ["Verteilung auf der Netzhaut", "Vor allem in den äußeren Bereichen (Rand)", "Dicht gedrängt im Zentrum (Gelber Fleck)"]
+        ["Lichtempfindlichkeit", "Sehr hoch – zuständig für Dämmerungs- und Nachtsehen", "Geringer – benötigen helles Tageslicht"],
+        ["Farbwahrnehmung", "Kein Farbsehen (nur Hell-Dunkel-Abstufungen / Grautöne)", "Farbsehen durch drei Zapfentypen (Rot, Grün, Blau)"],
+        ["Sehschärfe", "Geringere Auflösung (nehmen Bewegungen im Augenwinkel gut wahr)", "Sehr hohe Sehschärfe für feinste Einzelheiten"],
+        ["Vorkommen auf der Netzhaut", "Überwiegend in den Randbereichen der Netzhaut", "Besonders dicht gedrängt im Gelben Fleck (Sehgrube)"]
       ]
     },
     {
-      title: "Nahakkommodation vs. Fernakkommodation (Scharfstellen)",
-      headers: ["Struktur", "Nahsehen (Nahakkommodation)", "Fernsehen (Fernakkommodation)"],
+      title: "Nahakkommodation und Fernakkommodation (Entfernungsanpassung)",
+      headers: ["Bauteil / Vorgang", "Nahsehen (Nahakkommodation)", "Fernsehen (Fernakkommodation)"],
       rows: [
-        ["Ziliarmuskel", "Angespannt (zieht sich ringförmig zusammen)", "Entspannt (Ring weitet sich)"],
-        ["Linsenbänder (Zonulafasern)", "Erschlafft / locker", "Gespannt / straff gezogen"],
-        ["Form der Augenlinse", "Dick, kugelig, stark gekrümmt", "Flach, dünn, schwach gekrümmt"],
-        ["Lichtbrechung", "Stark (bündelt auseinanderlaufende Strahlen)", "Geringer (parallele Strahlen brauchen weniger Brechung)"]
+        ["Ziliarmuskel", "Angespannt (zieht sich ringförmig zusammen)", "Entspannt (Muskelring ist weit)"],
+        ["Linsenbänder (Zonulafasern)", "Erschlafft (locker)", "Gespannt (straff gezogen)"],
+        ["Form der Augenlinse", "Stark gewölbt, dick und kugelig", "Schwach gewölbt, dünn und abgeflacht"],
+        ["Brechkraft der Linse", "Hoch (bündelt stark auseinanderlaufende Lichtstrahlen)", "Niedrig (nahezu parallele Strahlen müssen weniger gebrochen werden)"]
       ]
     },
     {
-      title: "Kurzsichtigkeit vs. Weitsichtigkeit (Fehlsichtigkeiten)",
+      title: "Kurzsichtigkeit und Weitsichtigkeit (Fehlsichtigkeiten)",
       headers: ["Merkmal", "Kurzsichtigkeit (Myopie)", "Weitsichtigkeit (Hyperopie)"],
       rows: [
-        ["Was erscheint unscharf?", "Ferne Gegenstände (Tafel, Straßenschilder)", "Nahe Gegenstände (Buch, Smartphone)"],
-        ["Ursache im Auge", "Augapfel zu lang (oder Brechkraft der Linse zu stark)", "Augapfel zu kurz (oder Brechkraft der Linse zu schwach)"],
-        ["Lage des Brennpunkts", "Vor der Netzhaut", "Hinter der Netzhaut"],
-        ["Korrektur (Brille)", "Zerstreuungslinse (Konkavlinse) – streut Strahlen leicht", "Sammellinse (Konvexlinse) – bündelt Strahlen stärker"]
+        ["Was wird unscharf gesehen?", "Entfernte Gegenstände (z. B. Wandtafel, Straßenschilder)", "Nahe Gegenstände (z. B. Buchseite, Heft)"],
+        ["Häufigste Ursache", "Augapfel zu lang gebaut (oder Brechkraft zu stark)", "Augapfel zu kurz gebaut (oder Brechkraft zu schwach)"],
+        ["Lage des Brennpunkts (ohne Brille)", "Vor der Netzhaut (im Glaskörper)", "Hinter der Netzhaut"],
+        ["Korrektur durch Sehhilfe", "Zerstreuungslinse (Konkavlinse) – verringert die Gesamtbrechkraft", "Sammellinse (Konvexlinse) – erhöht die Gesamtbrechkraft"]
       ]
     }
   ],
@@ -226,149 +213,149 @@ window.OpticLab.DATA = {
   quiz: [
     {
       id: 1,
-      topic: "Anatomie",
-      question: "Welche durchsichtige Struktur an der Vorderseite des Auges übernimmt rund 70 % der Lichtbrechung, noch bevor das Licht die Pupille erreicht?",
-      options: ["Lederhaut (Sclera)", "Hornhaut (Cornea)", "Netzhaut (Retina)", "Aderhaut (Choroidea)"],
+      topic: "Bau des Auges",
+      question: "Welcher durchsichtige Bestandteil an der Vorderseite des Auges bewirkt bereits rund 70 % der gesamten Lichtbrechung?",
+      options: ["Lederhaut", "Hornhaut", "Netzhaut", "Aderhaut"],
       correct: 1,
-      explanation: "Die gewölbte, durchsichtige Hornhaut bricht die einfallenden Lichtstrahlen beim Übergang von Luft ins Auge am stärksten. Die Augenlinse übernimmt anschließend die Feinjustierung."
+      explanation: "Beim Übergang des Lichts aus der Luft in die stark gewölbte, durchsichtige Hornhaut werden die Lichtstrahlen am stärksten gebrochen. Die Augenlinse übernimmt danach die feine Scharfstellung."
     },
     {
       id: 2,
       topic: "Pupillenreflex",
-      question: "Du kommst aus einem dunklen Kinosaal heraus in die grelle Mittagssonne. Wie reagieren Regenbogenhaut (Iris) und Pupille?",
+      question: "Du trittst aus einem abgedunkelten Raum direkt ins helle Sonnenlicht. Wie reagieren Regenbogenhaut und Pupille bei dieser Hell-Adaptation?",
       options: [
-        "Die Radialmuskeln der Iris ziehen sich zusammen und die Pupille weitet sich",
-        "Der Ringmuskel der Iris zieht sich zusammen und die Pupille verengt sich zum Schutz der Netzhaut",
-        "Die Hornhaut färbt sich dunkel, um UV-Licht abzublocken",
-        "Die Augenlinse wird flacher, damit weniger Licht eintritt"
+        "Die Radialmuskeln der Regenbogenhaut ziehen sich zusammen und die Pupille erweitert sich",
+        "Der Ringmuskel der Regenbogenhaut zieht sich zusammen und die Pupille verengt sich zum Schutz der Netzhaut",
+        "Die Hornhaut trübt sich kurzzeitig ein, um überschüssiges Licht abzufangen",
+        "Die Augenlinse flacht sich ab, damit weniger Licht ins Auge gelangt"
       ],
       correct: 1,
-      explanation: "Beim Pupillenreflex (Adaptation) verengt der Ringmuskel der Iris bei starker Helligkeit die Pupille, damit die lichtempfindliche Netzhaut nicht geblendet oder geschädigt wird."
+      explanation: "Beim unwillkürlichen Pupillenreflex zieht sich bei starker Helligkeit der Ringmuskel der Regenbogenhaut zusammen: Die Pupille wird eng, um die empfindlichen Lichtsinneszellen der Netzhaut vor Blendung zu schützen."
     },
     {
       id: 3,
-      topic: "Sinneszellen",
-      question: "Warum sagt man „Nachts sind alle Katzen grau“ – also warum erkennen wir im schwachen Mondlicht kaum Farben?",
+      topic: "Lichtsinneszellen",
+      question: "Warum gilt das Sprichwort „Nachts sind alle Katzen grau“ – weshalb können wir in der Dämmerung kaum Farben unterscheiden?",
       options: [
-        "Der Blinde Fleck vergrößert sich bei Dunkelheit",
-        "Im Dämmerlicht arbeiten vor allem die lichtempfindlichen Stäbchen, die nur Hell-Dunkel-Kontraste und keine Farben wahrnehmen",
-        "Bei Nacht reflektieren Gegenstände keine Lichtwellen mehr",
-        "Der Glaskörper filtert im Dunkeln alle Farbwellenlängen heraus"
+        "Weil sich der Blinde Fleck bei Dunkelheit über die Netzhaut ausbreitet",
+        "Weil bei schwachem Licht fast nur die lichtempfindlichen Stäbchen arbeiten, die lediglich Hell-Dunkel-Unterschiede wahrnehmen",
+        "Weil Gegenstände in der Dunkelheit überhaupt kein Licht mehr zurückwerfen",
+        "Weil der Glaskörper bei schwachem Licht farbiges Licht herausfiltert"
       ],
       correct: 1,
-      explanation: "Zapfen sind für das Farbsehen zuständig, benötigen aber helles Licht. Im Dämmerlicht übernehmen die viel empfindlicheren Stäbchen – sie liefern nur Graustufen."
+      explanation: "Die Zapfen ermöglichen das Farbsehen, benötigen dafür aber viel Licht. Bei Dämmerung reichen die Lichtreize nur noch für die sehr empfindlichen Stäbchen aus – diese liefern jedoch nur Graustufen."
     },
     {
       id: 4,
       topic: "Akkommodation",
-      question: "Du schaust zuerst aus dem Fenster auf ferne Berge und blickst dann auf dein Biologiebuch in 25 cm Entfernung. Was geschieht bei dieser Nahakkommodation?",
+      question: "Du blickst zuerst in die Ferne aus dem Klassenfenster und schaust danach auf dein Heft in 25 cm Entfernung. Was geschieht bei dieser Nahakkommodation im Auge?",
       options: [
-        "Der Ziliarmuskel entspannt sich, die Linsenbänder spannen sich und die Linse wird flach",
-        "Der Ziliarmuskel spannt sich an, die Linsenbänder erschlaffen und die elastische Linse wölbt sich kugelig",
-        "Der gesamte Augapfel dehnt sich nach hinten aus",
-        "Die Hornhaut schiebt sich wie ein Zoom-Objektiv nach vorn"
+        "Der Ziliarmuskel erschlafft, die Linsenbänder spannen sich und die Augenlinse flacht ab",
+        "Der Ziliarmuskel zieht sich zusammen, die Linsenbänder erschlaffen und die elastische Augenlinse wölbt sich kugelig",
+        "Der gesamte Augapfel verlängert sich durch äußere Augenmuskeln nach hinten",
+        "Die Hornhaut verschiebt sich nach vorn, um den Abstand zu vergrößern"
       ],
       correct: 1,
-      explanation: "Um auseinanderlaufende (divergierende) Strahlen eines nahen Gegenstands auf der Netzhaut zu bündeln, spannt sich der Ziliarmuskel an. Die Linsenbänder werden locker und die elastische Augenlinse nimmt ihre kugelige Form an."
+      explanation: "Für nahe Gegenstände wird eine hohe Brechkraft benötigt: Der ringförmige Ziliarmuskel spannt sich an, dadurch lassen die Linsenbänder locker und die eigenelastische Augenlinse rundet sich stark ab."
     },
     {
       id: 5,
       topic: "Netzhaut & Gehirn",
-      question: "Wie ist das reelle Bild auf der Netzhaut im Vergleich zum tatsächlichen Gegenstand ausgerichtet?",
+      question: "Welche Eigenschaften hat das Bild eines Gegenstands, das auf der Netzhaut entworfen wird?",
       options: [
-        "Aufrecht und vergrößert",
-        "Umgekehrt (auf dem Kopf stehend) und verkleinert",
-        "Aufrecht und in Originalgröße",
-        "Um 90 Grad zur Seite gedreht"
+        "Aufrecht, seitenrichtig und vergrößert",
+        "Umgekehrt (auf dem Kopf stehend), seitenverkehrt und verkleinert",
+        "Aufrecht und exakt in Originalgröße",
+        "Nur aus schwarzen Umrisslinien bestehend"
       ],
       correct: 1,
-      explanation: "Da sich die Lichtstrahlen von oben und unten im Auge kreuzen, entsteht auf der Netzhaut ein verkleinertes, umgekehrtes (und seitenverkehrtes) Bild. Erst das Gehirn dreht es richtig herum!"
+      explanation: "Nach den Gesetzen der Optik erzeugt das Sammellinsensystem aus Hornhaut und Augenlinse auf der Netzhaut ein verkleinertes, seitenverkehrtes und auf dem Kopf stehendes (reelles) Bild. Erst das Sehzentrum im Gehirn verrechnet es zu einem aufrechten Eindruck!"
     },
     {
       id: 6,
-      topic: "Anatomie",
-      question: "Welche winzige Region in der Mitte der Netzhaut ist extrem dicht mit Zapfen besetzt und bildet die Stelle des schärfsten Sehens?",
-      options: ["Blinder Fleck", "Aderhaut", "Gelber Fleck (Fovea centralis)", "Lederhaut"],
+      topic: "Bau des Auges",
+      question: "Wie heißt die Stelle des schärfsten Sehens in der Mitte der Netzhaut, an der die Zapfen besonders dicht stehen?",
+      options: ["Blinder Fleck", "Aderhaut", "Gelber Fleck (Sehgrube)", "Kammerwasser"],
       correct: 2,
-      explanation: "Im Gelben Fleck (Fovea centralis) liegen fast ausschließlich Zapfen sehr dicht beieinander – ideal zum scharfen Lesen und Farbsehen."
+      explanation: "Im Gelben Fleck (mit der Sehgrube, Fachbegriff: Fovea centralis) stehen ausschließlich Zapfen dicht an dicht – dadurch erreicht das Auge dort seine höchste Sehschärfe."
     },
     {
       id: 7,
       topic: "Netzhaut & Gehirn",
-      question: "Warum besitzt jedes menschliche Auge einen „Blinden Fleck“?",
+      question: "Weshalb befindet sich in jedem gesunden menschlichen Auge ein sogenannter „Blinder Fleck“?",
       options: [
-        "Weil die Pupille das Zentrum der Netzhaut verdeckt",
-        "Weil an dieser Stelle die Fasern des Sehnervs das Auge verlassen und dort keine Stäbchen oder Zapfen sitzen",
-        "Weil die Aderhaut dort besonders dick pigmentiert ist",
-        "Er tritt nur bei Menschen mit Fehlsichtigkeit auf"
+        "Weil die Regenbogenhaut einen Schatten auf den Rand der Netzhaut wirft",
+        "Weil dort die Nervenfasern gebündelt als Sehnerv aus dem Augapfel austreten und an dieser Stelle Lichtsinneszellen fehlen",
+        "Weil die Lederhaut dort das einfallende Licht verschluckt",
+        "Weil dort nur abgenutzte Stäbchen gesammelt werden"
       ],
       correct: 1,
-      explanation: "Am Blinden Fleck bündeln sich alle Nervenfasern der Netzhaut zum Sehnerv und treten aus dem Augapfel aus. Ohne Lichtsinneszellen kann dort kein Lichtreiz registriert werden."
+      explanation: "An der Austrittsstelle des Sehnervs durchbrechen die gebündelten Nervenfasern die Netzhaut nach hinten. Da dort weder Stäbchen noch Zapfen liegen, können eintreffende Lichtstrahlen an diesem Punkt keine Erregung auslösen."
     },
     {
       id: 8,
       topic: "Fehlsichtigkeiten",
-      question: "Mia kann ihr Buch aus der Nähe scharf lesen, aber die Tafel im Klassenzimmer sieht verschwommen aus. Ihr Augapfel ist etwas zu lang. Welche Fehlsichtigkeit hat sie und welche Brille hilft?",
+      question: "Lukas kann im Biologiebuch mühelos lesen, erkennt aber die Schrift an der Wandtafel nur verschwommen. Sein Augapfel ist zu lang gebaut. Welche Fehlsichtigkeit liegt vor und welche Sehhilfe korrigiert sie?",
       options: [
-        "Weitsichtigkeit (Hyperopie), korrigiert mit einer Zerstreuungslinse",
-        "Kurzsichtigkeit (Myopie), korrigiert mit einer Zerstreuungslinse (Konkavlinse)",
-        "Kurzsichtigkeit (Myopie), korrigiert mit einer Sammellinse (Konvexlinse)",
-        "Rot-Grün-Schwäche, korrigiert mit einer getönten Brille"
+        "Weitsichtigkeit, korrigiert durch eine Zerstreuungslinse",
+        "Kurzsichtigkeit, korrigiert durch eine Zerstreuungslinse (Konkavlinse)",
+        "Kurzsichtigkeit, korrigiert durch eine Sammellinse (Konvexlinse)",
+        "Rot-Grün-Sehschwäche, korrigiert durch eine Sammellinse"
       ],
       correct: 1,
-      explanation: "Bei Kurzsichtigkeit (Myopie) treffen sich ferne Lichtstrahlen bereits VOR der Netzhaut. Eine Zerstreuungslinse (Konkavlinse) spreizt die Strahlen leicht, sodass der Brennpunkt genau auf die Netzhaut wandert."
+      explanation: "Bei Kurzsichtigkeit (Myopie) vereinigen sich parallel einfallende Strahlen ferner Gegenstände schon VOR der Netzhaut. Eine Zerstreuungslinse (Konkavlinse) streut das Licht vorab leicht, sodass der Brennpunkt wieder genau auf der Netzhaut liegt."
     },
     {
       id: 9,
       topic: "Fehlsichtigkeiten",
-      question: "Wo liegt bei Weitsichtigkeit (Hyperopie) der Brennpunkt von Lichtstrahlen eines nahen Gegenstands (ohne Brille)?",
+      question: "Wo würden sich bei einer weitsichtigen Person (ohne Brille) die Lichtstrahlen eines nahen Gegenstands erst schneiden?",
       options: [
-        "Vor der Hornhaut",
-        "Im Glaskörper, vor der Netzhaut",
-        "Hinter der Netzhaut",
-        "Genau im Gelben Fleck"
+        "Bereits vor der Hornhaut",
+        "Mitten im Glaskörper vor der Netzhaut",
+        "Erst hinter der Netzhaut",
+        "Genau in der Pupille"
       ],
       correct: 2,
-      explanation: "Bei einem zu kurzen Augapfel (oder zu schwacher Linse) sind die Strahlen noch nicht vollständig gebündelt, wenn sie die Netzhaut erreichen – der Brennpunkt läge HINTER der Netzhaut. Eine Sammellinse (Konvexlinse) gleicht das aus."
+      explanation: "Bei Weitsichtigkeit (Hyperopie) ist der Augapfel im Verhältnis zur Brechkraft zu kurz: Strahlen aus der Nähe sind beim Auftreffen auf die Netzhaut noch nicht vollständig gebündelt – ihr Brennpunkt läge dahinter. Eine Sammellinse (Konvexlinse) schafft Abhilfe."
     },
     {
       id: 10,
-      topic: "Anatomie",
-      question: "Welche wichtige optische Aufgabe erfüllen die dunklen Pigmente in der Aderhaut (Choroidea)?",
+      topic: "Bau des Auges",
+      question: "Welche optische Bedeutung hat die dunkle Pigmentschicht im Bereich der Aderhaut?",
       options: [
-        "Sie bestimmen die sichtbare Augenfarbe eines Menschen",
-        "Sie schlucken Streulicht im Augeninneren, damit keine störenden Reflexionen das Bild unscharf machen",
-        "Sie spiegeln das Licht zurück durch die Pupille nach außen",
-        "Sie befestigen die Hornhaut am Augapfel"
+        "Sie legt fest, ob ein Mensch blaue, grüne oder braune Augen hat",
+        "Sie verschluckt einfallendes Streulicht im Augeninneren und verhindert störende Innenreflexionen",
+        "Sie spiegelt das Licht mehrfach durch den Glaskörper zurück",
+        "Sie ernährt die äußeren Augenmuskeln"
       ],
       correct: 1,
-      explanation: "Genau wie das mattschwarze Innere eines Fotoapparats absorbiert die dunkel pigmentierte Aderhaut überschüssiges Streulicht und sorgt für ein kontrastreiches Bild."
+      explanation: "Wie die mattschwarze Auskleidung eines Fotoapparats verhindert die dunkle Pigmentschicht, dass Lichtstrahlen im Augeninneren hin- und hergeworfen werden und das Netzhautbild überstrahlen."
     },
     {
       id: 11,
-      topic: "Anatomie",
-      question: "Welche Aussage beschreibt die Pupille biologisch korrekt?",
+      topic: "Bau des Auges",
+      question: "Welche Beschreibung trifft auf die Pupille zu?",
       options: [
-        "Sie ist ein schwarzer Muskel, der über der Linse liegt",
-        "Sie ist eine verstellbare Öffnung (Sehloch) in der Mitte der Regenbogenhaut",
-        "Sie ist die gelartige Flüssigkeit im Inneren des Augapfels",
-        "Sie ist der Nerv, der die Signale ans Gehirn weiterleitet"
+        "Sie ist eine schwarz gefärbte Knorpelscheibe vor der Linse",
+        "Sie ist eine veränderbare Öffnung (Sehloch) in der Mitte der Regenbogenhaut",
+        "Sie ist die durchsichtige Gallertmasse hinter der Linse",
+        "Sie ist die Schutzschicht auf der Außenseite des Augapfels"
       ],
       correct: 1,
-      explanation: "Die Pupille ist kein fester Körper, sondern ein Loch in der Iris. Sie wirkt tiefschwarz, weil fast das gesamte eintretende Licht im Augeninneren geschluckt wird."
+      explanation: "Die Pupille ist kein Gewebe, sondern eine Öffnung in der Regenbogenhaut, durch die das Licht in das dunkle Augeninnere gelangt."
     },
     {
       id: 12,
       topic: "Netzhaut & Gehirn",
-      question: "Was ist die Hauptaufgabe des Sehnervs (Nervus opticus)?",
+      question: "Welche Aufgabe übernimmt der Sehnerv beim Sehvorgang?",
       options: [
-        "Die Lichtstrahlen auf den Gelben Fleck zu brechen",
-        "Die Krümmung der Augenlinse zu verändern",
-        "Die elektrischen Nervenimpulse von der Netzhaut zum Sehzentrum im Gehirn zu leiten",
-        "Tränenflüssigkeit zur Befeuchtung der Hornhaut zu bilden"
+        "Er bricht die einfallenden Lichtstrahlen auf die Sehgrube",
+        "Er spannt und entspannt die Augenlinse beim Lesen",
+        "Er leitet die elektrischen Erregungen von der Netzhaut an das Sehzentrum im Gehirn weiter",
+        "Er reguliert den Augeninnendruck über das Kammerwasser"
       ],
       correct: 2,
-      explanation: "Die Lichtsinneszellen (Stäbchen und Zapfen) wandeln Licht in elektrische Signale um, und der Sehnerv leitet diese Impulse blitzschnell ans Gehirn, wo das eigentliche Sehen stattfindet."
+      explanation: "In der Netzhaut wird Licht in elektrische Nervenimpulse übersetzt. Der Sehnerv leitet diese Erregungen in die Sehrinde des Gehirns weiter, wo unsere bewusste Wahrnehmung entsteht."
     }
   ]
 };

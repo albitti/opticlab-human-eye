@@ -1,18 +1,18 @@
-# OpticLab — Das menschliche Auge (Biologie Klasse 8)
+# SehLabor — Das menschliche Auge (Biologie Klasse 8)
 
-Eine interaktive Lern-App für Schülerinnen und Schüler der 8. Klasse rund um Bau, Funktion und Optik des menschlichen Auges — komplett auf Deutsch und ohne Abhängigkeiten direkt im Browser lauffähig.
+Eine interaktive Lernanwendung für Schülerinnen und Schüler der 8. Jahrgangsstufe rund um Bau, Funktion und Optik des menschlichen Auges — vollständig auf Deutsch mit allen Fachbegriffen des Biologieunterrichts.
 
-## Live-App
+## Direkt im Browser öffnen
 https://albitti.github.io/opticlab-human-eye/
 
-## Inhalte & Module
-- **Aufbau & Beschriftungs-Challenge:** Interaktiver Querschnitt mit 13 Fachstrukturen (*Hornhaut, Kammerwasser, Regenbogenhaut/Iris, Pupille, Augenlinse, Ziliarmuskel & Linsenbänder, Glaskörper, Lederhaut, Aderhaut, Netzhaut, Gelber Fleck/Fovea, Blinder Fleck, Sehnerv*), Fotoapparat-Vergleich, Stäbchen-/Zapfen-Mikroansicht und Beschriftungs-Challenge.
-- **Optik- & Physiologie-Labor:**
-  - *Akkommodation (Nah- & Fernsehen):* Live-Strahlengang, Ziliarmuskel, Linsenbänder, Linsenkrümmung und umgekehrtes Netzhautbild.
-  - *Pupillenreflex (Adaptation):* Dynamische Hell-Dunkel-Anpassung (Ring- vs. Radialmuskeln, Stäbchen vs. Zapfen).
-  - *Fehlsichtigkeiten & Brillen:* Normalsichtigkeit, Kurzsichtigkeit (Myopie) und Weitsichtigkeit (Hyperopie) mit Zerstreuungs- und Sammellinse.
-- **Selbstversuche:** Interaktiver *Blinder-Fleck-Test* und *Farb-Nachbild* (Ermüdung der Farb-Zapfen).
-- **Biologie-Quiz & Lernzettel:** 12 Klassenarbeits-Fragen mit sofortigen Erklärungen, Vergleichstabellen, durchsuchbarem Glossar und Druckansicht.
+## Lernbereiche
+- **Bau des Auges & Zuordnungs-Übung:** Interaktiver Längsschnitt mit allen 13 Bestandteilen (*Hornhaut, Kammerwasser, Regenbogenhaut, Pupille, Augenlinse, Ziliarmuskel & Linsenbänder, Glaskörper, Lederhaut, Aderhaut, Netzhaut, Gelber Fleck, Blinder Fleck, Sehnerv*), wissenschaftlichen Fachbegriffen, Fotoapparat-Vergleich, Feinbau von Stäbchen und Zapfen sowie interaktiver Zuordnungs-Übung.
+- **Optik- & Funktionsmodelle:**
+  - *Akkommodation (Nah- & Ferneinstellung):* Strahlengang, Ziliarmuskel, Linsenbänder, Linsenwölbung und umgekehrtes Netzhautbild.
+  - *Pupillenreflex (Hell-Dunkel-Adaptation):* Zusammenspiel von Ringmuskel und Radialmuskeln der Regenbogenhaut sowie Aktivität von Stäbchen und Zapfen.
+  - *Fehlsichtigkeiten & Sehhilfen:* Normalsichtigkeit, Kurzsichtigkeit (Myopie) und Weitsichtigkeit (Hyperopie) mit Zerstreuungslinse (Konkavlinse) und Sammellinse (Konvexlinse).
+- **Biologische Selbstversuche:** *Nachweis des Blinden Flecks* und *Farb-Nachbild (Ermüdung der Zapfen)*.
+- **Wissenstest & Lernübersicht:** 12 Prüfungsaufgaben mit fachlicher Begründung, Vergleichstabellen, durchsuchbarem Fachwörterverzeichnis und Druckansicht.
 
-## Lokal starten
-Kein Build-Schritt nötig – einfach `index.html` direkt im Browser öffnen.
+## Offline nutzen
+Einfach die Datei `index.html` per Doppelklick in einem beliebigen Browser öffnen.

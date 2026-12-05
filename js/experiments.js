@@ -1,7 +1,7 @@
 /* ==========================================================================
-   OpticLab — Biologische Selbstversuche (Deutsch)
-   1. Blinder Fleck
-   2. Farb-Nachbild (Zapfen-Ermüdung)
+   SehLabor — Biologische Selbstversuche (100 % Deutsch)
+   1. Nachweis des Blinden Flecks
+   2. Farb-Nachbild (Ermüdung der Zapfen)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -24,12 +24,12 @@ window.OpticLab.Experiments = (function () {
     const aiBtn = document.getElementById("exp-afterimage-done-btn");
 
     if (tried.has("blindspot")) {
-      bsBtn.textContent = "Versuch erledigt ✓";
+      bsBtn.textContent = "Selbstversuch durchgeführt ✓";
       bsBtn.classList.add("btn-primary");
       bsBtn.classList.remove("btn-secondary");
     }
     if (tried.has("afterimage")) {
-      aiBtn.textContent = "Versuch erledigt ✓";
+      aiBtn.textContent = "Selbstversuch durchgeführt ✓";
       aiBtn.classList.add("btn-primary");
       aiBtn.classList.remove("btn-secondary");
     }
@@ -60,8 +60,8 @@ window.OpticLab.Experiments = (function () {
       bsSwapped = !bsSwapped;
       arena.classList.toggle("is-swapped", bsSwapped);
       swapBtn.textContent = bsSwapped
-        ? "Rechtes Auge testen (zurücktauschen)"
-        : "Linkes Auge testen (Seiten tauschen)";
+        ? "Rechtes Auge prüfen (Seiten zurückwechseln)"
+        : "Linkes Auge prüfen (Seiten wechseln)";
       updateDotPos();
     });
 
@@ -69,11 +69,11 @@ window.OpticLab.Experiments = (function () {
       if (bsAnimInterval) {
         clearInterval(bsAnimInterval);
         bsAnimInterval = null;
-        animBtn.textContent = "▶ Langsam automatisch bewegen";
+        animBtn.textContent = "▶ Automatisch hin- und herbewegen";
         return;
       }
       let dir = 1;
-      animBtn.textContent = "⏸ Automatische Bewegung stoppen";
+      animBtn.textContent = "⏸ Bewegung anhalten";
       bsAnimInterval = setInterval(function () {
         let v = Number(slider.value) + dir * 1;
         if (v >= 92) { v = 92; dir = -1; }
@@ -108,33 +108,33 @@ window.OpticLab.Experiments = (function () {
       }
       stimulus.classList.remove("is-hidden");
       blank.classList.add("is-hidden");
-      status.textContent = "Bereit zum Testen deiner Zapfen";
-      countdown.textContent = "15s";
+      status.textContent = "Bereit für den Nachbildversuch";
+      countdown.textContent = "15 s";
       startBtn.disabled = false;
-      startBtn.textContent = "15-Sekunden-Test starten";
+      startBtn.textContent = "15-Sekunden-Versuch beginnen";
     }
 
     startBtn.addEventListener("click", function () {
       resetPattern();
       let remaining = 15;
       startBtn.disabled = true;
-      startBtn.textContent = "Blick auf dem Mittelpunkt halten...";
-      status.textContent = "Halte deinen Blick ruhig auf dem schwarzen Mittelpunkt!";
-      countdown.textContent = remaining + "s";
+      startBtn.textContent = "Mittelpunkt ruhig fixieren...";
+      status.textContent = "Blick fest auf den schwarzen Punkt in der Mitte richten!";
+      countdown.textContent = remaining + " s";
 
       afterimageInterval = setInterval(function () {
         remaining -= 1;
         if (remaining > 0) {
-          countdown.textContent = remaining + "s";
+          countdown.textContent = remaining + " s";
         } else {
           clearInterval(afterimageInterval);
           afterimageInterval = null;
           stimulus.classList.add("is-hidden");
           blank.classList.remove("is-hidden");
-          status.textContent = "Weiter auf den weißen Bildschirm schauen – die Komplementärfarben erscheinen!";
-          countdown.textContent = "0s ✓";
+          status.textContent = "Jetzt auf die weiße Fläche schauen – das Nachbild in den Gegenfarben erscheint!";
+          countdown.textContent = "0 s ✓";
           startBtn.disabled = false;
-          startBtn.textContent = "Noch einmal testen";
+          startBtn.textContent = "Versuch wiederholen";
 
           window.OpticLab.Progress.markExperimentTried("afterimage");
           syncDoneButtons();

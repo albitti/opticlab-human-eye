@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpticLab — Biologie-Quiz Klasse 8 (Deutsch)
+   SehLabor — Wissenstest Biologie Klasse 8 (100 % Deutsch)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -31,9 +31,9 @@ window.OpticLab.Quiz = (function () {
     const badge = document.getElementById("quiz-best-badge");
     if (!badge) return;
     if (best === null) {
-      badge.innerHTML = `Bestleistung: <strong>Noch nicht absolviert</strong>`;
+      badge.innerHTML = `Bestes Ergebnis: <strong>Noch offen</strong>`;
     } else {
-      badge.innerHTML = `Bestleistung: <strong>${best} / ${questions.length}</strong>`;
+      badge.innerHTML = `Bestes Ergebnis: <strong>${best} von ${questions.length}</strong>`;
     }
   }
 
@@ -55,7 +55,7 @@ window.OpticLab.Quiz = (function () {
 
     container.innerHTML = `
       <div class="quiz-progress-row">
-        <span>Frage ${currentIdx + 1} von ${activeSet.length}</span>
+        <span>Aufgabe ${currentIdx + 1} von ${activeSet.length}</span>
         <span class="quiz-topic-tag">${q.topic}</span>
       </div>
       <div class="quiz-progress-bar">
@@ -72,7 +72,7 @@ window.OpticLab.Quiz = (function () {
 
       <div class="quiz-actions">
         <button class="btn btn-primary is-hidden" id="quiz-next-btn">
-          ${currentIdx === activeSet.length - 1 ? "Auswertung anzeigen →" : "Nächste Frage →"}
+          ${currentIdx === activeSet.length - 1 ? "Ergebnis auswerten →" : "Nächste Aufgabe →"}
         </button>
       </div>
     `;
@@ -113,7 +113,7 @@ window.OpticLab.Quiz = (function () {
     const feedbackSlot = document.getElementById("quiz-feedback-slot");
     feedbackSlot.innerHTML = `
       <div class="quiz-feedback ${isCorrect ? "correct" : "wrong"}">
-        <strong>${isCorrect ? "✓ Richtig!" : "✗ Leider nicht ganz – Erklärung:"}</strong>
+        <strong>${isCorrect ? "✓ Richtig beantwortet!" : "✗ Nicht richtig – fachliche Begründung:"}</strong>
         ${q.explanation}
       </div>
     `;
@@ -153,17 +153,17 @@ window.OpticLab.Quiz = (function () {
     });
 
     const missed = answers.filter(function (a) { return !a.isCorrect; }).map(function (a) { return a.question; });
-    let message = "Guter Start! Schau dir die Simulationen im Optik-Labor und den Lernzettel noch einmal an und versuche es erneut.";
-    if (pct >= 90) message = "Hervorragend! Du beherrschst das Thema „Das menschliche Auge“ (Klasse 8) absolut sicher – bereit für die Klassenarbeit!";
-    else if (pct >= 75) message = "Starkes Ergebnis! Die meisten Fachbegriffe sitzen schon – wiederhole unten die offenen Fragen für volle 100 %.";
+    let message = "Guter Anfang! Wiederhole die Modelle bei den Optik-Versuchen und die Lernübersicht und probiere es gleich noch einmal.";
+    if (pct >= 90) message = "Ausgezeichnet! Du beherrschst alle Fachbegriffe und Zusammenhänge rund um das menschliche Auge sicher!";
+    else if (pct >= 75) message = "Gutes Ergebnis! Die wichtigsten Grundlagen sitzen bereits – übe unten gezielt die falsch beantworteten Aufgaben.";
 
     container.innerHTML = `
       <div class="quiz-summary">
         <div class="score-circle">
-          <strong>${pct}%</strong>
-          <span>${correctCount} / ${total}</span>
+          <strong>${pct} %</strong>
+          <span>${correctCount} von ${total}</span>
         </div>
-        <h2>${pct >= 80 ? "🎉 Klasse gemacht!" : "Weiter üben!"}</h2>
+        <h2>${pct >= 80 ? "🎉 Sehr gute Leistung!" : "Dranbleiben lohnt sich!"}</h2>
         <p class="section-lead" style="margin: 8px auto 0;">${message}</p>
 
         <div class="topic-breakdown">
@@ -171,8 +171,8 @@ window.OpticLab.Quiz = (function () {
         </div>
 
         <div class="preset-btns" style="justify-content: center; margin-top: 16px;">
-          <button class="btn btn-primary" id="quiz-restart-all">Komplettes Quiz wiederholen</button>
-          ${missed.length > 0 ? `<button class="btn btn-secondary" id="quiz-retry-missed">${missed.length} falsche Frage${missed.length > 1 ? "n" : ""} wiederholen</button>` : ""}
+          <button class="btn btn-primary" id="quiz-restart-all">Gesamten Wissenstest neu starten</button>
+          ${missed.length > 0 ? `<button class="btn btn-secondary" id="quiz-retry-missed">${missed.length} falsche Aufgabe${missed.length > 1 ? "n" : ""} gezielt üben</button>` : ""}
         </div>
       </div>
     `;

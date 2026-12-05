@@ -1,10 +1,10 @@
 /* ==========================================================================
-   OpticLab — Hauptsteuerung, Fortschrittsspeicher & Lernzettel (Deutsch)
+   SehLabor — Hauptsteuerung, Lernstand & Lernübersicht (100 % Deutsch)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.Progress = (function () {
-  const KEY = "opticlab_grade8_progress_v1";
+  const KEY = "sehlabor_klasse8_lernstand_v1";
   let data = {
     exploredParts: ["cornea"],
     labsTried: [],
@@ -23,7 +23,7 @@ window.OpticLab.Progress = (function () {
         }
       }
     } catch (e) {
-      // Speicherfehler ignorieren
+      // Speicherzugriff nicht verfügbar
     }
   }
 
@@ -31,7 +31,7 @@ window.OpticLab.Progress = (function () {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
     } catch (e) {
-      // Speicherfehler ignorieren
+      // Speicherzugriff nicht verfügbar
     }
   }
 
@@ -101,7 +101,7 @@ window.OpticLab.Progress = (function () {
     const textEl = document.getElementById("overall-progress-text");
     const arcEl = document.getElementById("progress-ring-arc");
 
-    if (textEl) textEl.textContent = pct + "%";
+    if (textEl) textEl.textContent = pct + " %";
     if (arcEl) {
       const circumference = 2 * Math.PI * 14;
       arcEl.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(2);
@@ -171,6 +171,7 @@ window.OpticLab.Progress = (function () {
         if (!q) return true;
         return (
           p.name.toLowerCase().includes(q) ||
+          (p.latin && p.latin.toLowerCase().includes(q)) ||
           p.shortRole.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
           p.analogy.toLowerCase().includes(q)
@@ -186,7 +187,10 @@ window.OpticLab.Progress = (function () {
         return `
           <article class="card glossary-card">
             <div class="glossary-card-top">
-              <h3>${p.name}</h3>
+              <div>
+                <h3>${p.name}</h3>
+                <span class="muted-note">Fachbegriff: <em>${p.latin}</em></span>
+              </div>
               <span class="detail-cat-pill cat-${p.category}">${p.categoryLabel}</span>
             </div>
             <p>${p.description}</p>

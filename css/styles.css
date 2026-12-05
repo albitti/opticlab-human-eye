@@ -1689,6 +1689,12 @@ input[type="range"] {
   .tab-panel:not(.is-active) {
     display: none !important;
   }
+
+  .bible-verse-card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
   .tab-panel.is-active {
     display: block !important;
   }
@@ -3524,6 +3530,82 @@ input[type="range"]::-moz-range-thumb {
   .egg-modal {
     padding: 16px;
   }
+
+  .bible-verse-card {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .bible-verse-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
+  }
+}
+
+/* ==========================================================================
+   Ermutigende Bibelstellen (Sinne, Auge, Ohr & Licht)
+   ========================================================================== */
+
+#tab-lobby {
+  padding-bottom: 64px;
+}
+
+.bible-verse-card {
+  margin-top: 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(254, 252, 232, 0.94), rgba(240, 249, 255, 0.95));
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-left: 4px solid #f59e0b;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.bible-verse-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background: rgba(254, 243, 199, 0.9);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.bible-verse-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.bible-verse-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b45309;
+  margin-bottom: 6px;
+}
+
+.bible-verse-quote {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: #1e293b;
+}
+
+.bible-verse-ref {
+  display: block;
+  font-style: normal;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0369a1;
 }
 
 @media (prefers-reduced-motion: reduce) {

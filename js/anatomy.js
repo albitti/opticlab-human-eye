@@ -5,18 +5,18 @@ window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.Anatomy = (function () {
   const LAYOUT = {
-    "cornea":        { pin: [146, 184], box: [12, 82, 76],   short: "Hornhaut" },
-    "aqueous-humor": { pin: [173, 204], box: [12, 134, 110], short: "Kammerwasser" },
-    "pupil":         { pin: [194, 210], box: [12, 198, 66],  short: "Pupille" },
+    "cornea":        { pin: [168, 172], box: [12, 82, 76],   short: "Hornhaut" },
+    "aqueous-humor": { pin: [176, 200], box: [12, 134, 110], short: "Kammerwasser" },
+    "pupil":         { pin: [195, 210], box: [12, 198, 66],  short: "Pupille" },
     "lens":          { pin: [232, 224], box: [12, 264, 88],  short: "Augenlinse" },
-    "iris":          { pin: [195, 156], box: [68, 30, 118],  short: "Regenbogenhaut" },
-    "ciliary-body":  { pin: [222, 132], box: [194, 10, 166], short: "Ziliarmuskel & Bänder" },
-    "sclera":        { pin: [364, 64],  box: [386, 10, 82],  short: "Lederhaut" },
-    "choroid":       { pin: [426, 94],  box: [508, 38, 78],  short: "Aderhaut" },
-    "retina":        { pin: [456, 148], box: [528, 102, 78], short: "Netzhaut" },
-    "fovea":         { pin: [472, 210], box: [524, 174, 100], short: "Gelber Fleck" },
-    "optic-nerve":   { pin: [552, 276], box: [540, 226, 76], short: "Sehnerv" },
-    "blind-spot":    { pin: [458, 266], box: [522, 336, 108], short: "Blinder Fleck" },
+    "iris":          { pin: [196, 160], box: [68, 30, 118],  short: "Regenbogenhaut" },
+    "ciliary-body":  { pin: [225, 138], box: [194, 10, 166], short: "Ziliarmuskel & Bänder" },
+    "sclera":        { pin: [364, 67],  box: [386, 10, 82],  short: "Lederhaut" },
+    "choroid":       { pin: [424, 105], box: [508, 38, 78],  short: "Aderhaut" },
+    "retina":        { pin: [449, 150], box: [528, 102, 78], short: "Netzhaut" },
+    "fovea":         { pin: [471, 210], box: [524, 174, 100], short: "Gelber Fleck" },
+    "optic-nerve":   { pin: [550, 275], box: [540, 226, 76], short: "Sehnerv" },
+    "blind-spot":    { pin: [456, 268], box: [522, 336, 108], short: "Blinder Fleck" },
     "vitreous-humor":{ pin: [348, 268], box: [294, 380, 92], short: "Glaskörper" }
   };
 
@@ -193,13 +193,13 @@ window.OpticLab.Anatomy = (function () {
 
         <!-- 8. KAMMERWASSER -->
         <g class="eye-part" data-part="aqueous-humor" data-category="optics">
-          <path d="M 206 135 Q 144 210 206 285 L 222 276 L 222 144 Z"
+          <path d="M 207 136 Q 112 210 207 284 L 222 276 L 222 144 Z"
                 fill="url(#aqueousGrad)" />
         </g>
 
         <!-- 9. HORNHAUT -->
         <g class="eye-part" data-part="cornea" data-category="optics">
-          <path d="M 215 128 Q 126 210 215 292 L 207 284 Q 142 210 207 136 Z"
+          <path d="M 215 128 Q 92 210 215 292 L 207 284 Q 112 210 207 136 Z"
                 fill="#bae6fd" stroke="#0284c7" stroke-width="2.2" />
         </g>
 

@@ -283,6 +283,9 @@ window.OpticLab.Progress = (function () {
     if (window.OpticLab.EasterEgg) {
       window.OpticLab.EasterEgg.init();
     }
+    if (window.OpticLab.Media) {
+      window.OpticLab.Media.init();
+    }
 
     const playerChip = document.getElementById("header-player-chip");
     if (playerChip) {

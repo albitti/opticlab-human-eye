@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OpticLab — Grade 8 Human Eye Biology Dataset
-   All curriculum facts, anatomy metadata, comparisons, and quiz questions.
+   OpticLab — Biologie Klasse 8: Datensatz „Das menschliche Auge“
+   Alle Lehrplaninhalte, Fachbegriffe, Vergleiche und Quizfragen auf Deutsch.
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -8,183 +8,183 @@ window.OpticLab.DATA = {
   parts: [
     {
       id: "cornea",
-      name: "Cornea",
+      name: "Hornhaut (Cornea)",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Clear protective dome that bends incoming light",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Durchsichtige Schutzhülle mit stärkster Lichtbrechung",
       description:
-        "The cornea is the transparent, dome-shaped front window of the eye. Because it is curved and denser than air, it does most of the light bending (about 70% of the eye's focusing power) before light even reaches the lens.",
-      analogy: "Like the curved front glass element of a camera lens.",
+        "Die Hornhaut ist das durchsichtige, uhrglasförmig gewölbte Fenster an der Vorderseite des Auges. Da sie stark gekrümmt und dichter als Luft ist, übernimmt sie rund 70 % der gesamten Lichtbrechung, noch bevor das Licht die Augenlinse erreicht.",
+      analogy: "Wie die gewölbte Frontlinse bzw. das Schutzglas eines Kameraobjektivs.",
       funFact:
-        "The cornea has no blood vessels so it stays crystal clear—it gets oxygen directly from the air and tears!",
+        "Die Hornhaut enthält keinerlei Blutgefäße, damit sie glasklar bleibt – sie wird direkt über die Tränenflüssigkeit und die Luft mit Sauerstoff versorgt!",
       pin: { x: 148, y: 185 },
       labelPos: { x: 52, y: 112 }
     },
     {
       id: "aqueous-humor",
-      name: "Aqueous Humor",
+      name: "Kammerwasser",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Clear watery fluid between cornea and lens",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Klare Flüssigkeit zwischen Hornhaut und Augenlinse",
       description:
-        "A clear, watery fluid filling the front chamber behind the cornea. It supplies nutrients to the cornea and lens (which have no blood vessels) and keeps the front of the eyeball gently inflated.",
-      analogy: "Like clear hydraulic fluid holding a dome firmly in shape.",
+        "Eine glasklare, wässrige Flüssigkeit in der vorderen und hinteren Augenkammer. Es versorgt die gefäßfreie Hornhaut und Augenlinse mit Nährstoffen und hält den Augeninnendruck stabil.",
+      analogy: "Wie eine klare Hydraulikflüssigkeit, die eine Kuppel in Form hält.",
       funFact:
-        "Your eye constantly refreshes the aqueous humor—replacing it completely every 90 to 100 minutes.",
+        "Dein Auge erneuert das Kammerwasser ununterbrochen – etwa alle 90 bis 100 Minuten wird es komplett ausgetauscht.",
       pin: { x: 173, y: 205 },
       labelPos: { x: 52, y: 165 }
     },
     {
       id: "iris",
-      name: "Iris",
+      name: "Regenbogenhaut (Iris)",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Colored muscular ring that controls light intake",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Farbiger Muskelring, der den Lichteinfall steuert",
       description:
-        "The colored ring of muscle tissue surrounding the pupil. It contains circular and radial muscle fibers that automatically adjust the pupil's size depending on how bright or dim your surroundings are.",
-      analogy: "Like the adjustable aperture blades inside a camera.",
+        "Der farbige Muskelring rund um die Pupille. Die Iris besitzt Ring- und Radialmuskeln, die die Größe der Pupille reflexartig an die Umgebungshelligkeit anpassen (Pupillenreflex / Adaptation).",
+      analogy: "Wie die verstellbare Blende im Objektiv einer Kamera.",
       funFact:
-        "Every person's iris pattern is unique—even more unique than a fingerprint, and identical twins have different irises!",
+        "Das Muster jeder Regenbogenhaut ist einzigartig – sogar eineiige Zwillinge haben unterschiedliche Iris-Strukturen!",
       pin: { x: 196, y: 158 },
       labelPos: { x: 118, y: 60 }
     },
     {
       id: "pupil",
-      name: "Pupil",
+      name: "Pupille (Sehloch)",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Opening in the iris that lets light enter",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Verstellbare Öffnung in der Iris für einfallendes Licht",
       description:
-        "The dark circle at the center of the iris. It is not a solid black spot—it is actually an adjustable hole! It looks black because light goes inside the eye and is absorbed rather than reflected back out.",
-      analogy: "Like the camera's aperture opening (f-stop hole).",
+        "Die dunkle Kreisfläche in der Mitte der Iris. Die Pupille ist kein schwarzer Fleck, sondern eine verstellbare Öffnung! Sie erscheint schwarz, weil das Licht ins Augeninnere eintritt und dort von der Aderhaut absorbiert wird.",
+      analogy: "Wie die eigentliche Blendenöffnung einer Kamera.",
       funFact:
-        "In bright sunlight your pupil can shrink to 2 mm wide; in darkness it can widen up to 8 mm—letting in 16 times more light!",
+        "Bei grellem Sonnenlicht verengt sich deine Pupille auf ca. 2 mm, im Dunkeln weitet sie sich auf bis zu 8 mm – so fällt bis zu 16-mal mehr Licht ein!",
       pin: { x: 198, y: 210 },
       labelPos: { x: 48, y: 245 }
     },
     {
       id: "lens",
-      name: "Crystalline Lens",
+      name: "Augenlinse",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Flexible disc that fine-tunes focus for near & far",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Elastische Sammellinse zur Scharfstellung auf nah & fern",
       description:
-        "A transparent, flexible, biconvex structure right behind the pupil. Unlike a rigid glass lens, it changes shape—becoming thicker and rounder to focus on nearby objects, and thinner and flatter for distant objects (accommodation).",
-      analogy: "Like the autofocus lens element inside a camera.",
+        "Eine durchsichtige, elastische Sammellinse direkt hinter der Pupille. Anders als eine starre Glaslinse kann sie ihre Krümmung verändern: Für nahe Gegenstände wird sie dick und kugelig, für ferne Gegenstände flach und langgezogen (Akkommodation).",
+      analogy: "Wie das bewegliche Autofokus-Linsensystem einer Kamera.",
       funFact:
-        "The lens keeps growing new layers of clear protein fibers throughout your entire life, like the rings of an onion.",
+        "Die Augenlinse bildet ein Leben lang neue, hauchdünne Proteinschichten – ähnlich wie die Schalen einer Zwiebel.",
       pin: { x: 230, y: 210 },
       labelPos: { x: 86, y: 318 }
     },
     {
       id: "ciliary-body",
-      name: "Ciliary Muscle & Ligaments",
+      name: "Ziliarmuskel & Linsenbänder",
       category: "optics",
-      categoryLabel: "Front Optics",
-      shortRole: "Muscle ring and fibers that reshape the lens",
+      categoryLabel: "Lichtbrechung & Optik",
+      shortRole: "Ringmuskel und Fasern zur Verformung der Linse",
       description:
-        "A ring of smooth muscle connected to the lens by tiny threads called suspensory ligaments. When you look close up, the ciliary muscle contracts, the ligaments go slack, and the elastic lens bulges thicker. For far vision, the muscle relaxes and tight ligaments pull the lens flat.",
-      analogy: "Like the autofocus motor and gears adjusting a camera lens.",
+        "Ein ringförmiger Muskel (Ziliarmuskel), der über feine Linsenbänder (Zonulafasern) mit der Augenlinse verbunden ist. Beim Nahsehen spannt sich der Ziliarmuskel an, die Bänder erschlaffen und die elastische Linse rundet sich ab. Beim Fernsehen entspannt der Muskel, die gespannten Bänder ziehen die Linse flach.",
+      analogy: "Wie der Autofokus-Motor, der die Linsen scharf stellt.",
       funFact:
-        "Staring at a phone or book for hours makes your ciliary muscles stay contracted—looking at something 6 meters away every 20 minutes lets them relax!",
+        "Wenn du stundenlang aufs Handy oder ins Buch schaust, bleibt der Ziliarmuskel dauerhaft angespannt – alle 20 Minuten kurz in die Ferne schauen entspannt ihn!",
       pin: { x: 228, y: 126 },
       labelPos: { x: 225, y: 42 }
     },
     {
       id: "vitreous-humor",
-      name: "Vitreous Humor",
+      name: "Glaskörper",
       category: "coats",
-      categoryLabel: "Coats & Chambers",
-      shortRole: "Clear jelly-like gel keeping the eyeball round",
+      categoryLabel: "Augenhäute & Kammern",
+      shortRole: "Durchsichtige Gelmasse, die dem Augapfel Form gibt",
       description:
-        "A transparent, jelly-like substance (99% water plus collagen fibers) that fills the large main cavity of the eye. It supports the eyeball's spherical shape and holds the delicate retina flat against the back wall.",
-      analogy: "Like clear firm gel cushion filling the hollow body of a camera.",
+        "Eine durchsichtige, geleeartige Masse (zu etwa 98 % aus Wasser sowie Kollagenfasern), die den großen Innenraum des Augapfels ausfüllt. Der Glaskörper verleiht dem Auge seine runde Form und drückt die dünne Netzhaut glatt an die Rückwand.",
+      analogy: "Wie der lichtdurchlässige Hohlraum im Inneren einer Kamera.",
       funFact:
-        "Tiny harmless shadows from floating microscopic fibers in this gel are what people sometimes notice as 'eye floaters' against a bright sky.",
+        "Manchmal sieht man gegen einen hellen Himmel winzige schwebende Fäden oder Punkte – das sind harmlose Schatten mikroskopischer Fasern im Glaskörper („Mouches volantes“).",
       pin: { x: 358, y: 212 },
       labelPos: { x: 356, y: 378 }
     },
     {
       id: "sclera",
-      name: "Sclera",
+      name: "Lederhaut (Sclera)",
       category: "coats",
-      categoryLabel: "Coats & Chambers",
-      shortRole: "Tough white outer coat that protects the eyeball",
+      categoryLabel: "Augenhäute & Kammern",
+      shortRole: "Zähe, weiße Außenhülle zum Schutz des Augapfels",
       description:
-        "The tough, fibrous white outer layer covering most of the eyeball. It protects the delicate internal structures from injury, maintains the eye's shape, and provides anchor points for the six muscles that rotate your eye.",
-      analogy: "Like the sturdy protective outer casing of a camera body.",
+        "Die feste, undurchsichtige, weiße äußere Schicht, die fast den gesamten Augapfel umgibt. Sie schützt das empfindliche Augeninnere vor Verletzungen, gibt dem Augapfel Stabilität und dient den sechs äußeren Augenmuskeln als Ansatzstelle.",
+      analogy: "Wie das robuste, lichtdichte Gehäuse einer Kamera.",
       funFact:
-        "Humans have much more visible white sclera than other primates—scientists think this helps us follow where other people are looking!",
+        "Menschen haben im Vergleich zu anderen Primaten besonders viel sichtbares Weiß im Auge – dadurch können wir blitzschnell erkennen, wohin jemand schaut!",
       pin: { x: 375, y: 74 },
       labelPos: { x: 382, y: 34 }
     },
     {
       id: "choroid",
-      name: "Choroid",
+      name: "Aderhaut (Choroidea)",
       category: "coats",
-      categoryLabel: "Coats & Chambers",
-      shortRole: "Dark, blood-rich middle layer that nourishes the eye",
+      categoryLabel: "Augenhäute & Kammern",
+      shortRole: "Blutgefäßreiche, dunkle Mittelschicht zur Versorgung",
       description:
-        "The middle wall layer between the sclera and the retina. Packed with blood vessels to supply oxygen and nutrients, it also contains dark melanin pigment that absorbs stray light so images don't bounce around and blur.",
-      analogy: "Like the matte-black light-absorbing paint inside a camera.",
+        "Die mittlere Schicht zwischen Lederhaut und Netzhaut. Sie ist von zahlreichen feinen Blutgefäßen durchzogen, die die Netzhaut mit Sauerstoff und Nährstoffen versorgen. Ihre dunklen Pigmente schlucken Streulicht, damit im Auge keine störenden Reflexionen entstehen.",
+      analogy: "Wie die mattschwarze Innenbeschichtung einer Kamera gegen Streulicht.",
       funFact:
-        "The 'red-eye' effect in flash photos is actually camera light reflecting off the bright red blood vessels in your choroid!",
+        "Der „Rote-Augen-Effekt“ auf Blitzlichtfotos entsteht, weil der Kamerablitz von den roten Blutgefäßen der Aderhaut zurückgeworfen wird!",
       pin: { x: 432, y: 94 },
       labelPos: { x: 525, y: 60 }
     },
     {
       id: "retina",
-      name: "Retina",
+      name: "Netzhaut (Retina)",
       category: "neural",
-      categoryLabel: "Retina & Brain",
-      shortRole: "Light-sensitive screen with rods and cones",
+      categoryLabel: "Netzhaut & Gehirn",
+      shortRole: "Lichtempfindliche Innenschicht mit Stäbchen & Zapfen",
       description:
-        "The innermost light-sensitive layer at the back of the eye. It contains about 120 million Rod cells (for dim light and black-and-white) and 6 million Cone cells (for bright light and red, green, and blue color). It converts light into electrical nerve signals.",
-      analogy: "Like the digital image sensor (CMOS) or photographic film in a camera.",
+        "Die innerste, lichtempfindliche Schicht im Augenhintergrund. Sie enthält rund 120 Millionen Stäbchen (für Hell-Dunkel- und Dämmerungssehen) sowie 6 Millionen Zapfen (für Tages- und Farbsehen in Rot, Grün und Blau). Diese Sinneszellen wandeln Lichtreize in elektrische Nervenimpulse um.",
+      analogy: "Wie der digitale Bildsensor (CMOS) oder Film einer Kamera.",
       funFact:
-        "Because light rays cross inside the eye, every image projected onto your retina is actually upside down and left-to-right reversed!",
+        "Da sich die Lichtstrahlen im Auge kreuzen, entsteht auf deiner Netzhaut immer ein umgekehrtes (auf dem Kopf stehendes) und verkleinertes Bild!",
       pin: { x: 465, y: 146 },
       labelPos: { x: 565, y: 118 }
     },
     {
       id: "fovea",
-      name: "Fovea (Yellow Spot)",
+      name: "Gelber Fleck (Fovea centralis)",
       category: "neural",
-      categoryLabel: "Retina & Brain",
-      shortRole: "Central pit of sharpest color vision",
+      categoryLabel: "Netzhaut & Gehirn",
+      shortRole: "Stelle des schärfsten Sehens in der Netzhautmitte",
       description:
-        "A tiny pit at the very center of the retina directly behind the lens. It is tightly packed with Cone cells and almost no Rods, giving you ultra-sharp detail and vivid color vision for reading and recognizing faces.",
-      analogy: "Like the high-resolution sweet spot at the center of a sensor.",
+        "Eine kleine Vertiefung direkt auf der optischen Achse in der Mitte der Netzhaut. Hier liegen fast ausschließlich Zapfen extrem dicht beieinander – sie ermöglichen gestochen scharfes Sehen und feine Farbwahrnehmung, etwa beim Lesen.",
+      analogy: "Wie der höchstauflösende Mittelpunkt eines Bildsensors.",
       funFact:
-        "Even though the fovea is only about 1.5 mm wide, roughly half of the brain's visual processing area is dedicated just to signals from this tiny spot!",
+        "Obwohl der Gelbe Fleck nur etwa 1,5 mm groß ist, verarbeitet fast die Hälfte des gesamten Sehzentrums im Gehirn ausschließlich Signale aus dieser winzigen Stelle!",
       pin: { x: 492, y: 210 },
       labelPos: { x: 590, y: 186 }
     },
     {
       id: "blind-spot",
-      name: "Blind Spot (Optic Disc)",
+      name: "Blinder Fleck",
       category: "neural",
-      categoryLabel: "Retina & Brain",
-      shortRole: "Exit point with zero light-sensing cells",
+      categoryLabel: "Netzhaut & Gehirn",
+      shortRole: "Austrittsstelle des Sehnervs ohne Lichtsinneszellen",
       description:
-        "The small circular area where all nerve fibers from the retina bundle together and leave the eyeball to form the optic nerve. Because there are no Rods or Cones here, any light landing on this spot cannot be detected.",
-      analogy: "Like the hole where a cable exits the back of a sensor.",
+        "Die kleine Stelle auf der Netzhaut, an der alle Nervenfasern gebündelt den Augapfel verlassen und den Sehnerv bilden. Weil dort weder Stäbchen noch Zapfen sitzen, kann Licht an dieser Stelle nicht wahrgenommen werden.",
+      analogy: "Wie die Durchführung eines Kabels auf der Rückseite eines Sensors.",
       funFact:
-        "You don't notice a hole in your vision because your two eyes cover each other's blind spots, and your brain cleverly 'fills in' the missing background!",
+        "Im Alltag bemerkst du kein Loch im Blickfeld, weil sich beide Augen gegenseitig ergänzen und dein Gehirn die fehlende Stelle automatisch mit dem Hintergrund „auffüllt“!",
       pin: { x: 478, y: 264 },
       labelPos: { x: 582, y: 318 }
     },
     {
       id: "optic-nerve",
-      name: "Optic Nerve",
+      name: "Sehnerv (Nervus opticus)",
       category: "neural",
-      categoryLabel: "Retina & Brain",
-      shortRole: "Nerve cable sending electrical signals to the brain",
+      categoryLabel: "Netzhaut & Gehirn",
+      shortRole: "Nervenkabel, das elektrische Signale zum Gehirn leitet",
       description:
-        "A thick bundle of over 1 million nerve fibers carrying electrical impulses from the retina to the visual cortex at the back of your brain. There, your brain decodes the signals, combines both eyes into 3D, and flips the image right-side up.",
-      analogy: "Like the high-speed data cable from a camera sensor to the computer.",
+        "Ein dickes Bündel aus über einer Million Nervenfasern, das die elektrischen Impulse der Netzhaut zum Sehzentrum im Hinterhauptslappen des Gehirns weiterleitet. Erst dort entsteht das bewusste, aufrechte und räumliche Bild.",
+      analogy: "Wie das Datenkabel vom Kamerasensor zum Computer.",
       funFact:
-        "Signals zip down the optic nerve at speeds up to 100 meters per second—so you perceive a scene in just a fraction of a second!",
+        "Nervenimpulse rasen mit bis zu 100 Metern pro Sekunde durch den Sehnerv – deshalb nimmst du deine Umgebung praktisch verzögerungsfrei wahr!",
       pin: { x: 556, y: 266 },
       labelPos: { x: 580, y: 256 }
     }
@@ -192,33 +192,33 @@ window.OpticLab.DATA = {
 
   comparisons: [
     {
-      title: "Rods vs. Cones (Photoreceptors in the Retina)",
-      headers: ["Feature", "Rod Cells (~120 million)", "Cone Cells (~6 million)"],
+      title: "Stäbchen vs. Zapfen (Lichtsinneszellen in der Netzhaut)",
+      headers: ["Merkmal", "Stäbchen (~120 Millionen)", "Zapfen (~6 Millionen)"],
       rows: [
-        ["Light Needed", "Works in dim / night light (very sensitive)", "Needs bright / daylight"],
-        ["Color Vision", "Shades of gray only (black & white)", "Full color (Red, Green & Blue cones)"],
-        ["Sharpness", "Lower sharpness (detects motion well)", "Very sharp fine detail"],
-        ["Main Location", "Mostly outer edges (peripheral retina)", "Concentrated in the center (Fovea)"]
+        ["Lichtempfindlichkeit", "Sehr hoch – ermöglichen Dämmerungs- und Nachtsehen", "Geringer – benötigen helles Tageslicht"],
+        ["Farbwahrnehmung", "Nur Hell-Dunkel / Graustufen (keine Farben)", "Farbsehen (Rot-, Grün- und Blau-Zapfen)"],
+        ["Sehschärfe", "Geringere Schärfe (erkennen Bewegungen gut)", "Sehr hohe Sehschärfe für feine Details"],
+        ["Verteilung auf der Netzhaut", "Vor allem in den äußeren Bereichen (Rand)", "Dicht gedrängt im Zentrum (Gelber Fleck)"]
       ]
     },
     {
-      title: "Near vs. Far Focusing (Accommodation)",
-      headers: ["Structure", "Looking at a NEAR Object", "Looking at a FAR Object"],
+      title: "Nahakkommodation vs. Fernakkommodation (Scharfstellen)",
+      headers: ["Struktur", "Nahsehen (Nahakkommodation)", "Fernsehen (Fernakkommodation)"],
       rows: [
-        ["Ciliary Muscle", "Contracts (tightens into smaller ring)", "Relaxes (opens into wider ring)"],
-        ["Suspensory Ligaments", "Become slack / loose", "Pulled taut / tight"],
-        ["Lens Shape", "Thick, round, strongly curved", "Thin, flat, gently curved"],
-        ["Refraction Power", "Stronger bending of diverging rays", "Less bending needed for parallel rays"]
+        ["Ziliarmuskel", "Angespannt (zieht sich ringförmig zusammen)", "Entspannt (Ring weitet sich)"],
+        ["Linsenbänder (Zonulafasern)", "Erschlafft / locker", "Gespannt / straff gezogen"],
+        ["Form der Augenlinse", "Dick, kugelig, stark gekrümmt", "Flach, dünn, schwach gekrümmt"],
+        ["Lichtbrechung", "Stark (bündelt auseinanderlaufende Strahlen)", "Geringer (parallele Strahlen brauchen weniger Brechung)"]
       ]
     },
     {
-      title: "Nearsightedness vs. Farsightedness",
-      headers: ["Feature", "Nearsightedness (Myopia)", "Farsightedness (Hyperopia)"],
+      title: "Kurzsichtigkeit vs. Weitsichtigkeit (Fehlsichtigkeiten)",
+      headers: ["Merkmal", "Kurzsichtigkeit (Myopie)", "Weitsichtigkeit (Hyperopie)"],
       rows: [
-        ["What looks blurry?", "Distant objects (whiteboard, road signs)", "Nearby objects (books, phone screen)"],
-        ["Anatomical Cause", "Eyeball is too long (or lens too strong)", "Eyeball is too short (or lens too weak)"],
-        ["Where light focuses", "In front of the retina", "Behind the retina"],
-        ["Corrective Lens", "Concave (diverging) lens — spreads rays slightly", "Convex (converging) lens — bends rays inward"]
+        ["Was erscheint unscharf?", "Ferne Gegenstände (Tafel, Straßenschilder)", "Nahe Gegenstände (Buch, Smartphone)"],
+        ["Ursache im Auge", "Augapfel zu lang (oder Brechkraft der Linse zu stark)", "Augapfel zu kurz (oder Brechkraft der Linse zu schwach)"],
+        ["Lage des Brennpunkts", "Vor der Netzhaut", "Hinter der Netzhaut"],
+        ["Korrektur (Brille)", "Zerstreuungslinse (Konkavlinse) – streut Strahlen leicht", "Sammellinse (Konvexlinse) – bündelt Strahlen stärker"]
       ]
     }
   ],
@@ -226,149 +226,149 @@ window.OpticLab.DATA = {
   quiz: [
     {
       id: 1,
-      topic: "Anatomy",
-      question: "Which transparent front structure of the eye does about 70% of the light bending (refraction) before light enters the pupil?",
-      options: ["Sclera", "Cornea", "Retina", "Choroid"],
+      topic: "Anatomie",
+      question: "Welche durchsichtige Struktur an der Vorderseite des Auges übernimmt rund 70 % der Lichtbrechung, noch bevor das Licht die Pupille erreicht?",
+      options: ["Lederhaut (Sclera)", "Hornhaut (Cornea)", "Netzhaut (Retina)", "Aderhaut (Choroidea)"],
       correct: 1,
-      explanation: "The curved, transparent cornea bends incoming light strongly as it passes from air into the eye. The lens then fine-tunes that focus."
+      explanation: "Die gewölbte, durchsichtige Hornhaut bricht die einfallenden Lichtstrahlen beim Übergang von Luft ins Auge am stärksten. Die Augenlinse übernimmt anschließend die Feinjustierung."
     },
     {
       id: 2,
-      topic: "Pupil Reflex",
-      question: "You step out of a dark movie theater into bright noon sunlight. What happens to your iris and pupil?",
+      topic: "Pupillenreflex",
+      question: "Du kommst aus einem dunklen Kinosaal heraus in die grelle Mittagssonne. Wie reagieren Regenbogenhaut (Iris) und Pupille?",
       options: [
-        "The iris opens wider and the pupil dilates to let in more light",
-        "The iris contracts its circular muscles and the pupil shrinks (constricts) to protect the retina",
-        "The cornea turns dark to block UV rays",
-        "The lens flattens so less light enters"
+        "Die Radialmuskeln der Iris ziehen sich zusammen und die Pupille weitet sich",
+        "Der Ringmuskel der Iris zieht sich zusammen und die Pupille verengt sich zum Schutz der Netzhaut",
+        "Die Hornhaut färbt sich dunkel, um UV-Licht abzublocken",
+        "Die Augenlinse wird flacher, damit weniger Licht eintritt"
       ],
       correct: 1,
-      explanation: "In bright light, the pupil light reflex shrinks the pupil using the circular (sphincter) muscles of the iris, preventing too much light from dazzling or damaging the retina."
+      explanation: "Beim Pupillenreflex (Adaptation) verengt der Ringmuskel der Iris bei starker Helligkeit die Pupille, damit die lichtempfindliche Netzhaut nicht geblendet oder geschädigt wird."
     },
     {
       id: 3,
-      topic: "Photoreceptors",
-      question: "Why is it hard to tell the exact colors of cars parked outside on a dark, moonlit street?",
+      topic: "Sinneszellen",
+      question: "Warum sagt man „Nachts sind alle Katzen grau“ – also warum erkennen wir im schwachen Mondlicht kaum Farben?",
       options: [
-        "The blind spot gets larger at night",
-        "In dim light, Rod cells do most of the work, and Rods only detect brightness (black & white), not color",
-        "Light stops reflecting off painted surfaces at night",
-        "The vitreous humor blocks color wavelengths in the dark"
+        "Der Blinde Fleck vergrößert sich bei Dunkelheit",
+        "Im Dämmerlicht arbeiten vor allem die lichtempfindlichen Stäbchen, die nur Hell-Dunkel-Kontraste und keine Farben wahrnehmen",
+        "Bei Nacht reflektieren Gegenstände keine Lichtwellen mehr",
+        "Der Glaskörper filtert im Dunkeln alle Farbwellenlängen heraus"
       ],
       correct: 1,
-      explanation: "Cone cells detect color (red, green, blue) but require bright light. In dim conditions, sensitive Rod cells take over, giving us shades of gray."
+      explanation: "Zapfen sind für das Farbsehen zuständig, benötigen aber helles Licht. Im Dämmerlicht übernehmen die viel empfindlicheren Stäbchen – sie liefern nur Graustufen."
     },
     {
       id: 4,
-      topic: "Accommodation",
-      question: "When you shift your gaze from a distant mountain to a textbook 25 cm in front of your face, how does your eye accommodate?",
+      topic: "Akkommodation",
+      question: "Du schaust zuerst aus dem Fenster auf ferne Berge und blickst dann auf dein Biologiebuch in 25 cm Entfernung. Was geschieht bei dieser Nahakkommodation?",
       options: [
-        "Ciliary muscles relax, ligaments tighten, and the lens becomes flat",
-        "Ciliary muscles contract, ligaments loosen, and the elastic lens becomes thicker and rounder",
-        "The eyeball stretches longer to catch the focal point",
-        "The cornea moves forward like a zoom lens"
+        "Der Ziliarmuskel entspannt sich, die Linsenbänder spannen sich und die Linse wird flach",
+        "Der Ziliarmuskel spannt sich an, die Linsenbänder erschlaffen und die elastische Linse wölbt sich kugelig",
+        "Der gesamte Augapfel dehnt sich nach hinten aus",
+        "Die Hornhaut schiebt sich wie ein Zoom-Objektiv nach vorn"
       ],
       correct: 1,
-      explanation: "To focus diverging rays from a close object, the ciliary muscle contracts, making the suspensory ligaments slack so the flexible lens springs into a thicker, more curved shape."
+      explanation: "Um auseinanderlaufende (divergierende) Strahlen eines nahen Gegenstands auf der Netzhaut zu bündeln, spannt sich der Ziliarmuskel an. Die Linsenbänder werden locker und die elastische Augenlinse nimmt ihre kugelige Form an."
     },
     {
       id: 5,
-      topic: "Retina & Brain",
-      question: "How is the real image formed on the retina oriented compared to the actual object you are looking at?",
+      topic: "Netzhaut & Gehirn",
+      question: "Wie ist das reelle Bild auf der Netzhaut im Vergleich zum tatsächlichen Gegenstand ausgerichtet?",
       options: [
-        "Right-side up and larger",
-        "Upside down (inverted) and smaller",
-        "Right-side up and the exact same size",
-        "Sideways (rotated 90 degrees)"
+        "Aufrecht und vergrößert",
+        "Umgekehrt (auf dem Kopf stehend) und verkleinert",
+        "Aufrecht und in Originalgröße",
+        "Um 90 Grad zur Seite gedreht"
       ],
       correct: 1,
-      explanation: "Light rays from the top and bottom of an object cross as they pass through the cornea and convex lens, projecting a smaller, upside-down image onto the retina. Your brain flips it right-side up!"
+      explanation: "Da sich die Lichtstrahlen von oben und unten im Auge kreuzen, entsteht auf der Netzhaut ein verkleinertes, umgekehrtes (und seitenverkehrtes) Bild. Erst das Gehirn dreht es richtig herum!"
     },
     {
       id: 6,
-      topic: "Anatomy",
-      question: "Which tiny region of the retina is densely packed with Cone cells and gives you your sharpest vision for reading?",
-      options: ["Optic Disc (Blind Spot)", "Choroid", "Fovea (Yellow Spot)", "Sclera"],
+      topic: "Anatomie",
+      question: "Welche winzige Region in der Mitte der Netzhaut ist extrem dicht mit Zapfen besetzt und bildet die Stelle des schärfsten Sehens?",
+      options: ["Blinder Fleck", "Aderhaut", "Gelber Fleck (Fovea centralis)", "Lederhaut"],
       correct: 2,
-      explanation: "The fovea (yellow spot) sits directly on the optical axis and is packed with cones for maximum detail and color clarity."
+      explanation: "Im Gelben Fleck (Fovea centralis) liegen fast ausschließlich Zapfen sehr dicht beieinander – ideal zum scharfen Lesen und Farbsehen."
     },
     {
       id: 7,
-      topic: "Retina & Brain",
-      question: "Why is there a 'blind spot' (optic disc) in every human eye?",
+      topic: "Netzhaut & Gehirn",
+      question: "Warum besitzt jedes menschliche Auge einen „Blinden Fleck“?",
       options: [
-        "The pupil blocks the center of the retina",
-        "It is where the optic nerve leaves the eyeball, leaving no space for rod or cone cells",
-        "The choroid covers that section with extra thick pigment",
-        "It only exists in people who need glasses"
+        "Weil die Pupille das Zentrum der Netzhaut verdeckt",
+        "Weil an dieser Stelle die Fasern des Sehnervs das Auge verlassen und dort keine Stäbchen oder Zapfen sitzen",
+        "Weil die Aderhaut dort besonders dick pigmentiert ist",
+        "Er tritt nur bei Menschen mit Fehlsichtigkeit auf"
       ],
       correct: 1,
-      explanation: "At the optic disc, roughly a million retinal nerve fibers exit together to form the optic nerve. Since there are no photoreceptor cells there, light landing on it produces no signal."
+      explanation: "Am Blinden Fleck bündeln sich alle Nervenfasern der Netzhaut zum Sehnerv und treten aus dem Augapfel aus. Ohne Lichtsinneszellen kann dort kein Lichtreiz registriert werden."
     },
     {
       id: 8,
-      topic: "Vision Defects",
-      question: "Maya can read her book clearly up close, but the classroom whiteboard across the room looks blurry. Her eyeball is slightly too long. What condition does she have, and which lens fixes it?",
+      topic: "Fehlsichtigkeiten",
+      question: "Mia kann ihr Buch aus der Nähe scharf lesen, aber die Tafel im Klassenzimmer sieht verschwommen aus. Ihr Augapfel ist etwas zu lang. Welche Fehlsichtigkeit hat sie und welche Brille hilft?",
       options: [
-        "Farsightedness (Hyperopia), fixed with a concave lens",
-        "Nearsightedness (Myopia), fixed with a concave (diverging) lens",
-        "Nearsightedness (Myopia), fixed with a convex (converging) lens",
-        "Color blindness, fixed with tinted glasses"
+        "Weitsichtigkeit (Hyperopie), korrigiert mit einer Zerstreuungslinse",
+        "Kurzsichtigkeit (Myopie), korrigiert mit einer Zerstreuungslinse (Konkavlinse)",
+        "Kurzsichtigkeit (Myopie), korrigiert mit einer Sammellinse (Konvexlinse)",
+        "Rot-Grün-Schwäche, korrigiert mit einer getönten Brille"
       ],
       correct: 1,
-      explanation: "In nearsightedness (myopia), light from distant objects focuses in front of the retina. A concave (diverging) lens spreads incoming rays slightly so the focal point moves back onto the retina."
+      explanation: "Bei Kurzsichtigkeit (Myopie) treffen sich ferne Lichtstrahlen bereits VOR der Netzhaut. Eine Zerstreuungslinse (Konkavlinse) spreizt die Strahlen leicht, sodass der Brennpunkt genau auf die Netzhaut wandert."
     },
     {
       id: 9,
-      topic: "Vision Defects",
-      question: "In farsightedness (hyperopia), where would light rays from a nearby object meet if they weren't stopped by the back wall of the eye?",
+      topic: "Fehlsichtigkeiten",
+      question: "Wo liegt bei Weitsichtigkeit (Hyperopie) der Brennpunkt von Lichtstrahlen eines nahen Gegenstands (ohne Brille)?",
       options: [
-        "In front of the cornea",
-        "Inside the vitreous humor, in front of the retina",
-        "Behind the retina",
-        "Directly on the fovea"
+        "Vor der Hornhaut",
+        "Im Glaskörper, vor der Netzhaut",
+        "Hinter der Netzhaut",
+        "Genau im Gelben Fleck"
       ],
       correct: 2,
-      explanation: "Because a hyperopic eyeball is too short (or the lens is too weak), nearby light rays haven't fully converged by the time they hit the retina—their focal point lies behind it. A convex lens adds converging power."
+      explanation: "Bei einem zu kurzen Augapfel (oder zu schwacher Linse) sind die Strahlen noch nicht vollständig gebündelt, wenn sie die Netzhaut erreichen – der Brennpunkt läge HINTER der Netzhaut. Eine Sammellinse (Konvexlinse) gleicht das aus."
     },
     {
       id: 10,
-      topic: "Anatomy",
-      question: "Why is the choroid (middle layer of the eyeball) rich in dark melanin pigment?",
+      topic: "Anatomie",
+      question: "Welche wichtige optische Aufgabe erfüllen die dunklen Pigmente in der Aderhaut (Choroidea)?",
       options: [
-        "To give each person their unique eye color",
-        "To absorb stray light inside the eye so reflections don't blur the retinal image",
-        "To reflect light back out through the pupil",
-        "To hold the cornea in place"
+        "Sie bestimmen die sichtbare Augenfarbe eines Menschen",
+        "Sie schlucken Streulicht im Augeninneren, damit keine störenden Reflexionen das Bild unscharf machen",
+        "Sie spiegeln das Licht zurück durch die Pupille nach außen",
+        "Sie befestigen die Hornhaut am Augapfel"
       ],
       correct: 1,
-      explanation: "Just like the matte-black interior of a camera, the dark pigment in the choroid absorbs stray light rays and prevents internal reflections from washing out the image."
+      explanation: "Genau wie das mattschwarze Innere eines Fotoapparats absorbiert die dunkel pigmentierte Aderhaut überschüssiges Streulicht und sorgt für ein kontrastreiches Bild."
     },
     {
       id: 11,
-      topic: "Anatomy",
-      question: "Which statement accurately describes the pupil?",
+      topic: "Anatomie",
+      question: "Welche Aussage beschreibt die Pupille biologisch korrekt?",
       options: [
-        "It is a black muscle that stretches across the lens",
-        "It is an adjustable opening (hole) in the center of the iris",
-        "It is the gel that fills the back of the eyeball",
-        "It is the nerve that connects to the visual cortex"
+        "Sie ist ein schwarzer Muskel, der über der Linse liegt",
+        "Sie ist eine verstellbare Öffnung (Sehloch) in der Mitte der Regenbogenhaut",
+        "Sie ist die gelartige Flüssigkeit im Inneren des Augapfels",
+        "Sie ist der Nerv, der die Signale ans Gehirn weiterleitet"
       ],
       correct: 1,
-      explanation: "The pupil isn't a physical object—it is an opening in the iris. It looks dark because almost all light entering through it is absorbed inside the eye."
+      explanation: "Die Pupille ist kein fester Körper, sondern ein Loch in der Iris. Sie wirkt tiefschwarz, weil fast das gesamte eintretende Licht im Augeninneren geschluckt wird."
     },
     {
       id: 12,
-      topic: "Retina & Brain",
-      question: "What is the main job of the optic nerve?",
+      topic: "Netzhaut & Gehirn",
+      question: "Was ist die Hauptaufgabe des Sehnervs (Nervus opticus)?",
       options: [
-        "To bend light rays onto the fovea",
-        "To change the shape of the crystalline lens",
-        "To carry electrical impulses from the retina to the visual cortex of the brain",
-        "To produce tears that keep the cornea moist"
+        "Die Lichtstrahlen auf den Gelben Fleck zu brechen",
+        "Die Krümmung der Augenlinse zu verändern",
+        "Die elektrischen Nervenimpulse von der Netzhaut zum Sehzentrum im Gehirn zu leiten",
+        "Tränenflüssigkeit zur Befeuchtung der Hornhaut zu bilden"
       ],
       correct: 2,
-      explanation: "Photoreceptors in the retina turn light into electrical signals, and the optic nerve transmits those impulses rapidly to the brain, where vision is actually experienced."
+      explanation: "Die Lichtsinneszellen (Stäbchen und Zapfen) wandeln Licht in elektrische Signale um, und der Sehnerv leitet diese Impulse blitzschnell ans Gehirn, wo das eigentliche Sehen stattfindet."
     }
   ]
 };

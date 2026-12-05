@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpticLab — Grade 8 Eye Biology Quiz Engine
+   OpticLab — Biologie-Quiz Klasse 8 (Deutsch)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -8,7 +8,7 @@ window.OpticLab.Quiz = (function () {
   let activeSet = [];
   let currentIdx = 0;
   let answered = false;
-  let answers = []; // { question, chosen, isCorrect }
+  let answers = [];
   let onProgressUpdate = null;
 
   function init(callbacks) {
@@ -31,16 +31,16 @@ window.OpticLab.Quiz = (function () {
     const badge = document.getElementById("quiz-best-badge");
     if (!badge) return;
     if (best === null) {
-      badge.innerHTML = `Best Score: <strong>Not taken yet</strong>`;
+      badge.innerHTML = `Bestleistung: <strong>Noch nicht absolviert</strong>`;
     } else {
-      badge.innerHTML = `Best Score: <strong>${best} / ${questions.length}</strong>`;
+      badge.innerHTML = `Bestleistung: <strong>${best} / ${questions.length}</strong>`;
     }
   }
 
   function renderQuestion() {
     const container = document.getElementById("quiz-container");
     const q = activeSet[currentIdx];
-    const progressPct = Math.round(((currentIdx) / activeSet.length) * 100);
+    const progressPct = Math.round((currentIdx / activeSet.length) * 100);
     const letters = ["A", "B", "C", "D"];
 
     let optionsHtml = "";
@@ -55,7 +55,7 @@ window.OpticLab.Quiz = (function () {
 
     container.innerHTML = `
       <div class="quiz-progress-row">
-        <span>Question ${currentIdx + 1} of ${activeSet.length}</span>
+        <span>Frage ${currentIdx + 1} von ${activeSet.length}</span>
         <span class="quiz-topic-tag">${q.topic}</span>
       </div>
       <div class="quiz-progress-bar">
@@ -72,7 +72,7 @@ window.OpticLab.Quiz = (function () {
 
       <div class="quiz-actions">
         <button class="btn btn-primary is-hidden" id="quiz-next-btn">
-          ${currentIdx === activeSet.length - 1 ? "See My Results →" : "Next Question →"}
+          ${currentIdx === activeSet.length - 1 ? "Auswertung anzeigen →" : "Nächste Frage →"}
         </button>
       </div>
     `;
@@ -113,7 +113,7 @@ window.OpticLab.Quiz = (function () {
     const feedbackSlot = document.getElementById("quiz-feedback-slot");
     feedbackSlot.innerHTML = `
       <div class="quiz-feedback ${isCorrect ? "correct" : "wrong"}">
-        <strong>${isCorrect ? "✓ Correct!" : "✗ Not quite — here's why:"}</strong>
+        <strong>${isCorrect ? "✓ Richtig!" : "✗ Leider nicht ganz – Erklärung:"}</strong>
         ${q.explanation}
       </div>
     `;
@@ -127,14 +127,12 @@ window.OpticLab.Quiz = (function () {
     const correctCount = answers.filter(function (a) { return a.isCorrect; }).length;
     const pct = Math.round((correctCount / total) * 100);
 
-    // Only save best score for full quiz runs
     if (total === questions.length) {
       window.OpticLab.Progress.saveQuizScore(correctCount);
       updateBestScoreBadge();
       onProgressUpdate();
     }
 
-    // Topic breakdown
     const byTopic = {};
     answers.forEach(function (a) {
       const t = a.question.topic;
@@ -155,9 +153,9 @@ window.OpticLab.Quiz = (function () {
     });
 
     const missed = answers.filter(function (a) { return !a.isCorrect; }).map(function (a) { return a.question; });
-    let message = "Great effort! Review the Optics Labs and Study Sheet, then try again to master all topics.";
-    if (pct >= 90) message = "Outstanding Grade 8 Biology mastery! You really understand how the human eye works.";
-    else if (pct >= 75) message = "Strong job! You've got most concepts locked in—review the missed questions below to hit 100%.";
+    let message = "Guter Start! Schau dir die Simulationen im Optik-Labor und den Lernzettel noch einmal an und versuche es erneut.";
+    if (pct >= 90) message = "Hervorragend! Du beherrschst das Thema „Das menschliche Auge“ (Klasse 8) absolut sicher – bereit für die Klassenarbeit!";
+    else if (pct >= 75) message = "Starkes Ergebnis! Die meisten Fachbegriffe sitzen schon – wiederhole unten die offenen Fragen für volle 100 %.";
 
     container.innerHTML = `
       <div class="quiz-summary">
@@ -165,7 +163,7 @@ window.OpticLab.Quiz = (function () {
           <strong>${pct}%</strong>
           <span>${correctCount} / ${total}</span>
         </div>
-        <h2>${pct >= 80 ? "🎉 Well Done!" : "Keep Practicing!"}</h2>
+        <h2>${pct >= 80 ? "🎉 Klasse gemacht!" : "Weiter üben!"}</h2>
         <p class="section-lead" style="margin: 8px auto 0;">${message}</p>
 
         <div class="topic-breakdown">
@@ -173,8 +171,8 @@ window.OpticLab.Quiz = (function () {
         </div>
 
         <div class="preset-btns" style="justify-content: center; margin-top: 16px;">
-          <button class="btn btn-primary" id="quiz-restart-all">Retake Full Quiz</button>
-          ${missed.length > 0 ? `<button class="btn btn-secondary" id="quiz-retry-missed">Retry ${missed.length} Missed Question${missed.length > 1 ? "s" : ""}</button>` : ""}
+          <button class="btn btn-primary" id="quiz-restart-all">Komplettes Quiz wiederholen</button>
+          ${missed.length > 0 ? `<button class="btn btn-secondary" id="quiz-retry-missed">${missed.length} falsche Frage${missed.length > 1 ? "n" : ""} wiederholen</button>` : ""}
         </div>
       </div>
     `;

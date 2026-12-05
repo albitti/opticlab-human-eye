@@ -1,7 +1,7 @@
 /* ==========================================================================
-   OpticLab — Hands-On Eye Experiments
-   1. Blind Spot Finder (Optic Disc)
-   2. Color Afterimage (Cone Fatigue)
+   OpticLab — Biologische Selbstversuche (Deutsch)
+   1. Blinder Fleck
+   2. Farb-Nachbild (Zapfen-Ermüdung)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -24,12 +24,12 @@ window.OpticLab.Experiments = (function () {
     const aiBtn = document.getElementById("exp-afterimage-done-btn");
 
     if (tried.has("blindspot")) {
-      bsBtn.textContent = "Experiment Tried ✓";
+      bsBtn.textContent = "Versuch erledigt ✓";
       bsBtn.classList.add("btn-primary");
       bsBtn.classList.remove("btn-secondary");
     }
     if (tried.has("afterimage")) {
-      aiBtn.textContent = "Experiment Tried ✓";
+      aiBtn.textContent = "Versuch erledigt ✓";
       aiBtn.classList.add("btn-primary");
       aiBtn.classList.remove("btn-secondary");
     }
@@ -46,7 +46,7 @@ window.OpticLab.Experiments = (function () {
 
     function updateDotPos() {
       const pct = Number(slider.value);
-      valEl.textContent = pct + "%";
+      valEl.textContent = pct + " %";
       if (!bsSwapped) {
         dot.style.left = pct + "%";
       } else {
@@ -60,8 +60,8 @@ window.OpticLab.Experiments = (function () {
       bsSwapped = !bsSwapped;
       arena.classList.toggle("is-swapped", bsSwapped);
       swapBtn.textContent = bsSwapped
-        ? "Test Right Eye Instead (Swap Back)"
-        : "Test Left Eye Instead (Swap Sides)";
+        ? "Rechtes Auge testen (zurücktauschen)"
+        : "Linkes Auge testen (Seiten tauschen)";
       updateDotPos();
     });
 
@@ -69,11 +69,11 @@ window.OpticLab.Experiments = (function () {
       if (bsAnimInterval) {
         clearInterval(bsAnimInterval);
         bsAnimInterval = null;
-        animBtn.textContent = "▶ Auto-Scan Slowly";
+        animBtn.textContent = "▶ Langsam automatisch bewegen";
         return;
       }
       let dir = 1;
-      animBtn.textContent = "⏸ Pause Auto-Scan";
+      animBtn.textContent = "⏸ Automatische Bewegung stoppen";
       bsAnimInterval = setInterval(function () {
         let v = Number(slider.value) + dir * 1;
         if (v >= 92) { v = 92; dir = -1; }
@@ -108,18 +108,18 @@ window.OpticLab.Experiments = (function () {
       }
       stimulus.classList.remove("is-hidden");
       blank.classList.add("is-hidden");
-      status.textContent = "Ready to test your Cone cells";
+      status.textContent = "Bereit zum Testen deiner Zapfen";
       countdown.textContent = "15s";
       startBtn.disabled = false;
-      startBtn.textContent = "Start 15-Second Stare";
+      startBtn.textContent = "15-Sekunden-Test starten";
     }
 
     startBtn.addEventListener("click", function () {
       resetPattern();
       let remaining = 15;
       startBtn.disabled = true;
-      startBtn.textContent = "Staring at Center Dot...";
-      status.textContent = "Keep your eyes locked on the black center dot!";
+      startBtn.textContent = "Blick auf dem Mittelpunkt halten...";
+      status.textContent = "Halte deinen Blick ruhig auf dem schwarzen Mittelpunkt!";
       countdown.textContent = remaining + "s";
 
       afterimageInterval = setInterval(function () {
@@ -131,10 +131,10 @@ window.OpticLab.Experiments = (function () {
           afterimageInterval = null;
           stimulus.classList.add("is-hidden");
           blank.classList.remove("is-hidden");
-          status.textContent = "Now stare at the white screen — watch the true colors appear!";
+          status.textContent = "Weiter auf den weißen Bildschirm schauen – die Komplementärfarben erscheinen!";
           countdown.textContent = "0s ✓";
           startBtn.disabled = false;
-          startBtn.textContent = "Try Again";
+          startBtn.textContent = "Noch einmal testen";
 
           window.OpticLab.Progress.markExperimentTried("afterimage");
           syncDoneButtons();

@@ -1,23 +1,23 @@
 /* ==========================================================================
-   OpticLab — Interactive Optics & Physiology Labs (Canvas Simulations)
-   1. Accommodation & Ray Tracing
-   2. Pupil Light Reflex
-   3. Vision Defects & Corrective Lenses
+   OpticLab — Interaktive Optik- & Physiologie-Simulationen (Deutsch)
+   1. Akkommodation & Strahlengang
+   2. Pupillenreflex (Adaptation)
+   3. Fehlsichtigkeiten & Brillengläser
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.Labs = (function () {
   let onProgressUpdate = null;
 
-  // Lab 1 state
-  let accValue = 20; // 0 = very near, 100 = far horizon
+  // Labor 1
+  let accValue = 20;
 
-  // Lab 2 state (animated smoothly)
+  // Labor 2
   let pupilTargetLight = 50;
   let pupilCurrentLight = 50;
   let pupilAnimId = null;
 
-  // Lab 3 state
+  // Labor 3
   let defectCondition = "normal"; // normal | myopia | hyperopia
   let defectGlasses = "none";     // none | concave | convex
 
@@ -51,7 +51,7 @@ window.OpticLab.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 1: ACCOMMODATION & RAY TRACING
+     LABOR 1: AKKOMMODATION & STRAHLENGANG
      ======================================================================== */
   function initAccommodationLab() {
     const slider = document.getElementById("acc-distance-slider");
@@ -89,10 +89,8 @@ window.OpticLab.Labs = (function () {
     const H = canvas.height;
     const cy = H / 2;
 
-    // t = 0 (very near) -> 1 (far horizon)
     const t = accValue / 100;
 
-    // Background optical bench
     ctx.clearRect(0, 0, W, H);
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, "#0c1829");
@@ -100,7 +98,7 @@ window.OpticLab.Labs = (function () {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Optical axis line
+    // Optische Achse
     ctx.save();
     ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
     ctx.setLineDash([6, 6]);
@@ -111,58 +109,53 @@ window.OpticLab.Labs = (function () {
     ctx.stroke();
     ctx.restore();
 
-    // Eye geometry
     const eyeCx = 550;
     const eyeR = 112;
-    const retinaX = eyeCx + eyeR - 10; // ~652
+    const retinaX = eyeCx + eyeR - 10;
     const lensX = 468;
     const corneaTipX = 426;
 
-    // Lens thickness changes with accommodation: thick (22) when near, thin (10) when far
     const lensHalfW = 22 - t * 12;
     const lensHalfH = 44 + t * 5;
 
-    // Object position: near = x 255, far = x 56
     const objX = 255 - t * 195;
-    const objHalfH = 62 - t * 16; // slightly smaller angular scale far away, still clear
+    const objHalfH = 62 - t * 16;
     const objTopY = cy - objHalfH;
     const objBotY = cy + objHalfH;
 
-    // Retinal image height (inverted & smaller!)
     const imgHalfH = 34 - t * 14;
-    const imgTopY = cy + imgHalfH; // top of object maps to BOTTOM of retina
-    const imgBotY = cy - imgHalfH; // bottom of object maps to TOP of retina
+    const imgTopY = cy + imgHalfH;
+    const imgBotY = cy - imgHalfH;
 
-    // Draw Eyeball Outer Sclera + Choroid + Vitreous
     ctx.save();
-    // Sclera
+    // Lederhaut
     ctx.beginPath();
     ctx.arc(eyeCx, cy, eyeR + 9, -Math.PI * 0.72, Math.PI * 0.72);
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 9;
     ctx.stroke();
 
-    // Choroid
+    // Aderhaut
     ctx.beginPath();
     ctx.arc(eyeCx, cy, eyeR + 1, -Math.PI * 0.72, Math.PI * 0.72);
     ctx.strokeStyle = "#9f1239";
     ctx.lineWidth = 5;
     ctx.stroke();
 
-    // Vitreous fill
+    // Glaskörper
     ctx.beginPath();
     ctx.arc(eyeCx, cy, eyeR - 2, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(186, 230, 253, 0.14)";
     ctx.fill();
 
-    // Retina (bright golden inner arc)
+    // Netzhaut
     ctx.beginPath();
     ctx.arc(eyeCx, cy, eyeR - 6, -Math.PI * 0.62, Math.PI * 0.62);
     ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 4.5;
     ctx.stroke();
 
-    // Cornea dome at left
+    // Hornhaut
     ctx.beginPath();
     ctx.moveTo(465, cy - 72);
     ctx.quadraticCurveTo(corneaTipX - 18, cy, 465, cy + 72);
@@ -173,7 +166,7 @@ window.OpticLab.Labs = (function () {
     ctx.fill();
     ctx.restore();
 
-    // Ciliary muscles (contract inward when near -> closer to lens; relax outward when far)
+    // Ziliarmuskel
     const muscleShift = (1 - t) * 8;
     const topMuscleY = cy - 74 + muscleShift;
     const botMuscleY = cy + 74 - muscleShift;
@@ -184,24 +177,23 @@ window.OpticLab.Labs = (function () {
     drawRoundedRect(ctx, lensX - 11, botMuscleY - 4, 22, 16, 6);
     ctx.fill();
 
-    // Suspensory ligaments (wavy/slack when near, taut/straight when far)
+    // Linsenbänder (Zonulafasern)
     ctx.strokeStyle = "#e2e8f0";
     ctx.lineWidth = 1.6;
     const slack = (1 - t) * 7;
     [-5, 0, 5].forEach(function (dx) {
-      // Top ligaments
       ctx.beginPath();
       ctx.moveTo(lensX + dx, topMuscleY + 3);
       ctx.quadraticCurveTo(lensX + dx + slack, (topMuscleY + cy - lensHalfH) / 2, lensX + dx * 0.6, cy - lensHalfH + 3);
       ctx.stroke();
-      // Bottom ligaments
+
       ctx.beginPath();
       ctx.moveTo(lensX + dx, botMuscleY - 3);
       ctx.quadraticCurveTo(lensX + dx + slack, (botMuscleY + cy + lensHalfH) / 2, lensX + dx * 0.6, cy + lensHalfH - 3);
       ctx.stroke();
     });
 
-    // Iris flaps
+    // Regenbogenhaut (Iris)
     ctx.strokeStyle = "#06b6d4";
     ctx.lineWidth = 6;
     ctx.lineCap = "round";
@@ -212,7 +204,7 @@ window.OpticLab.Labs = (function () {
     ctx.lineTo(450, cy + 34);
     ctx.stroke();
 
-    // Crystalline Lens (elastic biconvex shape)
+    // Augenlinse
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(lensX, cy - lensHalfH);
@@ -229,7 +221,7 @@ window.OpticLab.Labs = (function () {
     ctx.stroke();
     ctx.restore();
 
-    // Draw Light Rays from Object TOP (Amber-Gold) -> through lens -> to BOTTOM of retina
+    // Lichtstrahlen (Spitze gold, Fuß cyan)
     const rayHitsY = [cy - 28, cy, cy + 28];
     ctx.save();
     rayHitsY.forEach(function (hy) {
@@ -242,7 +234,6 @@ window.OpticLab.Labs = (function () {
       ctx.stroke();
     });
 
-    // Draw Light Rays from Object BOTTOM (Sky-Cyan) -> through lens -> to TOP of retina
     rayHitsY.forEach(function (hy) {
       ctx.beginPath();
       ctx.moveTo(objX, objBotY);
@@ -254,35 +245,30 @@ window.OpticLab.Labs = (function () {
     });
     ctx.restore();
 
-    // Draw Upright Object (Tree / Glowing Arrow) at objX
-    drawArrowObject(ctx, objX, objBotY, objTopY, "#f59e0b", "#38bdf8", "Object (Upright)");
-
-    // Draw Inverted Real Image on Retina
+    drawArrowObject(ctx, objX, objBotY, objTopY, "#f59e0b", "#38bdf8", "Gegenstand (aufrecht)");
     drawInvertedImage(ctx, retinaX, imgBotY, imgTopY);
 
-    // Canvas Annotations
+    // Beschriftungen im Canvas
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "600 12px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Ciliary Muscle", lensX, 34);
-    ctx.fillText(t < 0.4 ? "Thick Lens" : t > 0.65 ? "Thin Flat Lens" : "Medium Lens", lensX, H - 22);
+    ctx.fillText("Ziliarmuskel", lensX, 34);
+    ctx.fillText(t < 0.4 ? "Kugelige Linse" : t > 0.65 ? "Flache Linse" : "Mittlere Wölbung", lensX, H - 22);
     ctx.fillStyle = "#fbbf24";
-    ctx.fillText("Retina (Inverted Image)", eyeCx + 38, 34);
+    ctx.fillText("Netzhaut (umgekehrtes Bild)", eyeCx + 32, 34);
 
-    // Far-distance indicator arrow
     if (t > 0.75) {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 11.5px 'Segoe UI', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("Rays arrive nearly parallel →", 122, 54);
+      ctx.fillText("Strahlen fallen fast parallel ein →", 118, 54);
     } else if (t < 0.3) {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 11.5px 'Segoe UI', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("Rays spread outward (diverge) →", 252, 54);
+      ctx.fillText("Strahlen laufen auseinander (divergieren) →", 222, 54);
     }
 
-    // Update UI Readouts
     updateAccommodationReadout(t);
   }
 
@@ -302,7 +288,6 @@ window.OpticLab.Labs = (function () {
 
   function drawArrowObject(ctx, x, botY, topY, topColor, botColor, label) {
     ctx.save();
-    // Stem
     const grad = ctx.createLinearGradient(x, topY, x, botY);
     grad.addColorStop(0, topColor);
     grad.addColorStop(1, botColor);
@@ -314,7 +299,6 @@ window.OpticLab.Labs = (function () {
     ctx.lineTo(x, topY + 6);
     ctx.stroke();
 
-    // Arrowhead at top (amber)
     ctx.fillStyle = topColor;
     ctx.beginPath();
     ctx.moveTo(x, topY - 4);
@@ -323,16 +307,15 @@ window.OpticLab.Labs = (function () {
     ctx.closePath();
     ctx.fill();
 
-    // Base dot (cyan)
     ctx.fillStyle = botColor;
     ctx.beginPath();
     ctx.arc(x, botY, 5.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "700 12px 'Segoe UI', sans-serif";
+    ctx.font = "700 11.5px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(label, x, botY + 24);
+    ctx.fillText(label, Math.max(76, x), botY + 24);
     ctx.restore();
   }
 
@@ -348,7 +331,6 @@ window.OpticLab.Labs = (function () {
     ctx.lineTo(x, botY - 4);
     ctx.stroke();
 
-    // Inverted arrowhead pointing DOWN (amber)
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.moveTo(x, botY + 3);
@@ -357,7 +339,6 @@ window.OpticLab.Labs = (function () {
     ctx.closePath();
     ctx.fill();
 
-    // Cyan base now at TOP
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
     ctx.arc(x, topY, 4, 0, Math.PI * 2);
@@ -374,32 +355,32 @@ window.OpticLab.Labs = (function () {
 
     if (t < 0.35) {
       const cm = Math.round(15 + t * 70);
-      distLabel.textContent = `Near (${cm} cm — Reading close up)`;
-      ciliary.textContent = "Contracted (Tight)";
-      ligament.textContent = "Slack / Loose";
-      lens.textContent = "Thick & Strongly Curved";
+      distLabel.textContent = `Nah (${cm} cm – Nahakkommodation)`;
+      ciliary.textContent = "Angespannt";
+      ligament.textContent = "Erschlafft / locker";
+      lens.textContent = "Dick & kugelig";
       explain.textContent =
-        "Light rays from a nearby object spread outward (diverge). Your ciliary muscle contracts so the suspensory ligaments go slack, letting the elastic lens bulge thicker to bend those rays sharply onto the retina.";
+        "Lichtstrahlen eines nahen Gegenstands laufen stark auseinander (divergieren). Der Ziliarmuskel spannt sich an, die Linsenbänder erschlaffen und die elastische Augenlinse wölbt sich stark kugelig, um die Strahlen genau auf der Netzhaut zu bündeln.";
     } else if (t < 0.7) {
-      const m = (0.6 + (t - 0.35) * 8).toFixed(1);
-      distLabel.textContent = `Mid-Range (${m} m — Classroom view)`;
-      ciliary.textContent = "Moderately Active";
-      ligament.textContent = "Medium Tension";
-      lens.textContent = "Moderately Curved";
+      const m = (0.6 + (t - 0.35) * 8).toFixed(1).replace(".", ",");
+      distLabel.textContent = `Mittel (${m} m – Klassenraum)`;
+      ciliary.textContent = "Mäßig angespannt";
+      ligament.textContent = "Mittlere Spannung";
+      lens.textContent = "Mittel gewölbt";
       explain.textContent =
-        "At medium distances, your ciliary muscles partially relax to balance the lens curvature so the focal point stays locked precisely on the fovea.";
+        "Bei mittleren Entfernungen entspannt sich der Ziliarmuskel teilweise, sodass die Linsenkrümmung das Bild exakt im Gelben Fleck (Fovea centralis) scharf hält.";
     } else {
-      distLabel.textContent = "Far (6 m to ∞ — Horizon / Mountains)";
-      ciliary.textContent = "Relaxed (Wide Ring)";
-      ligament.textContent = "Pulled Taut / Tight";
-      lens.textContent = "Thin & Flat";
+      distLabel.textContent = "Fern (ab 6 m bis ∞ – Fernakkommodation)";
+      ciliary.textContent = "Entspannt";
+      ligament.textContent = "Gespannt / straff";
+      lens.textContent = "Flach & dünn";
       explain.textContent =
-        "Light rays from distant objects arrive nearly parallel, so they need less bending. Your ciliary muscle relaxes, pulling the suspensory ligaments taut to stretch the lens thin and flat!";
+        "Lichtstrahlen weit entfernter Gegenstände fallen fast parallel ins Auge und müssen weniger stark gebrochen werden. Der Ziliarmuskel entspannt sich, die straffen Linsenbänder ziehen die Augenlinse flach!";
     }
   }
 
   /* ========================================================================
-     LAB 2: PUPIL LIGHT REFLEX (ADAPTATION)
+     LABOR 2: PUPILLENREFLEX (ADAPTATION)
      ======================================================================== */
   function initPupilLab() {
     const slider = document.getElementById("pupil-light-slider");
@@ -450,16 +431,14 @@ window.OpticLab.Labs = (function () {
     const cx = W / 2;
     const cy = H / 2;
 
-    const light = pupilCurrentLight / 100; // 0 = dark, 1 = bright sun
+    const light = pupilCurrentLight / 100;
 
-    // Dynamic ambient background
     const rBg = Math.round(10 + light * 195);
     const gBg = Math.round(18 + light * 214);
     const bBg = Math.round(32 + light * 218);
     ctx.fillStyle = `rgb(${rBg}, ${gBg}, ${bBg})`;
     ctx.fillRect(0, 0, W, H);
 
-    // Sunburst / moon indicator in corner
     ctx.save();
     if (light > 0.35) {
       const glow = ctx.createRadialGradient(88, 66, 6, 88, 66, 65 + light * 40);
@@ -486,7 +465,6 @@ window.OpticLab.Labs = (function () {
     }
     ctx.restore();
 
-    // Almond eye contour (sclera opening)
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(cx - 210, cy);
@@ -494,7 +472,6 @@ window.OpticLab.Labs = (function () {
     ctx.quadraticCurveTo(cx, cy + 135, cx - 210, cy);
     ctx.closePath();
 
-    // Soft sclera gradient
     const scleraGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 210);
     scleraGrad.addColorStop(0, "#ffffff");
     scleraGrad.addColorStop(0.75, "#f1f5f9");
@@ -505,13 +482,11 @@ window.OpticLab.Labs = (function () {
     ctx.strokeStyle = "#334155";
     ctx.stroke();
 
-    // Clip inside eyelid opening
     ctx.clip();
 
-    // Iris circle
     const irisR = 88;
-    const pupilMm = 8.0 - light * 6.0; // 8mm in pitch dark -> 2mm in bright sun
-    const pupilR = 17 + (1 - light) * 46; // 63px -> 17px
+    const pupilMm = 8.0 - light * 6.0;
+    const pupilR = 17 + (1 - light) * 46;
 
     const irisGrad = ctx.createRadialGradient(cx, cy, pupilR, cx, cy, irisR);
     irisGrad.addColorStop(0, "#083344");
@@ -524,7 +499,7 @@ window.OpticLab.Labs = (function () {
     ctx.fillStyle = irisGrad;
     ctx.fill();
 
-    // Radial iris muscle fibers (visualizing radial dilator fibers!)
+    // Radialmuskeln der Iris
     ctx.save();
     ctx.strokeStyle = light < 0.45 ? "rgba(186, 230, 253, 0.42)" : "rgba(186, 230, 253, 0.22)";
     ctx.lineWidth = 1.4;
@@ -537,7 +512,7 @@ window.OpticLab.Labs = (function () {
     }
     ctx.restore();
 
-    // Circular sphincter ring highlight when constricting in bright light
+    // Ringmuskel-Hervorhebung bei hellem Licht
     if (light > 0.55) {
       ctx.beginPath();
       ctx.arc(cx, cy, pupilR + 7, 0, Math.PI * 2);
@@ -548,13 +523,11 @@ window.OpticLab.Labs = (function () {
       ctx.setLineDash([]);
     }
 
-    // Pupil opening (deep black)
     ctx.beginPath();
     ctx.arc(cx, cy, pupilR, 0, Math.PI * 2);
     ctx.fillStyle = "#030712";
     ctx.fill();
 
-    // Realistic corneal light glint
     ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + light * 0.48})`;
     ctx.beginPath();
     ctx.ellipse(cx - 24, cy - 26, 12, 8, -0.5, 0, Math.PI * 2);
@@ -565,7 +538,6 @@ window.OpticLab.Labs = (function () {
 
     ctx.restore();
 
-    // Diameter measurement bracket beneath eye
     const textColor = light > 0.55 ? "#0f172a" : "#f8fafc";
     ctx.strokeStyle = textColor;
     ctx.fillStyle = textColor;
@@ -582,9 +554,8 @@ window.OpticLab.Labs = (function () {
 
     ctx.font = "700 13px 'Consolas', monospace";
     ctx.textAlign = "center";
-    ctx.fillText(`Pupil: ${pupilMm.toFixed(1)} mm`, cx, barY - 10);
+    ctx.fillText(`Pupille: ${pupilMm.toFixed(1).replace(".", ",")} mm`, cx, barY - 10);
 
-    // Update Readout Panel
     updatePupilReadout(light, pupilMm);
   }
 
@@ -592,8 +563,8 @@ window.OpticLab.Labs = (function () {
     const areaRatio = Math.pow(pupilMm / 2.0, 2);
     const pct = Math.round(light * 100);
 
-    document.getElementById("pupil-mm-readout").textContent = `${pupilMm.toFixed(1)} mm`;
-    document.getElementById("pupil-area-readout").textContent = `${areaRatio.toFixed(1)}× min light`;
+    document.getElementById("pupil-mm-readout").textContent = `${pupilMm.toFixed(1).replace(".", ",")} mm`;
+    document.getElementById("pupil-area-readout").textContent = `${areaRatio.toFixed(1).replace(".", ",")}× Min.-Licht`;
 
     const rodsPct = Math.round(100 - light * 82);
     const conesPct = Math.round(15 + light * 85);
@@ -607,31 +578,31 @@ window.OpticLab.Labs = (function () {
     const explain = document.getElementById("pupil-explanation");
 
     if (light < 0.25) {
-      envBadge.textContent = "Dark Environment";
-      luxText.textContent = `${pct}% · Dim / Night`;
-      muscle.textContent = "Radial Muscles Contract";
-      receptor.textContent = "Mostly Rods (B&W)";
+      envBadge.textContent = "Dunkle Umgebung";
+      luxText.textContent = `${pct} % · Dunkelheit / Nacht`;
+      muscle.textContent = "Radialmuskeln aktiv";
+      receptor.textContent = "Vor allem Stäbchen";
       explain.textContent =
-        "In darkness, the iris's radial muscles pull outward to DILATE (widen) the pupil up to 8 mm—letting in up to 16× more light! Sensitive Rod cells dominate, so you see shapes in shades of gray.";
+        "Im Dunkeln ziehen sich die Radialmuskeln der Iris zusammen und WEITEN die Pupille bis auf 8 mm – so fällt bis zu 16-mal mehr Licht ein! Die empfindlichen Stäbchen übernehmen das Sehen in Graustufen.";
     } else if (light < 0.68) {
-      envBadge.textContent = "Moderate Indoor Light";
-      luxText.textContent = `${pct}% · Classroom`;
-      muscle.textContent = "Balanced Iris Tone";
-      receptor.textContent = "Cones + Rods Active";
+      envBadge.textContent = "Normales Innenlicht";
+      luxText.textContent = `${pct} % · Klassenraum`;
+      muscle.textContent = "Ausgeglichene Iris";
+      receptor.textContent = "Zapfen + Stäbchen aktiv";
       explain.textContent =
-        "In comfortable indoor light, the pupil stays medium-sized (~4–5 mm). Both sharp detail and vivid colors work smoothly without straining the retina.";
+        "Bei angenehmem Raumlicht bleibt die Pupille mittelgroß (ca. 4–5 mm). Schärfe und Farbsehen funktionieren entspannt, ohne die Netzhaut zu überlasten.";
     } else {
-      envBadge.textContent = "Bright Glare!";
-      luxText.textContent = `${pct}% · Bright Sunlight`;
-      muscle.textContent = "Circular Muscles Contract";
-      receptor.textContent = "Cones Dominant (Color)";
+      envBadge.textContent = "Grelles Licht!";
+      luxText.textContent = `${pct} % · Helle Sonne`;
+      muscle.textContent = "Ringmuskel aktiv";
+      receptor.textContent = "Zapfen dominant (Farbe)";
       explain.textContent =
-        "In bright sunlight, circular (sphincter) muscles in the iris tighten to CONSTRICT (shrink) the pupil to ~2 mm. This protects your retina from blinding glare while Cone cells deliver ultra-sharp color vision.";
+        "Bei grellem Sonnenlicht zieht sich der Ringmuskel der Iris zusammen und VERENGT die Pupille auf ca. 2 mm. Das schützt die Netzhaut vor Blendung, während die Zapfen gestochen scharfe Farben liefern.";
     }
   }
 
   /* ========================================================================
-     LAB 3: VISION DEFECTS & CORRECTIVE GLASSES
+     LABOR 3: FEHLSICHTIGKEITEN & BRILLENGLÄSER
      ======================================================================== */
   function initDefectsLab() {
     document.querySelectorAll("[data-condition]").forEach(function (btn) {
@@ -676,7 +647,6 @@ window.OpticLab.Labs = (function () {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Optical axis
     ctx.save();
     ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
     ctx.setLineDash([6, 6]);
@@ -686,31 +656,25 @@ window.OpticLab.Labs = (function () {
     ctx.stroke();
     ctx.restore();
 
-    // Eyeball dimensions depend on condition
     const eyeRx = defectCondition === "myopia" ? 132 : defectCondition === "hyperopia" ? 96 : 112;
     const eyeRy = 108;
     const lensX = 432;
     const eyeCx = lensX + eyeRx - 28;
     const retinaX = eyeCx + eyeRx - 8;
 
-    // Natural eye focal point (without glasses):
-    // Normal: lands on retina (retinaX)
-    // Myopia: lands ~42px in FRONT of retina
-    // Hyperopia: lands ~44px BEHIND retina
     let baseFocalX = retinaX;
     if (defectCondition === "myopia") baseFocalX = retinaX - 46;
     if (defectCondition === "hyperopia") baseFocalX = retinaX + 48;
 
-    // Effect of corrective glasses lens
     let focalShift = 0;
-    if (defectGlasses === "concave") focalShift = +46; // diverges rays -> pushes focus BACK
-    if (defectGlasses === "convex") focalShift = -48;  // converges rays -> pulls focus FORWARD
+    if (defectGlasses === "concave") focalShift = +46;
+    if (defectGlasses === "convex") focalShift = -48;
 
     const focalX = baseFocalX + focalShift;
     const errorPx = Math.abs(focalX - retinaX);
     const isSharp = errorPx <= 6;
 
-    // Draw Eyeball (elongated for myopia, shorter for hyperopia)
+    // Augapfel
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(eyeCx, cy, eyeRx + 6, eyeRy + 6, 0, -Math.PI * 0.72, Math.PI * 0.72);
@@ -723,14 +687,13 @@ window.OpticLab.Labs = (function () {
     ctx.fillStyle = "rgba(186, 230, 253, 0.13)";
     ctx.fill();
 
-    // Retina arc
     ctx.beginPath();
     ctx.ellipse(eyeCx, cy, eyeRx - 6, eyeRy - 6, 0, -Math.PI * 0.62, Math.PI * 0.62);
     ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 4.5;
     ctx.stroke();
 
-    // Cornea
+    // Hornhaut
     ctx.beginPath();
     ctx.moveTo(lensX - 2, cy - 68);
     ctx.quadraticCurveTo(lensX - 42, cy, lensX - 2, cy + 68);
@@ -738,7 +701,7 @@ window.OpticLab.Labs = (function () {
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // Eye Lens
+    // Augenlinse
     ctx.beginPath();
     ctx.moveTo(lensX, cy - 46);
     ctx.quadraticCurveTo(lensX + 26, cy, lensX, cy + 46);
@@ -750,7 +713,7 @@ window.OpticLab.Labs = (function () {
     ctx.stroke();
     ctx.restore();
 
-    // Draw Corrective Glasses Lens at x = 286
+    // Brillenglas
     const glassesX = 286;
     if (defectGlasses === "concave") {
       ctx.save();
@@ -769,7 +732,7 @@ window.OpticLab.Labs = (function () {
       ctx.fillStyle = "#6ee7b7";
       ctx.font = "700 12px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Concave Lens", glassesX, cy - 80);
+      ctx.fillText("Zerstreuungslinse", glassesX, cy - 80);
       ctx.restore();
     } else if (defectGlasses === "convex") {
       ctx.save();
@@ -786,11 +749,10 @@ window.OpticLab.Labs = (function () {
       ctx.fillStyle = "#c4b5fd";
       ctx.font = "700 12px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Convex Lens", glassesX, cy - 80);
+      ctx.fillText("Sammellinse", glassesX, cy - 80);
       ctx.restore();
     }
 
-    // Incoming rays + refraction through glasses & eye lens
     const offsets = [-36, -18, 0, 18, 36];
     const startX = 48;
     const isNearTest = defectCondition === "hyperopia";
@@ -798,7 +760,6 @@ window.OpticLab.Labs = (function () {
     offsets.forEach(function (dy) {
       const yStart = isNearTest ? cy + dy * 0.25 : cy + dy;
       const yAtGlasses = cy + dy;
-      // Glasses slightly diverge (concave) or converge (convex) rays before eye lens
       let yAtEyeLens = yAtGlasses;
       if (defectGlasses === "concave") yAtEyeLens = cy + dy * 1.16;
       if (defectGlasses === "convex") yAtEyeLens = cy + dy * 0.82;
@@ -812,14 +773,12 @@ window.OpticLab.Labs = (function () {
       ctx.lineTo(lensX, yAtEyeLens);
 
       if (focalX <= retinaX) {
-        // Rays cross at focalX, then continue spreading until retinaX!
         const slope = (cy - yAtEyeLens) / (focalX - lensX);
         const yAtRetina = cy + slope * (retinaX - focalX);
         ctx.lineTo(focalX, cy);
         ctx.lineTo(retinaX, yAtRetina);
         ctx.stroke();
       } else {
-        // Rays hit retina BEFORE converging; draw dashed projection behind retina to focalX
         const slope = (cy - yAtEyeLens) / (focalX - lensX);
         const yAtRetina = yAtEyeLens + slope * (retinaX - lensX);
         ctx.lineTo(retinaX, yAtRetina);
@@ -835,7 +794,7 @@ window.OpticLab.Labs = (function () {
       ctx.restore();
     });
 
-    // Draw glowing Focal Point marker
+    // Brennpunkt-Markierung
     ctx.save();
     ctx.beginPath();
     ctx.arc(focalX, cy, 6.5, 0, Math.PI * 2);
@@ -848,18 +807,17 @@ window.OpticLab.Labs = (function () {
     ctx.fillStyle = isSharp ? "#6ee7b7" : "#fca5a5";
     ctx.font = "700 12px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(isSharp ? "Focal Point (On Retina!)" : "Focal Point", focalX, cy + 28);
+    ctx.fillText(isSharp ? "Brennpunkt (auf Netzhaut!)" : "Brennpunkt", focalX, cy + 28);
     ctx.restore();
 
-    // Label incoming light source
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "600 12px 'Segoe UI', sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(isNearTest ? "📖 Rays from Nearby Book" : "🏫 Parallel Rays from Far Whiteboard", 24, 32);
+    ctx.fillText(isNearTest ? "📖 Strahlen eines nahen Buchs" : "🏫 Parallele Strahlen von der Tafel", 24, 32);
 
     ctx.fillStyle = "#fbbf24";
     ctx.textAlign = "center";
-    ctx.fillText("Retina", retinaX - 18, cy - eyeRy + 20);
+    ctx.fillText("Netzhaut", retinaX - 20, cy - eyeRy + 20);
 
     updateDefectsReadout(focalX, retinaX, errorPx, isSharp);
   }
@@ -874,47 +832,46 @@ window.OpticLab.Labs = (function () {
     const explain = document.getElementById("defect-explanation");
 
     simDistTag.textContent =
-      defectCondition === "hyperopia" ? "Textbook Page (Close Up)" : "Classroom Whiteboard (Far)";
+      defectCondition === "hyperopia" ? "Schulbuch-Seite (Nah)" : "Tafel im Klassenraum (Fern)";
 
     const blurPx = isSharp ? 0 : Math.min(8, +(errorPx / 12).toFixed(1));
     simTarget.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : "none";
 
     badge.className = "status-pill " + (isSharp ? "status-good" : "status-warn");
-    badge.textContent = isSharp ? "Sharp Focus on Retina!" : "Blurry Image";
+    badge.textContent = isSharp ? "Scharf auf Netzhaut!" : "Unscharfes Bild";
 
-    if (defectCondition === "normal") shapeEl.textContent = "Normal Length";
-    else if (defectCondition === "myopia") shapeEl.textContent = "Too Long (Myopic)";
-    else shapeEl.textContent = "Too Short (Hyperopic)";
+    if (defectCondition === "normal") shapeEl.textContent = "Normale Länge";
+    else if (defectCondition === "myopia") shapeEl.textContent = "Zu lang (kurzsichtig)";
+    else shapeEl.textContent = "Zu kurz (weitsichtig)";
 
-    if (isSharp) focalEl.textContent = "Directly on Retina ✓";
-    else if (focalX < retinaX) focalEl.textContent = "In FRONT of Retina";
-    else focalEl.textContent = "BEHIND the Retina";
+    if (isSharp) focalEl.textContent = "Genau auf der Netzhaut ✓";
+    else if (focalX < retinaX) focalEl.textContent = "VOR der Netzhaut";
+    else focalEl.textContent = "HINTER der Netzhaut";
 
-    // Contextual Grade 8 explanation
     if (defectCondition === "normal" && defectGlasses === "none") {
-      simCaption.textContent = "Crystal-clear focus right on the retina.";
-      explain.textContent = "A normal eye has just the right eyeball length and focusing power, so light rays meet sharply on the retina with no glasses needed.";
+      simCaption.textContent = "Gestochen scharfe Abbildung direkt auf der Netzhaut.";
+      explain.textContent = "Ein normalsichtiges Auge (Emmetropie) hat genau die passende Augapfellänge und Brechkraft – die Strahlen treffen sich ohne Brille exakt auf der Netzhaut.";
     } else if (defectCondition === "normal" && defectGlasses !== "none") {
-      simCaption.textContent = "Wearing someone else's glasses blurs a healthy eye!";
-      explain.textContent = `Putting a ${defectGlasses} lens in front of a normal eye shifts the focal point ${defectGlasses === "concave" ? "behind" : "in front of"} the retina, making clear vision blurry.`;
+      simCaption.textContent = "Eine fremde Brille macht ein gesundes Auge unscharf!";
+      explain.textContent = `Eine ${defectGlasses === "concave" ? "Zerstreuungslinse" : "Sammellinse"} vor einem gesunden Auge verschiebt den Brennpunkt ${defectGlasses === "concave" ? "hinter" : "vor"} die Netzhaut, sodass das Bild verschwimmt.`;
     } else if (defectCondition === "myopia" && defectGlasses === "none") {
-      simCaption.textContent = "Distant whiteboard looks blurry without glasses.";
-      explain.textContent = "In nearsightedness (myopia), the eyeball is slightly too long, so distant light rays meet IN FRONT of the retina and spread out again. Try putting on a Concave lens!";
+      simCaption.textContent = "Die entfernte Tafel wirkt ohne Brille verschwommen.";
+      explain.textContent = "Bei Kurzsichtigkeit (Myopie) ist der Augapfel zu lang: Ferne Lichtstrahlen treffen sich bereits VOR der Netzhaut und laufen dahinter wieder auseinander. Teste eine Zerstreuungslinse!";
     } else if (defectCondition === "myopia" && defectGlasses === "concave") {
-      simCaption.textContent = "Fixed! Distant whiteboard is now razor sharp.";
-      explain.textContent = "A Concave (diverging) lens spreads incoming rays slightly apart before they enter the eye—pushing the focal point back onto the retina!";
+      simCaption.textContent = "Korrigiert! Die Tafel ist jetzt gestochen scharf.";
+      explain.textContent = "Die Zerstreuungslinse (Konkavlinse) spreizt die einfallenden Strahlen leicht auseinander, bevor sie ins Auge gelangen – so wandert der Brennpunkt genau zurück auf die Netzhaut!";
     } else if (defectCondition === "myopia" && defectGlasses === "convex") {
-      simCaption.textContent = "Even blurrier! Wrong lens type for myopia.";
-      explain.textContent = "A Convex lens bends rays inward even MORE, pulling the focal point further in front of the retina. Myopia needs a Concave lens instead.";
+      simCaption.textContent = "Noch unschärfer! Falsches Brillenglas bei Kurzsichtigkeit.";
+      explain.textContent = "Eine Sammellinse bündelt die Strahlen noch STÄRKER und zieht den Brennpunkt noch weiter vor die Netzhaut. Kurzsichtigkeit braucht eine Zerstreuungslinse (Konkavlinse).";
     } else if (defectCondition === "hyperopia" && defectGlasses === "none") {
-      simCaption.textContent = "Close-up textbook words look blurry without glasses.";
-      explain.textContent = "In farsightedness (hyperopia), the eyeball is too short (or lens too weak), so rays from nearby objects aim for a focal point BEHIND the retina. Try a Convex lens!";
+      simCaption.textContent = "Nahe Buchstaben wirken ohne Brille verschwommen.";
+      explain.textContent = "Bei Weitsichtigkeit (Hyperopie) ist der Augapfel zu kurz (oder die Linse zu schwach): Strahlen naher Gegenstände würden sich erst HINTER der Netzhaut treffen. Teste eine Sammellinse!";
     } else if (defectCondition === "hyperopia" && defectGlasses === "convex") {
-      simCaption.textContent = "Fixed! Close-up reading is now crystal clear.";
-      explain.textContent = "A Convex (converging) lens bends incoming light inward before it enters the eye—pulling the focal point forward directly onto the retina!";
+      simCaption.textContent = "Korrigiert! Lesen aus der Nähe ist jetzt glasklar.";
+      explain.textContent = "Die Sammellinse (Konvexlinse) bündelt das Licht bereits vor dem Auge stärker nach innen – dadurch rückt der Brennpunkt nach vorn direkt auf die Netzhaut!";
     } else {
-      simCaption.textContent = "Even blurrier! Wrong lens type for hyperopia.";
-      explain.textContent = "A Concave lens spreads light outward, pushing the focal point even farther behind the retina. Hyperopia needs a Convex lens instead.";
+      simCaption.textContent = "Noch unschärfer! Falsches Brillenglas bei Weitsichtigkeit.";
+      explain.textContent = "Eine Zerstreuungslinse spreizt das Licht zusätzlich auf und verschiebt den Brennpunkt noch weiter hinter die Netzhaut. Weitsichtigkeit braucht eine Sammellinse (Konvexlinse).";
     }
   }
 

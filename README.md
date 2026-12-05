@@ -1,18 +1,18 @@
-# OpticLab — The Human Eye (Grade 8 Biology)
+# OpticLab — Das menschliche Auge (Biologie Klasse 8)
 
-An interactive, zero-dependency web learning app built for Grade 8 biology students to explore how the human eye works.
+Eine interaktive Lern-App für Schülerinnen und Schüler der 8. Klasse rund um Bau, Funktion und Optik des menschlichen Auges — komplett auf Deutsch und ohne Abhängigkeiten direkt im Browser lauffähig.
 
-## Live App
-Once GitHub Pages finishes deploying: https://albitti.github.io/opticlab-human-eye/
+## Live-App
+https://albitti.github.io/opticlab-human-eye/
 
-## Features
-- **Interactive Eye Anatomy Explorer & Label Challenge:** Clickable horizontal cross-section covering 13 anatomical structures with layer filters, camera analogies, a Rods vs. Cones micro-view, and a hidden-label recall game.
-- **Optics & Physiology Labs:**
-  - *Accommodation & Ray Tracing:* Live lens reshaping, ciliary muscle & suspensory ligament mechanics, and inverted retinal image formation.
-  - *Pupil Light Reflex:* Smooth iris dilation/constriction across darkness to bright sunlight with Rod vs. Cone activity meters.
-  - *Vision Defects & Corrective Glasses:* Compare Normal vision, Myopia (nearsightedness), and Hyperopia (farsightedness) with Concave and Convex lenses.
-- **Hands-On Experiments:** On-screen *Find Your Blind Spot* test and *Color Afterimage (Cone Fatigue)* experiment.
-- **Grade 8 Quiz & Printable Study Sheet:** 12 curriculum questions with instant explanations, missed-question retry, comparison tables, and a searchable glossary.
+## Inhalte & Module
+- **Aufbau & Beschriftungs-Challenge:** Interaktiver Querschnitt mit 13 Fachstrukturen (*Hornhaut, Kammerwasser, Regenbogenhaut/Iris, Pupille, Augenlinse, Ziliarmuskel & Linsenbänder, Glaskörper, Lederhaut, Aderhaut, Netzhaut, Gelber Fleck/Fovea, Blinder Fleck, Sehnerv*), Fotoapparat-Vergleich, Stäbchen-/Zapfen-Mikroansicht und Beschriftungs-Challenge.
+- **Optik- & Physiologie-Labor:**
+  - *Akkommodation (Nah- & Fernsehen):* Live-Strahlengang, Ziliarmuskel, Linsenbänder, Linsenkrümmung und umgekehrtes Netzhautbild.
+  - *Pupillenreflex (Adaptation):* Dynamische Hell-Dunkel-Anpassung (Ring- vs. Radialmuskeln, Stäbchen vs. Zapfen).
+  - *Fehlsichtigkeiten & Brillen:* Normalsichtigkeit, Kurzsichtigkeit (Myopie) und Weitsichtigkeit (Hyperopie) mit Zerstreuungs- und Sammellinse.
+- **Selbstversuche:** Interaktiver *Blinder-Fleck-Test* und *Farb-Nachbild* (Ermüdung der Farb-Zapfen).
+- **Biologie-Quiz & Lernzettel:** 12 Klassenarbeits-Fragen mit sofortigen Erklärungen, Vergleichstabellen, durchsuchbarem Glossar und Druckansicht.
 
-## Run Locally
-No build step required — simply open `index.html` in any modern web browser.
+## Lokal starten
+Kein Build-Schritt nötig – einfach `index.html` direkt im Browser öffnen.

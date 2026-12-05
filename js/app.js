@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OpticLab — Main Application Controller, Progress Store & Study Sheet
+   OpticLab — Hauptsteuerung, Fortschrittsspeicher & Lernzettel (Deutsch)
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
@@ -23,7 +23,7 @@ window.OpticLab.Progress = (function () {
         }
       }
     } catch (e) {
-      // Ignore storage errors (e.g. strict privacy modes)
+      // Speicherfehler ignorieren
     }
   }
 
@@ -31,7 +31,7 @@ window.OpticLab.Progress = (function () {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
     } catch (e) {
-      // Ignore storage errors
+      // Speicherfehler ignorieren
     }
   }
 
@@ -69,11 +69,6 @@ window.OpticLab.Progress = (function () {
   }
 
   function getOverallPercent() {
-    // Weighted Grade 8 mastery calculation:
-    // 35% Anatomy exploration (13 parts)
-    // 20% Optics labs (3 labs)
-    // 15% Hands-on experiments (2 experiments)
-    // 30% Quiz score (12 questions)
     const totalParts = window.OpticLab.DATA.parts.length;
     const totalQuiz = window.OpticLab.DATA.quiz.length;
 
@@ -108,7 +103,7 @@ window.OpticLab.Progress = (function () {
 
     if (textEl) textEl.textContent = pct + "%";
     if (arcEl) {
-      const circumference = 2 * Math.PI * 14; // ~87.96
+      const circumference = 2 * Math.PI * 14;
       arcEl.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(2);
     }
   }
@@ -149,7 +144,6 @@ window.OpticLab.Progress = (function () {
     const searchInput = document.getElementById("glossary-search");
     const printBtn = document.getElementById("print-study-btn");
 
-    // Render comparison tables
     let tablesHtml = "";
     window.OpticLab.DATA.comparisons.forEach(function (comp) {
       let headersHtml = comp.headers.map(function (h) { return `<th>${h}</th>`; }).join("");
@@ -171,7 +165,6 @@ window.OpticLab.Progress = (function () {
     });
     tablesContainer.innerHTML = tablesHtml;
 
-    // Render searchable glossary
     function renderGlossary(query) {
       const q = (query || "").trim().toLowerCase();
       const filtered = window.OpticLab.DATA.parts.filter(function (p) {
@@ -185,7 +178,7 @@ window.OpticLab.Progress = (function () {
       });
 
       if (filtered.length === 0) {
-        glossaryGrid.innerHTML = `<p class="muted-note">No matching eye biology terms found for "${query}".</p>`;
+        glossaryGrid.innerHTML = `<p class="muted-note">Keine passenden Fachbegriffe für „${query}“ gefunden.</p>`;
         return;
       }
 

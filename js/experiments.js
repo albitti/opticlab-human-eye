@@ -33,15 +33,27 @@ window.OpticLab.Experiments = (function () {
     const bsBtn = document.getElementById("exp-blindspot-done-btn");
     const aiBtn = document.getElementById("exp-afterimage-done-btn");
 
-    if (tried.has("blindspot")) {
-      bsBtn.textContent = "Selbstversuch durchgeführt ✓";
-      bsBtn.classList.add("btn-primary");
-      bsBtn.classList.remove("btn-secondary");
+    if (bsBtn) {
+      if (tried.has("blindspot")) {
+        bsBtn.textContent = "Selbstversuch durchgeführt ✓";
+        bsBtn.classList.add("btn-primary");
+        bsBtn.classList.remove("btn-secondary");
+      } else {
+        bsBtn.textContent = "Als durchgeführt markieren ✓";
+        bsBtn.classList.remove("btn-primary");
+        bsBtn.classList.add("btn-secondary");
+      }
     }
-    if (tried.has("afterimage")) {
-      aiBtn.textContent = "Selbstversuch durchgeführt ✓";
-      aiBtn.classList.add("btn-primary");
-      aiBtn.classList.remove("btn-secondary");
+    if (aiBtn) {
+      if (tried.has("afterimage")) {
+        aiBtn.textContent = "Selbstversuch durchgeführt ✓";
+        aiBtn.classList.add("btn-primary");
+        aiBtn.classList.remove("btn-secondary");
+      } else {
+        aiBtn.textContent = "Als durchgeführt markieren ✓";
+        aiBtn.classList.remove("btn-primary");
+        aiBtn.classList.add("btn-secondary");
+      }
     }
   }
 
@@ -156,5 +168,5 @@ window.OpticLab.Experiments = (function () {
     });
   }
 
-  return { init: init };
+  return { init: init, refreshUI: syncDoneButtons };
 })();

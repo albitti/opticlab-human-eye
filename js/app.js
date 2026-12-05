@@ -102,16 +102,81 @@ window.OpticLab.Progress = (function () {
     }
   }
 
+  function computeFullBreakdown(explicitStudentId) {
+    const totalParts = window.OpticLab.DATA && window.OpticLab.DATA.parts ? window.OpticLab.DATA.parts.length : 13;
+    const totalQuiz = window.OpticLab.DATA && window.OpticLab.DATA.quiz ? window.OpticLab.DATA.quiz.length : 12;
+
+    const game = window.OpticLab.Game && window.OpticLab.Game.getStatsSummary
+      ? window.OpticLab.Game.getStatsSummary()
+      : { xp: 0, rank: "Augen-Neuling", badgesCount: 0 };
+
+    const esc = window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.getProgressSummary
+      ? window.OpticLab.EscapeRoom.getProgressSummary()
+      : { stationsSolved: 0, completed: false };
+
+    const ft = window.OpticLab.FinalTest && window.OpticLab.FinalTest.getResultSummary
+      ? window.OpticLab.FinalTest.getResultSummary(explicitStudentId)
+      : null;
+
+    const exploredCount = data.exploredParts.length;
+    const labsCount = data.labsTried.length;
+    const expCount = data.experimentsTried.length;
+    const challengeCompleted = Boolean(data.challengeCompleted);
+    const bestQuizScore = data.bestQuizScore;
+
+    const anatomyPct = Math.round(
+      Math.min(1, exploredCount / totalParts) * 75 + (challengeCompleted ? 25 : 0)
+    );
+    const labsExpPct = Math.round(
+      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 2) * 40
+    );
+    const quizPct = bestQuizScore !== null
+      ? Math.round(Math.min(1, bestQuizScore / totalQuiz) * 100)
+      : 0;
+    const escapePct = esc.completed
+      ? 100
+      : Math.round(Math.min(1, (esc.stationsSolved || 0) / 5) * 80);
+    const finalTestPct = ft && ft.completed
+      ? Math.max(0, Math.min(100, Math.round(Number(ft.percent) || 0)))
+      : 0;
+    const arcadePct = Math.min(
+      100,
+      Math.round(Math.min(1, (game.badgesCount || 0) / 10) * 60 + Math.min(1, (game.xp || 0) / 600) * 40)
+    );
+
+    const percentScore = Math.round(
+      anatomyPct * 0.15 +
+      labsExpPct * 0.15 +
+      quizPct * 0.20 +
+      escapePct * 0.20 +
+      finalTestPct * 0.20 +
+      arcadePct * 0.10
+    );
+
+    return {
+      percentScore: percentScore,
+      anatomyPct: anatomyPct,
+      labsExpPct: labsExpPct,
+      quizPct: quizPct,
+      escapePct: escapePct,
+      finalTestPct: finalTestPct,
+      arcadePct: arcadePct,
+      exploredCount: exploredCount,
+      challengeCompleted: challengeCompleted,
+      labsCount: labsCount,
+      expCount: expCount,
+      bestQuizScore: bestQuizScore,
+      escapeStations: esc.stationsSolved || 0,
+      escapeCompleted: Boolean(esc.completed),
+      badgesCount: game.badgesCount || 0,
+      xp: game.xp || 0,
+      rank: game.rank || "Augen-Neuling",
+      finalTest: ft
+    };
+  }
+
   function getOverallPercent() {
-    const totalParts = window.OpticLab.DATA.parts.length;
-    const totalQuiz = window.OpticLab.DATA.quiz.length;
-
-    const anatomyPct = Math.min(1, data.exploredParts.length / totalParts) * 35;
-    const labsPct = Math.min(1, data.labsTried.length / 3) * 20;
-    const expPct = Math.min(1, data.experimentsTried.length / 2) * 15;
-    const quizPct = data.bestQuizScore !== null ? (data.bestQuizScore / totalQuiz) * 30 : 0;
-
-    return Math.round(anatomyPct + labsPct + expPct + quizPct);
+    return computeFullBreakdown().percentScore;
   }
 
   load();
@@ -130,6 +195,7 @@ window.OpticLab.Progress = (function () {
         bestQuizScore: data.bestQuizScore
       };
     },
+    computeFullBreakdown: computeFullBreakdown,
     markPartExplored: markPartExplored,
     markLabTried: markLabTried,
     markExperimentTried: markExperimentTried,
@@ -198,7 +264,12 @@ window.OpticLab.Progress = (function () {
       const circumference = 2 * Math.PI * 14;
       arcEl.style.strokeDashoffset = (circumference * (1 - pct / 100)).toFixed(2);
     }
+    if (currentActiveTab === "lobby" && window.OpticLab.Lobby && window.OpticLab.Lobby.updateLiveProgressDisplays) {
+      window.OpticLab.Lobby.updateLiveProgressDisplays();
+    }
   }
+
+  window.OpticLab.updateProgressUI = updateProgressUI;
 
   function switchTab(target) {
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
@@ -248,7 +319,10 @@ window.OpticLab.Progress = (function () {
       }
     }
 
-    if (target === "labs") {
+    if (target === "explore" && window.OpticLab.Anatomy && window.OpticLab.Anatomy.markActivePartViewed) {
+      window.OpticLab.Anatomy.markActivePartViewed();
+      updateProgressUI();
+    } else if (target === "labs") {
       window.OpticLab.Progress.markLabTried("accommodation");
       if (window.OpticLab.Game) {
         window.OpticLab.Game.addXP(25, "lab_accommodation");
@@ -371,9 +445,6 @@ window.OpticLab.Progress = (function () {
     if (window.OpticLab.EscapeRoom) {
       window.OpticLab.EscapeRoom.init();
     }
-    if (window.OpticLab.Lobby) {
-      window.OpticLab.Lobby.init();
-    }
     if (window.OpticLab.FinalTest) {
       window.OpticLab.FinalTest.init();
     }
@@ -382,6 +453,9 @@ window.OpticLab.Progress = (function () {
     }
     if (window.OpticLab.EasterEgg) {
       window.OpticLab.EasterEgg.init();
+    }
+    if (window.OpticLab.Lobby) {
+      window.OpticLab.Lobby.init();
     }
     if (window.OpticLab.Media) {
       window.OpticLab.Media.init();
@@ -418,6 +492,9 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
         window.OpticLab.Anatomy.refreshUI();
       }
+      if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
+        window.OpticLab.Experiments.refreshUI();
+      }
       if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
         window.OpticLab.Quiz.refreshBestBadge();
       }
@@ -449,13 +526,16 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
         window.OpticLab.Anatomy.refreshUI();
       }
+      if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
+        window.OpticLab.Experiments.refreshUI();
+      }
       if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
         window.OpticLab.Quiz.refreshBestBadge();
       }
       updateProgressUI();
       if (window.OpticLab.Lobby) {
         window.OpticLab.Lobby.renderLobby();
-        if (window.OpticLab.Lobby.syncNow) window.OpticLab.Lobby.syncNow();
+        if (window.OpticLab.Lobby.syncNow) window.OpticLab.Lobby.syncNow(true);
       }
     }
 

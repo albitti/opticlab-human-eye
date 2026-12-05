@@ -228,82 +228,65 @@ window.OpticLab.Lobby = (function () {
      DIFFERENZIERTER PROZENTSCORE & TELEMETRIE-SNAPSHOT
      ======================================================================== */
   function computeSnapshot() {
-    const prog = window.OpticLab.Progress && window.OpticLab.Progress.getProgressSnapshot
-      ? window.OpticLab.Progress.getProgressSnapshot()
-      : { exploredCount: 1, labsCount: 0, expCount: 0, challengeCompleted: false, bestQuizScore: null };
-
-    const game = window.OpticLab.Game && window.OpticLab.Game.getStatsSummary
-      ? window.OpticLab.Game.getStatsSummary()
-      : { xp: 0, rank: "Augen-Neuling", badgesCount: 0 };
-
-    const esc = window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.getProgressSummary
-      ? window.OpticLab.EscapeRoom.getProgressSummary()
-      : { stationsSolved: 0, completed: false };
-
-    const finalTest = window.OpticLab.FinalTest && window.OpticLab.FinalTest.getResultSummary
-      ? window.OpticLab.FinalTest.getResultSummary(session.studentId)
-      : null;
-
-    const anatomyPct = Math.round(
-      Math.min(1, prog.exploredCount / 13) * 70 + (prog.challengeCompleted ? 30 : 0)
-    );
-    const labsExpPct = Math.round(
-      Math.min(1, prog.labsCount / 3) * 60 + Math.min(1, prog.expCount / 2) * 40
-    );
-    const quizPct = prog.bestQuizScore !== null
-      ? Math.round(Math.min(1, prog.bestQuizScore / 12) * 100)
-      : 0;
-    const escapePct = esc.completed
-      ? 100
-      : Math.round(Math.min(1, esc.stationsSolved / 5) * 80);
-    const arcadePct = Math.min(
-      100,
-      Math.round(Math.min(1, game.badgesCount / 10) * 70 + Math.min(1, game.xp / 600) * 30)
-    );
-
-    const percentScore = Math.round(
-      anatomyPct * 0.20 +
-      labsExpPct * 0.20 +
-      quizPct * 0.25 +
-      escapePct * 0.25 +
-      arcadePct * 0.10
-    );
+    const full = window.OpticLab.Progress && window.OpticLab.Progress.computeFullBreakdown
+      ? window.OpticLab.Progress.computeFullBreakdown(session.studentId)
+      : {
+          percentScore: 0,
+          anatomyPct: 0,
+          labsExpPct: 0,
+          quizPct: 0,
+          escapePct: 0,
+          finalTestPct: 0,
+          arcadePct: 0,
+          exploredCount: 0,
+          challengeCompleted: false,
+          labsCount: 0,
+          expCount: 0,
+          bestQuizScore: null,
+          escapeStations: 0,
+          escapeCompleted: false,
+          badgesCount: 0,
+          xp: 0,
+          rank: "Augen-Neuling",
+          finalTest: null
+        };
 
     return {
       studentId: session.studentId,
       name: session.name || "Spieler/in",
       classCode: session.classCode || "",
-      percentScore: percentScore,
+      percentScore: full.percentScore,
       breakdown: {
-        anatomyPct: anatomyPct,
-        labsExpPct: labsExpPct,
-        quizPct: quizPct,
-        escapePct: escapePct,
-        arcadePct: arcadePct,
-        exploredCount: prog.exploredCount,
-        labsCount: prog.labsCount,
-        expCount: prog.expCount,
-        bestQuizScore: prog.bestQuizScore,
-        escapeStations: esc.stationsSolved,
-        escapeCompleted: esc.completed,
-        badgesCount: game.badgesCount,
-        xp: game.xp
+        anatomyPct: full.anatomyPct,
+        labsExpPct: full.labsExpPct,
+        quizPct: full.quizPct,
+        escapePct: full.escapePct,
+        finalTestPct: full.finalTestPct,
+        arcadePct: full.arcadePct,
+        exploredCount: full.exploredCount,
+        challengeCompleted: full.challengeCompleted,
+        labsCount: full.labsCount,
+        expCount: full.expCount,
+        bestQuizScore: full.bestQuizScore,
+        escapeStations: full.escapeStations,
+        escapeCompleted: full.escapeCompleted,
+        badgesCount: full.badgesCount,
+        xp: full.xp
       },
       activeTimeTotalSec: session.activeTimeTotalSec || 0,
       activeTimeByTab: Object.assign({}, session.activeTimeByTab),
       visitLog: Array.isArray(session.visitLog) ? session.visitLog.slice(-80) : [],
-      finalTest: finalTest,
-      rank: game.rank,
+      finalTest: full.finalTest,
+      rank: full.rank,
       updatedAt: new Date().toISOString()
     };
   }
 
-  function saveSnapshotLocally() {
+  function saveSnapshotLocally(forceOverwrite) {
     if (!session.loggedIn || !session.studentId) return null;
     const snap = computeSnapshot();
     const prev = localStudents[session.studentId];
-    if (prev) {
-      snap.percentScore = Math.max(prev.percentScore || 0, snap.percentScore);
+    if (prev && !forceOverwrite) {
       snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
       snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
       snap.finalTest = mergeFinalTestClient(prev.finalTest, snap.finalTest);
@@ -313,17 +296,18 @@ window.OpticLab.Lobby = (function () {
     return snap;
   }
 
-  function syncNow() {
+  function syncNow(isReset) {
     if (!session.loggedIn || !session.studentId) return Promise.resolve(false);
-    const snap = saveSnapshotLocally();
+    const snap = saveSnapshotLocally(Boolean(isReset));
     if (!snap || !window.location.protocol.startsWith("http")) {
       return Promise.resolve(false);
     }
 
+    const payload = isReset ? Object.assign({}, snap, { reset: true }) : snap;
     return fetch("/api/stats", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(snap)
+      body: JSON.stringify(payload)
     })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (json) {
@@ -432,12 +416,43 @@ window.OpticLab.Lobby = (function () {
   /* ========================================================================
      LOBBY-ANSICHT (STARTSEITE)
      ======================================================================== */
+  function buildCardStatMap(snap) {
+    return {
+      explore: snap.breakdown.challengeCompleted
+        ? `${snap.breakdown.exploredCount}/13 · Übung ✓`
+        : `${snap.breakdown.exploredCount} / 13 erkundet`,
+      labs: `${snap.breakdown.labsCount} / 3 Modelle`,
+      experiments: `${snap.breakdown.expCount} / 2 Versuche`,
+      quiz: snap.breakdown.bestQuizScore !== null ? `Bestwert: ${snap.breakdown.bestQuizScore}/12` : "Noch offen",
+      escape: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `${snap.breakdown.escapeStations} / 5 Stationen`,
+      finaltest: snap.finalTest && snap.finalTest.completed
+        ? `✓ ${snap.finalTest.score}/${snap.finalTest.total} (${snap.finalTest.percent} %)`
+        : "Noch offen (16 Fragen)",
+      arcade: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/10 Abzeichen`,
+      study: "Tabellen & Glossar"
+    };
+  }
+
+  function updateLiveProgressDisplays() {
+    const snap = computeSnapshot();
+    const scoreEl = document.getElementById("lobby-live-score");
+    if (scoreEl) {
+      scoreEl.textContent = snap.percentScore + " %";
+    }
+    const statMap = buildCardStatMap(snap);
+    Object.keys(statMap).forEach(function (tabKey) {
+      const pill = document.querySelector('[data-lobby-stat="' + tabKey + '"]');
+      if (pill) pill.textContent = statMap[tabKey];
+    });
+  }
+
   function renderLobby() {
     const root = document.getElementById("lobby-root");
     if (!root) return;
 
     const snap = computeSnapshot();
     const signedIn = session.loggedIn && Boolean(session.name);
+    const statMap = buildCardStatMap(snap);
 
     const cards = [
       {
@@ -445,51 +460,56 @@ window.OpticLab.Lobby = (function () {
         icon: "👁️",
         title: "Bau des Auges",
         desc: "Interaktiver Längsschnitt mit 13 Bestandteilen & Zuordnungs-Übung",
-        stat: `${snap.breakdown.exploredCount} / 13 erkundet`
+        stat: statMap.explore
       },
       {
         tab: "labs",
         icon: "🔬",
         title: "Optik-Versuche",
         desc: "Akkommodation, Pupillenreflex & Brillengläser live steuern",
-        stat: `${snap.breakdown.labsCount} / 3 Modelle`
+        stat: statMap.labs
       },
       {
         tab: "experiments",
         icon: "⚡",
         title: "Selbstversuche",
         desc: "Blinden Fleck nachweisen & Farb-Nachbild (Zapfen-Ermüdung)",
-        stat: `${snap.breakdown.expCount} / 2 Versuche`
+        stat: statMap.experiments
       },
       {
         tab: "quiz",
         icon: "📝",
         title: "Wissenstest",
         desc: "12 Prüfungsaufgaben Klasse 8 mit direkter Begründung",
-        stat: snap.breakdown.bestQuizScore !== null ? `Bestwert: ${snap.breakdown.bestQuizScore}/12` : "Noch offen"
+        stat: statMap.quiz
       },
       {
         tab: "escape",
         icon: "🔐",
-        title: "Escape Room (Auge & Ohr)",
-        desc: "Smartphones, Kopfhörer, Lärm, Laser & Verkehr in 5 Stationen",
-        stat: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `Station ${snap.breakdown.escapeStations}/5`
+        title: "Escape Room",
+        desc: "Schutz von Auge & Ohr: Smartphones, Kopfhörer, Lärm, Laser & Verkehr",
+        stat: statMap.escape
       },
       {
         tab: "finaltest",
         icon: "🎓",
         title: "Abschlusstest",
         desc: "16 gemischte Prüfungsfragen zu allen App-Inhalten mit individueller Reihenfolge",
-        stat: snap.finalTest && snap.finalTest.completed
-          ? `✓ ${snap.finalTest.score}/${snap.finalTest.total} (${snap.finalTest.percent} %)`
-          : "16 Fragen · gemischt"
+        stat: statMap.finaltest
       },
       {
         tab: "arcade",
         icon: "🏆",
-        title: "Spiele & Bestenlisten",
-        desc: "Brillen-Doktor, Lichtweg-Sprint, Online-Highscores & Abzeichen",
-        stat: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/10 Abzeichen`
+        title: "Spiele & Rekorde",
+        desc: "Brillen-Doktor, Lichtweg-Sprint, Nerven-Hopser, Bestenlisten & Abzeichen",
+        stat: statMap.arcade
+      },
+      {
+        tab: "study",
+        icon: "📚",
+        title: "Lernübersicht",
+        desc: "Vergleichstabellen, Auge vs. Fotoapparat & Fachwörterverzeichnis zum Drucken",
+        stat: statMap.study
       }
     ];
 
@@ -498,7 +518,7 @@ window.OpticLab.Lobby = (function () {
         <button class="card lobby-mission-card" data-lobby-go="${c.tab}" type="button">
           <div class="mission-top">
             <span class="mission-icon" aria-hidden="true">${c.icon}</span>
-            <span class="status-pill status-neutral">${c.stat}</span>
+            <span class="status-pill status-neutral" data-lobby-stat="${c.tab}">${c.stat}</span>
           </div>
           <h3>${c.title}</h3>
           <p>${c.desc}</p>
@@ -515,7 +535,7 @@ window.OpticLab.Lobby = (function () {
             <span class="eyebrow">Biologie Klasse 8 · Gymnasium Sachsen</span>
             <h1 id="lobby-heading">Willkommen im SehLabor</h1>
             <p class="section-lead">
-              Trage hier deinen <strong>Namen</strong> und deine persönliche <strong>4-stellige Schüler-PIN</strong> ein. Dein Name erscheint automatisch in allen Online-Bestenlisten und dein Lernstand wird für die Auswertung protokolliert.
+              Trage hier deinen <strong>Namen</strong> und deine persönliche <strong>4-stellige Schüler-PIN</strong> ein. Dein Name erscheint automatisch in allen Online-Bestenlisten und dein persönlicher Lernstand wird individuell gezählt.
             </p>
           </div>
         </div>
@@ -527,7 +547,7 @@ window.OpticLab.Lobby = (function () {
                 <span class="status-pill status-good">✓ Aktiv angemeldet</span>
                 <h2 style="margin-top:6px;">Hallo, ${escapeHtml(session.name)}${session.classCode ? ` (${escapeHtml(session.classCode)})` : ""}!</h2>
                 <p class="muted-note" style="margin:4px 0 0;">
-                  Gesamtscore: <strong>${snap.percentScore} %</strong> · Aktive Lernzeit: <strong id="lobby-active-time" class="mono-readout">${formatDuration(session.activeTimeTotalSec)}</strong>
+                  Lernstand (Gesamtscore): <strong id="lobby-live-score">${snap.percentScore} %</strong> · Aktive Lernzeit: <strong id="lobby-active-time" class="mono-readout">${formatDuration(session.activeTimeTotalSec)}</strong>
                 </p>
               </div>
               <div class="lobby-signed-actions">
@@ -536,6 +556,10 @@ window.OpticLab.Lobby = (function () {
               </div>
             </div>
           ` : `
+            <div class="lobby-guest-status" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <span class="status-pill status-neutral">👤 Gastmodus aktiv (noch nicht angemeldet)</span>
+              <span class="muted-note">Aktueller Lernstand (Gast): <strong id="lobby-live-score">${snap.percentScore} %</strong></span>
+            </div>
             <div class="lobby-form-grid">
               <div class="form-field">
                 <label for="lobby-name-input">Dein Vorname / Spitzname *</label>
@@ -555,7 +579,7 @@ window.OpticLab.Lobby = (function () {
             </div>
             <div class="lobby-form-actions">
               <button class="btn btn-primary btn-lg glow-btn" id="lobby-confirm-btn" type="button">🚀 Name &amp; PIN bestätigen — Los geht's!</button>
-              <span class="muted-note">Die PIN schützt deinen Spielstand auf einem geteilten Klassen-iPad.</span>
+              <span class="muted-note">Die PIN trennt und schützt deinen eigenen Lernstand auf einem geteilten Klassen-iPad.</span>
             </div>
             ${lobbyFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${lobbyFeedback}</div>` : ""}
           `}
@@ -567,7 +591,6 @@ window.OpticLab.Lobby = (function () {
           <span class="eyebrow">Lernbereiche &amp; Herausforderungen</span>
           <h2>Wähle deine nächste Station</h2>
         </div>
-        <button class="btn btn-secondary btn-sm" id="lobby-teacher-btn" type="button">👩‍🏫 Lehrer-Statistik öffnen</button>
       </div>
 
       <div class="lobby-cards-grid stagger-grid">
@@ -674,15 +697,6 @@ window.OpticLab.Lobby = (function () {
       quickBtn.addEventListener("click", function () {
         if (typeof window.OpticLab.switchTab === "function") {
           window.OpticLab.switchTab("explore");
-        }
-      });
-    }
-
-    const teacherBtn = document.getElementById("lobby-teacher-btn");
-    if (teacherBtn) {
-      teacherBtn.addEventListener("click", function () {
-        if (typeof window.OpticLab.switchTab === "function") {
-          window.OpticLab.switchTab("teacher");
         }
       });
     }
@@ -1160,7 +1174,7 @@ window.OpticLab.Lobby = (function () {
 
       <div class="card teacher-table-wrap">
         <p class="muted-note" style="margin: 0 0 10px;">
-          <strong>Berechnung des Gesamt-Prozentscores:</strong> 20 % Bau des Auges · 20 % Optik &amp; Selbstversuche · 25 % Wissenstest · 25 % Escape Room · 10 % Spiele &amp; Abzeichen.
+          <strong>Berechnung des Lernstands (Gesamtscore):</strong> 15 % Bau des Auges · 15 % Optik-Versuche &amp; Selbstversuche · 20 % Wissenstest · 20 % Escape Room · 20 % Abschlusstest · 10 % Spiele &amp; Abzeichen.
         </p>
         <table class="study-table teacher-table">
           <thead>
@@ -1289,6 +1303,7 @@ window.OpticLab.Lobby = (function () {
   return {
     init: init,
     renderLobby: renderLobby,
+    updateLiveProgressDisplays: updateLiveProgressDisplays,
     renderTeacherView: renderTeacherView,
     fetchTeacherStats: fetchTeacherStats,
     getCurrentStudent: getCurrentStudent,

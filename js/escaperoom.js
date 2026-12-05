@@ -235,6 +235,9 @@ window.OpticLab.EscapeRoom = (function () {
       window.OpticLab.Game.playSound("combo");
       window.OpticLab.Game.addXP(20, `escape_station_${idx + 1}`);
     }
+    if (window.OpticLab.updateProgressUI) {
+      window.OpticLab.updateProgressUI();
+    }
     if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
       window.OpticLab.Lobby.scheduleSync();
     }
@@ -648,6 +651,9 @@ window.OpticLab.EscapeRoom = (function () {
       window.OpticLab.Game.unlockBadge("escape_hero");
       window.OpticLab.Game.playSound("fanfare");
       window.OpticLab.Game.launchConfetti();
+    }
+    if (window.OpticLab.updateProgressUI) {
+      window.OpticLab.updateProgressUI();
     }
     if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
       window.OpticLab.Lobby.scheduleSync();

@@ -558,6 +558,10 @@ body.theme-fallout .site-footer {
   color: #98e6b4;
 }
 
+body.theme-fallout .footer-teacher-row {
+  border-top-color: rgba(57, 255, 132, 0.3);
+}
+
 /* ==========================================================================
    Pip-Boy CRT Radar-Wisch Animation beim Bereichswechsel
    ========================================================================== */

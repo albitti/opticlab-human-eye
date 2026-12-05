@@ -496,6 +496,9 @@ window.OpticLab.FinalTest = (function () {
       );
     }
 
+    if (window.OpticLab.updateProgressUI) {
+      window.OpticLab.updateProgressUI();
+    }
     if (window.OpticLab.Lobby && window.OpticLab.Lobby.syncNow) {
       window.OpticLab.Lobby.syncNow();
     }
@@ -717,22 +720,12 @@ window.OpticLab.FinalTest = (function () {
         : "") +
       '  <div class="finaltest-actions" style="margin-top: 16px;">' +
       '    <button type="button" class="btn btn-primary" id="ft-retry-btn">🔄 Erneut ablegen (neue Reihenfolge)</button>' +
-      '    <button type="button" class="btn btn-secondary" id="ft-open-teacher-btn">👩‍🏫 Im Lehrerbereich prüfen</button>' +
       "  </div>" +
       (reviewHtml ? '<div class="finaltest-review-list"><h3>Detaillierte Musterlösung &amp; Begründung</h3>' + reviewHtml + "</div>" : "") +
       "</div>";
 
     const retryBtn = document.getElementById("ft-retry-btn");
     if (retryBtn) retryBtn.addEventListener("click", startNewAttempt);
-
-    const teacherBtn = document.getElementById("ft-open-teacher-btn");
-    if (teacherBtn) {
-      teacherBtn.addEventListener("click", function () {
-        if (typeof window.OpticLab.switchTab === "function") {
-          window.OpticLab.switchTab("teacher");
-        }
-      });
-    }
   }
 
   function render() {

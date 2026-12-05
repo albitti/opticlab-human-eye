@@ -688,11 +688,17 @@ window.OpticLab.Anatomy = (function () {
     });
   }
 
+  function markActivePartViewed() {
+    if (state.mode === "explore" && state.selectedId && partsById[state.selectedId]) {
+      selectPart(state.selectedId, true);
+    }
+  }
+
   function refreshUI() {
     renderPartPills();
     applyVisualHighlights();
     updateExploredCounter();
   }
 
-  return { init: init, selectPart: selectPart, refreshUI: refreshUI };
+  return { init: init, selectPart: selectPart, refreshUI: refreshUI, markActivePartViewed: markActivePartViewed };
 })();

@@ -502,6 +502,9 @@ window.OpticLab.Game = (function () {
       launchConfetti();
       showToast(newRank.icon, "Neuer Rang erreicht!", `Du bist jetzt ${newRank.name} (${data.xp} EP)`);
     }
+    if (window.OpticLab.updateProgressUI) {
+      window.OpticLab.updateProgressUI();
+    }
     if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
       window.OpticLab.Lobby.scheduleSync();
     }
@@ -568,6 +571,9 @@ window.OpticLab.Game = (function () {
     addXP(badge.xp);
     renderBadgesGrid();
     renderHeroStats();
+    if (window.OpticLab.updateProgressUI) {
+      window.OpticLab.updateProgressUI();
+    }
     if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
       window.OpticLab.Lobby.scheduleSync();
     }

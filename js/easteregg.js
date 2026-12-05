@@ -21,31 +21,35 @@
       pieceIndex: 0,
       selector: "#tab-lobby",
       tabLabel: "Lobby",
-      hint: "Unten rechts im Hintergrund der Schüler-Lobby versteckt",
+      clue: "Suche im Reiter „Lobby“ ganz unten rechts auf der Startseite nach dem Puzzle-Symbol.",
+      hint: "Gefunden im Reiter „Lobby“ (unten rechts auf der Startseite).",
       posClass: "egg-pos-corner-br"
     },
     {
       id: "spot_explore",
       pieceIndex: 1,
       selector: "#tab-explore .diagram-legend",
-      tabLabel: "Entdecken",
-      hint: "In der Legende des Augen-Schemas (Reiter „Entdecken“)",
+      tabLabel: "Bau des Auges",
+      clue: "Suche im Reiter „Bau des Auges“ unter dem Augen-Längsschnitt in der Legende.",
+      hint: "Gefunden im Reiter „Bau des Auges“ (Legende unter dem Augen-Längsschnitt).",
       posClass: "egg-pos-inline-end"
     },
     {
       id: "spot_labs",
       pieceIndex: 2,
       selector: "#lab-pupil .lab-readout-card",
-      tabLabel: "Optik-Labor",
-      hint: "In der Messwert-Karte des Pupillen-Labors („Optik-Labor“)",
+      tabLabel: "Optik-Versuche",
+      clue: "Suche im Reiter „Optik-Versuche“ beim Unterpunkt „2. Pupillenreflex (Adaptation)“ auf der rechten Messwert-Karte.",
+      hint: "Gefunden im Reiter „Optik-Versuche“ → „2. Pupillenreflex (Adaptation)“ (Messwert-Karte).",
       posClass: "egg-pos-card-tr"
     },
     {
       id: "spot_experiments",
       pieceIndex: 3,
       selector: "#tab-experiments .experiment-card .callout-science",
-      tabLabel: "Experimente",
-      hint: "Im Info-Kasten zum Blinden Fleck (Reiter „Experimente“)",
+      tabLabel: "Selbstversuche",
+      clue: "Suche im Reiter „Selbstversuche“ beim 1. Versuch (Nachweis des Blinden Flecks) im Kasten „Biologische Auswertung“.",
+      hint: "Gefunden im Reiter „Selbstversuche“ (Auswertungs-Kasten zum Blinden Fleck).",
       posClass: "egg-pos-card-br"
     },
     {
@@ -53,15 +57,17 @@
       pieceIndex: 4,
       selector: "#tab-escape .section-header",
       tabLabel: "Escape Room",
-      hint: "Oben in der Kopfzeile des Escape Rooms („Sinnesschutz“)",
+      clue: "Suche im Reiter „Escape Room“ oben rechts in der Kopfzeile nach dem Puzzle-Symbol.",
+      hint: "Gefunden im Reiter „Escape Room“ (oben rechts in der Kopfzeile).",
       posClass: "egg-pos-header-tr"
     },
     {
       id: "spot_study",
       pieceIndex: 5,
       selector: "#tab-study .glossary-header",
-      tabLabel: "Fachbegriffe",
-      hint: "Neben der Überschrift im Fachbegriffe-Glossar („Fachbegriffe“)",
+      tabLabel: "Lernübersicht",
+      clue: "Suche im Reiter „Lernübersicht“ rechts neben der Überschrift „Fachwörterverzeichnis & Fotoapparat-Vergleich“.",
+      hint: "Gefunden im Reiter „Lernübersicht“ (Überschrift „Fachwörterverzeichnis & Fotoapparat-Vergleich“).",
       posClass: "egg-pos-header-tr"
     }
   ];
@@ -675,10 +681,10 @@
       html +=
         '<li class="' + itemClass + '">' +
         '  <div class="egg-clue-head">' +
-        "    <strong>Teil " + (idx + 1) + " · " + escapeHtml(spot.tabLabel) + "</strong>" +
+        "    <strong>Teil " + (idx + 1) + " · Reiter „" + escapeHtml(spot.tabLabel) + "“</strong>" +
         '    <span class="egg-clue-status">' + statusBadge + "</span>" +
         "  </div>" +
-        "  <p>" + (found ? escapeHtml(spot.hint) : "Suche im Bereich „" + escapeHtml(spot.tabLabel) + "“ nach dem blauen Puzzle-Symbol.") + "</p>" +
+        "  <p>" + escapeHtml(found ? spot.hint : spot.clue) + "</p>" +
         "</li>";
     });
     html += "</ul>";

@@ -585,6 +585,10 @@ body.theme-gta6 .site-footer {
   color: #d6c8f3;
 }
 
+body.theme-gta6 .footer-teacher-row {
+  border-top-color: rgba(255, 46, 151, 0.25);
+}
+
 /* ==========================================================================
    GTA 6 Vice-City Bereichswechsel-Animationen (Camera-Swoosh + HUD Stamp)
    ========================================================================== */

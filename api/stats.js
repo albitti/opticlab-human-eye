@@ -42,8 +42,10 @@ function sanitizeBreakdown(raw) {
     labsExpPct: clampInt(b.labsExpPct, 0, 100),
     quizPct: clampInt(b.quizPct, 0, 100),
     escapePct: clampInt(b.escapePct, 0, 100),
+    finalTestPct: clampInt(b.finalTestPct, 0, 100),
     arcadePct: clampInt(b.arcadePct, 0, 100),
     exploredCount: clampInt(b.exploredCount, 0, 13),
+    challengeCompleted: Boolean(b.challengeCompleted),
     labsCount: clampInt(b.labsCount, 0, 3),
     expCount: clampInt(b.expCount, 0, 2),
     bestQuizScore: b.bestQuizScore === null || b.bestQuizScore === undefined ? null : clampInt(b.bestQuizScore, 0, 12),
@@ -251,54 +253,61 @@ export async function POST(request) {
       updatedAt: new Date().toISOString(),
     };
 
+    const isReset = body?.reset === true;
     const students = await readStudents();
     const idx = students.findIndex((s) => s.studentId === studentId);
 
     let savedStudent = incoming;
     if (idx >= 0) {
-      const prev = students[idx];
-      const prevBd = sanitizeBreakdown(prev.breakdown);
-      const prevTime = sanitizeTimeByTab(prev.activeTimeByTab);
-      const mergedTime = {};
-      VALID_TABS.forEach((tab) => {
-        mergedTime[tab] = Math.max(prevTime[tab] || 0, incoming.activeTimeByTab[tab] || 0);
-      });
+      if (isReset) {
+        students[idx] = incoming;
+      } else {
+        const prev = students[idx];
+        const prevBd = sanitizeBreakdown(prev.breakdown);
+        const prevTime = sanitizeTimeByTab(prev.activeTimeByTab);
+        const mergedTime = {};
+        VALID_TABS.forEach((tab) => {
+          mergedTime[tab] = Math.max(prevTime[tab] || 0, incoming.activeTimeByTab[tab] || 0);
+        });
 
-      const bestQuiz =
-        prevBd.bestQuizScore === null
-          ? incoming.breakdown.bestQuizScore
-          : incoming.breakdown.bestQuizScore === null
-            ? prevBd.bestQuizScore
-            : Math.max(prevBd.bestQuizScore, incoming.breakdown.bestQuizScore);
+        const bestQuiz =
+          prevBd.bestQuizScore === null
+            ? incoming.breakdown.bestQuizScore
+            : incoming.breakdown.bestQuizScore === null
+              ? prevBd.bestQuizScore
+              : Math.max(prevBd.bestQuizScore, incoming.breakdown.bestQuizScore);
 
-      savedStudent = {
-        studentId,
-        name: incoming.name,
-        classCode: incoming.classCode || prev.classCode || '',
-        percentScore: Math.max(prev.percentScore || 0, incoming.percentScore),
-        breakdown: {
-          anatomyPct: Math.max(prevBd.anatomyPct, incoming.breakdown.anatomyPct),
-          labsExpPct: Math.max(prevBd.labsExpPct, incoming.breakdown.labsExpPct),
-          quizPct: Math.max(prevBd.quizPct, incoming.breakdown.quizPct),
-          escapePct: Math.max(prevBd.escapePct, incoming.breakdown.escapePct),
-          arcadePct: Math.max(prevBd.arcadePct, incoming.breakdown.arcadePct),
-          exploredCount: Math.max(prevBd.exploredCount, incoming.breakdown.exploredCount),
-          labsCount: Math.max(prevBd.labsCount, incoming.breakdown.labsCount),
-          expCount: Math.max(prevBd.expCount, incoming.breakdown.expCount),
-          bestQuizScore: bestQuiz,
-          escapeStations: Math.max(prevBd.escapeStations, incoming.breakdown.escapeStations),
-          escapeCompleted: prevBd.escapeCompleted || incoming.breakdown.escapeCompleted,
-          badgesCount: Math.max(prevBd.badgesCount, incoming.breakdown.badgesCount),
-          xp: Math.max(prevBd.xp, incoming.breakdown.xp),
-        },
-        activeTimeTotalSec: Math.max(prev.activeTimeTotalSec || 0, incoming.activeTimeTotalSec),
-        activeTimeByTab: mergedTime,
-        visitLog: mergeVisitLogs(sanitizeVisitLog(prev.visitLog), incoming.visitLog),
-        finalTest: mergeFinalTest(sanitizeFinalTest(prev.finalTest), incoming.finalTest),
-        rank: incoming.rank,
-        updatedAt: incoming.updatedAt,
-      };
-      students[idx] = savedStudent;
+        savedStudent = {
+          studentId,
+          name: incoming.name,
+          classCode: incoming.classCode || prev.classCode || '',
+          percentScore: Math.max(prev.percentScore || 0, incoming.percentScore),
+          breakdown: {
+            anatomyPct: Math.max(prevBd.anatomyPct, incoming.breakdown.anatomyPct),
+            labsExpPct: Math.max(prevBd.labsExpPct, incoming.breakdown.labsExpPct),
+            quizPct: Math.max(prevBd.quizPct, incoming.breakdown.quizPct),
+            escapePct: Math.max(prevBd.escapePct, incoming.breakdown.escapePct),
+            finalTestPct: Math.max(prevBd.finalTestPct, incoming.breakdown.finalTestPct),
+            arcadePct: Math.max(prevBd.arcadePct, incoming.breakdown.arcadePct),
+            exploredCount: Math.max(prevBd.exploredCount, incoming.breakdown.exploredCount),
+            challengeCompleted: prevBd.challengeCompleted || incoming.breakdown.challengeCompleted,
+            labsCount: Math.max(prevBd.labsCount, incoming.breakdown.labsCount),
+            expCount: Math.max(prevBd.expCount, incoming.breakdown.expCount),
+            bestQuizScore: bestQuiz,
+            escapeStations: Math.max(prevBd.escapeStations, incoming.breakdown.escapeStations),
+            escapeCompleted: prevBd.escapeCompleted || incoming.breakdown.escapeCompleted,
+            badgesCount: Math.max(prevBd.badgesCount, incoming.breakdown.badgesCount),
+            xp: Math.max(prevBd.xp, incoming.breakdown.xp),
+          },
+          activeTimeTotalSec: Math.max(prev.activeTimeTotalSec || 0, incoming.activeTimeTotalSec),
+          activeTimeByTab: mergedTime,
+          visitLog: mergeVisitLogs(sanitizeVisitLog(prev.visitLog), incoming.visitLog),
+          finalTest: mergeFinalTest(sanitizeFinalTest(prev.finalTest), incoming.finalTest),
+          rank: incoming.rank,
+          updatedAt: incoming.updatedAt,
+        };
+        students[idx] = savedStudent;
+      }
     } else {
       students.push(incoming);
     }

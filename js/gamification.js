@@ -80,6 +80,14 @@ window.OpticLab.Game = (function () {
       title: "Sinnes-Retter",
       desc: "Escape Room „Schutz von Auge & Ohr“ erfolgreich gelöst",
       xp: 100
+    },
+    {
+      id: "fish_hunter",
+      icon: "🐠",
+      title: "Fisch-Detektiv",
+      desc: "Alle 6 geheimen Puzzleteile gefunden und das BitApps-Fischlogo zusammengesetzt",
+      xp: 100,
+      secret: true
     }
   ];
 
@@ -908,15 +916,21 @@ window.OpticLab.Game = (function () {
 
     container.innerHTML = BADGES.map(function (b) {
       const unlocked = data.badges.indexOf(b.id) !== -1;
+      const isHiddenSecret = Boolean(b.secret) && !unlocked;
+      const badgeIcon = unlocked ? b.icon : isHiddenSecret ? "❓" : "🔒";
+      const badgeTitle = isHiddenSecret ? "Geheimes Abzeichen" : b.title;
+      const badgeDesc = isHiddenSecret
+        ? "??? — Verstecktes Suchspiel überall im SehLabor entdecken"
+        : b.desc;
       return `
         <article class="card badge-card ${unlocked ? "is-unlocked" : "is-locked"}">
-          <div class="badge-icon-circle">${unlocked ? b.icon : "🔒"}</div>
+          <div class="badge-icon-circle">${badgeIcon}</div>
           <div class="badge-info">
             <div class="badge-top-line">
-              <h3>${b.title}</h3>
+              <h3>${badgeTitle}</h3>
               <span class="badge-xp-tag">+${b.xp} EP</span>
             </div>
-            <p>${b.desc}</p>
+            <p>${badgeDesc}</p>
             <span class="badge-status">${unlocked ? "✓ Freigeschaltet" : "Noch gesperrt"}</span>
           </div>
         </article>

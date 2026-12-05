@@ -280,6 +280,9 @@ window.OpticLab.Progress = (function () {
     if (window.OpticLab.Lobby) {
       window.OpticLab.Lobby.init();
     }
+    if (window.OpticLab.EasterEgg) {
+      window.OpticLab.EasterEgg.init();
+    }
 
     const playerChip = document.getElementById("header-player-chip");
     if (playerChip) {

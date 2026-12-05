@@ -3,7 +3,7 @@ import { metric } from '@vercel/functions';
 
 const STATS_PATH = 'stats/students-v1.json';
 const MAX_STUDENTS = 250;
-const VALID_TABS = ['lobby', 'explore', 'labs', 'experiments', 'quiz', 'escape', 'arcade', 'study'];
+const VALID_TABS = ['lobby', 'explore', 'labs', 'experiments', 'quiz', 'escape', 'finaltest', 'arcade', 'study'];
 
 function sanitizeText(value, maxLen, fallback = '') {
   if (typeof value !== 'string') return fallback;
@@ -101,6 +101,58 @@ function mergeVisitLogs(prevLog, nextLog) {
     .slice(-80);
 }
 
+function sanitizeTopicStat(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  return {
+    correct: clampInt(s.correct, 0, 20),
+    total: clampInt(s.total, 0, 20),
+  };
+}
+
+function sanitizeFinalTest(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.completed) return null;
+  const ts = raw.topicStats && typeof raw.topicStats === 'object' ? raw.topicStats : {};
+  const qOrder = Array.isArray(raw.questionOrder)
+    ? raw.questionOrder
+        .map((id) => sanitizeText(String(id || ''), 12, ''))
+        .filter(Boolean)
+        .slice(0, 20)
+    : [];
+  return {
+    completed: true,
+    score: clampInt(raw.score, 0, 30),
+    total: clampInt(raw.total, 1, 30),
+    percent: clampInt(raw.percent, 0, 100),
+    grade: clampInt(raw.grade, 1, 6),
+    durationSec: clampInt(raw.durationSec, 0, 86400),
+    attempts: clampInt(raw.attempts, 1, 99),
+    variantCode: sanitizeText(raw.variantCode, 12, ''),
+    completedAt: sanitizeText(raw.completedAt, 32, ''),
+    topicStats: {
+      anatomy: sanitizeTopicStat(ts.anatomy),
+      optics: sanitizeTopicStat(ts.optics),
+      experiments: sanitizeTopicStat(ts.experiments),
+      protection: sanitizeTopicStat(ts.protection),
+    },
+    questionOrder: qOrder,
+  };
+}
+
+function mergeFinalTest(prevFt, nextFt) {
+  if (!prevFt && !nextFt) return null;
+  if (!prevFt) return nextFt;
+  if (!nextFt) return prevFt;
+  const best =
+    nextFt.percent > prevFt.percent ||
+    (nextFt.percent === prevFt.percent && nextFt.score >= prevFt.score)
+      ? nextFt
+      : prevFt;
+  return {
+    ...best,
+    attempts: Math.max(prevFt.attempts || 1, nextFt.attempts || 1),
+  };
+}
+
 async function readStudents() {
   try {
     const result = await get(STATS_PATH, {
@@ -194,6 +246,7 @@ export async function POST(request) {
       activeTimeTotalSec: clampInt(body?.activeTimeTotalSec, 0, 86400),
       activeTimeByTab: sanitizeTimeByTab(body?.activeTimeByTab),
       visitLog: sanitizeVisitLog(body?.visitLog),
+      finalTest: sanitizeFinalTest(body?.finalTest),
       rank: sanitizeText(body?.rank, 32, 'Augen-Neuling'),
       updatedAt: new Date().toISOString(),
     };
@@ -241,6 +294,7 @@ export async function POST(request) {
         activeTimeTotalSec: Math.max(prev.activeTimeTotalSec || 0, incoming.activeTimeTotalSec),
         activeTimeByTab: mergedTime,
         visitLog: mergeVisitLogs(sanitizeVisitLog(prev.visitLog), incoming.visitLog),
+        finalTest: mergeFinalTest(sanitizeFinalTest(prev.finalTest), incoming.finalTest),
         rank: incoming.rank,
         updatedAt: incoming.updatedAt,
       };

@@ -16,6 +16,7 @@ window.OpticLab.Lobby = (function () {
     experiments: "Selbstversuche",
     quiz: "Wissenstest",
     escape: "Escape Room",
+    finaltest: "Abschlusstest",
     arcade: "Spiele & Rekorde",
     study: "Lernübersicht"
   };
@@ -34,6 +35,7 @@ window.OpticLab.Lobby = (function () {
       experiments: 0,
       quiz: 0,
       escape: 0,
+      finaltest: 0,
       arcade: 0,
       study: 0
     },
@@ -82,7 +84,7 @@ window.OpticLab.Lobby = (function () {
         if (parsed && typeof parsed === "object") {
           session = Object.assign({}, session, parsed);
           session.activeTimeByTab = Object.assign(
-            { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 },
+            { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 },
             parsed.activeTimeByTab || {}
           );
           session.visitLog = Array.isArray(parsed.visitLog) ? parsed.visitLog.slice(-80) : [];
@@ -199,6 +201,29 @@ window.OpticLab.Lobby = (function () {
     return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   }
 
+  function mergeFinalTestClient(prevFt, nextFt) {
+    if (!prevFt && !nextFt) return null;
+    if (!prevFt) return nextFt;
+    if (!nextFt) return prevFt;
+    const best =
+      (nextFt.percent || 0) > (prevFt.percent || 0) ||
+      ((nextFt.percent || 0) === (prevFt.percent || 0) && (nextFt.score || 0) >= (prevFt.score || 0))
+        ? nextFt
+        : prevFt;
+    return Object.assign({}, best, {
+      attempts: Math.max(prevFt.attempts || 1, nextFt.attempts || 1)
+    });
+  }
+
+  function getCurrentStudent() {
+    return {
+      studentId: session.studentId || "",
+      name: session.name || "",
+      classCode: session.classCode || "",
+      loggedIn: Boolean(session.loggedIn && session.studentId)
+    };
+  }
+
   /* ========================================================================
      DIFFERENZIERTER PROZENTSCORE & TELEMETRIE-SNAPSHOT
      ======================================================================== */
@@ -214,6 +239,10 @@ window.OpticLab.Lobby = (function () {
     const esc = window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.getProgressSummary
       ? window.OpticLab.EscapeRoom.getProgressSummary()
       : { stationsSolved: 0, completed: false };
+
+    const finalTest = window.OpticLab.FinalTest && window.OpticLab.FinalTest.getResultSummary
+      ? window.OpticLab.FinalTest.getResultSummary(session.studentId)
+      : null;
 
     const anatomyPct = Math.round(
       Math.min(1, prog.exploredCount / 13) * 70 + (prog.challengeCompleted ? 30 : 0)
@@ -263,6 +292,7 @@ window.OpticLab.Lobby = (function () {
       activeTimeTotalSec: session.activeTimeTotalSec || 0,
       activeTimeByTab: Object.assign({}, session.activeTimeByTab),
       visitLog: Array.isArray(session.visitLog) ? session.visitLog.slice(-80) : [],
+      finalTest: finalTest,
       rank: game.rank,
       updatedAt: new Date().toISOString()
     };
@@ -276,6 +306,7 @@ window.OpticLab.Lobby = (function () {
       snap.percentScore = Math.max(prev.percentScore || 0, snap.percentScore);
       snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
       snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
+      snap.finalTest = mergeFinalTestClient(prev.finalTest, snap.finalTest);
     }
     localStudents[session.studentId] = snap;
     saveLocalStudents();
@@ -443,6 +474,15 @@ window.OpticLab.Lobby = (function () {
         title: "Escape Room (Auge & Ohr)",
         desc: "Smartphones, Kopfhörer, Lärm, Laser & Verkehr in 5 Stationen",
         stat: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `Station ${snap.breakdown.escapeStations}/5`
+      },
+      {
+        tab: "finaltest",
+        icon: "🎓",
+        title: "Abschlusstest",
+        desc: "16 gemischte Prüfungsfragen zu allen App-Inhalten mit individueller Reihenfolge",
+        stat: snap.finalTest && snap.finalTest.completed
+          ? `✓ ${snap.finalTest.score}/${snap.finalTest.total} (${snap.finalTest.percent} %)`
+          : "16 Fragen · gemischt"
       },
       {
         tab: "arcade",
@@ -615,7 +655,7 @@ window.OpticLab.Lobby = (function () {
         session.studentId = "";
         session.pinHash = "";
         session.activeTimeTotalSec = 0;
-        session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, arcade: 0, study: 0 };
+        session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
         session.visitLog = [];
         saveSession();
         updateHeaderPlayerChip();
@@ -707,6 +747,11 @@ window.OpticLab.Lobby = (function () {
     }
 
     list.sort(function (a, b) {
+      if (teacherSort === "finaltest_desc") {
+        const fa = a.finalTest && a.finalTest.completed ? a.finalTest.percent : -1;
+        const fb = b.finalTest && b.finalTest.completed ? b.finalTest.percent : -1;
+        if (fb !== fa) return fb - fa;
+      }
       if (teacherSort === "time_desc") {
         return (b.activeTimeTotalSec || 0) - (a.activeTimeTotalSec || 0);
       }
@@ -731,8 +776,10 @@ window.OpticLab.Lobby = (function () {
       "Aufbau (%)", "Optik/Versuche (%)", "Wissenstest (%)", "Escape Room (%)", "Spiele (%)",
       "Aktive Zeit Gesamt (Min)", "Zeit Lobby (Sek)", "Zeit Aufbau (Sek)", "Zeit Optik (Sek)",
       "Zeit Selbstversuche (Sek)", "Zeit Wissenstest (Sek)", "Zeit Escape Room (Sek)",
-      "Zeit Spiele (Sek)", "Zeit Lernübersicht (Sek)", "Reihenfolge der App-Bereiche",
-      "EP", "Abzeichen", "Letzte Aktivität"
+      "Zeit Abschlusstest (Sek)", "Zeit Spiele (Sek)", "Zeit Lernübersicht (Sek)",
+      "Reihenfolge der App-Bereiche", "Abschlusstest Punkte", "Abschlusstest (%)",
+      "Orientierungsnote", "Abschlusstest Dauer (Sek)", "Abschlusstest Variante",
+      "Abschlusstest Versuche", "EP", "Abzeichen", "Letzte Aktivität"
     ];
 
     const csvCell = function (val) {
@@ -743,6 +790,7 @@ window.OpticLab.Lobby = (function () {
     const rows = students.map(function (s) {
       const b = s.breakdown || {};
       const t = s.activeTimeByTab || {};
+      const ft = s.finalTest && s.finalTest.completed ? s.finalTest : null;
       const mins = ((s.activeTimeTotalSec || 0) / 60).toFixed(1).replace(".", ",");
       const seqText = Array.isArray(s.visitLog) && s.visitLog.length > 0
         ? s.visitLog.map(function (v, idx) {
@@ -766,9 +814,16 @@ window.OpticLab.Lobby = (function () {
         t.experiments || 0,
         t.quiz || 0,
         t.escape || 0,
+        t.finaltest || 0,
         t.arcade || 0,
         t.study || 0,
         seqText,
+        ft ? `${ft.score}/${ft.total}` : "",
+        ft ? ft.percent : "",
+        ft ? ft.grade : "",
+        ft ? ft.durationSec : "",
+        ft ? ft.variantCode : "",
+        ft ? ft.attempts : "",
         b.xp || 0,
         b.badgesCount || 0,
         s.updatedAt ? new Date(s.updatedAt).toLocaleString("de-DE") : ""
@@ -844,6 +899,13 @@ window.OpticLab.Lobby = (function () {
       return s.breakdown && s.breakdown.escapeCompleted;
     }).length;
     const escapeRate = count > 0 ? Math.round((escapeSolvedCount / count) * 100) : 0;
+    const finalCompletedStudents = students.filter(function (s) {
+      return s.finalTest && s.finalTest.completed;
+    });
+    const finalDoneCount = finalCompletedStudents.length;
+    const avgFinalPct = finalDoneCount > 0
+      ? Math.round(finalCompletedStudents.reduce(function (sum, s) { return sum + (s.finalTest.percent || 0); }, 0) / finalDoneCount)
+      : 0;
 
     // Klassenweite Nutzungsdauer & typische Reihenfolge je App-Bereich berechnen
     const tabKeys = Object.keys(TAB_LABELS);
@@ -909,15 +971,52 @@ window.OpticLab.Lobby = (function () {
       : '<p class="muted-note" style="margin:0;">Noch keine Verlaufsdaten vorhanden — werden automatisch beim Bereichswechsel protokolliert.</p>';
 
     const rowsHtml = students.length === 0
-      ? `<tr><td colspan="7" style="text-align:center; padding: 24px;" class="muted-note">Noch keine Schülerdatensätze vorhanden. Schülerinnen und Schüler müssen sich zuerst in der Lobby anmelden.</td></tr>`
+      ? `<tr><td colspan="8" style="text-align:center; padding: 24px;" class="muted-note">Noch keine Schülerdatensätze vorhanden. Schülerinnen und Schüler müssen sich zuerst in der Lobby anmelden.</td></tr>`
       : students.map(function (s) {
           const b = s.breakdown || {};
           const t = s.activeTimeByTab || {};
           const vLog = Array.isArray(s.visitLog) ? s.visitLog : [];
+          const ft = s.finalTest && s.finalTest.completed ? s.finalTest : null;
           const pct = s.percentScore || 0;
           const totalStuSec = Math.max(1, Number(s.activeTimeTotalSec) || 0);
           const scoreCls = pct >= 80 ? "score-high" : pct >= 50 ? "score-mid" : "score-low";
           const isExpanded = !!expandedRows[s.studentId];
+
+          const ftCellHtml = ft
+            ? `<strong>${ft.score}/${ft.total} (${ft.percent} %)</strong><div class="muted-note">Note ${ft.grade} · #${escapeHtml(ft.variantCode || "—")}</div>`
+            : `<span class="muted-note">Noch offen</span>`;
+
+          const ftDomainLabels = {
+            anatomy: "Bau des Auges",
+            optics: "Optik & Reflexe",
+            experiments: "Selbstversuche",
+            protection: "Schutz (Auge & Ohr)"
+          };
+          const ftDetailHtml = ft
+            ? `
+              <div class="teacher-finaltest-box">
+                <div class="finaltest-meta-row" style="margin-bottom:8px;">
+                  <span>Ergebnis: <strong>${ft.score}/${ft.total} (${ft.percent} %)</strong> · Orientierungsnote <strong>${ft.grade}</strong> · Dauer <strong class="mono-readout">${formatDuration(ft.durationSec || 0)}</strong> · Versuche: <strong>${ft.attempts || 1}</strong></span>
+                  <span class="finaltest-variant-badge">Variante #${escapeHtml(ft.variantCode || "—")}</span>
+                </div>
+                <div class="teacher-finaltest-grid">
+                  ${Object.keys(ftDomainLabels).map(function (dk) {
+                    const ts = ft.topicStats && ft.topicStats[dk] ? ft.topicStats[dk] : { correct: 0, total: 0 };
+                    const dPct = ts.total > 0 ? Math.round((ts.correct / ts.total) * 100) : 0;
+                    return `<div class="time-chip"><div class="time-chip-top"><span>${ftDomainLabels[dk]}</span><strong class="mono-readout">${ts.correct}/${ts.total} (${dPct} %)</strong></div></div>`;
+                  }).join("")}
+                </div>
+                ${Array.isArray(ft.questionOrder) && ft.questionOrder.length > 0 ? `
+                  <div class="finaltest-order-list" style="margin-top:8px;">
+                    <span class="muted-note" style="font-size:0.76rem; margin-right:4px;">Fragenreihenfolge:</span>
+                    ${ft.questionOrder.map(function (qid, idx) {
+                      return `<span class="ft-order-pill">${idx + 1}. ${escapeHtml(qid)}</span>`;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `
+            : '<span class="muted-note">Abschlusstest wurde von dieser Schülerin / diesem Schüler noch nicht abgegeben.</span>';
 
           const timePills = tabKeys.map(function (tabKey) {
             const sec = t[tabKey] || 0;
@@ -959,19 +1058,24 @@ window.OpticLab.Lobby = (function () {
               <td><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/5 Labor</div></td>
               <td><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></td>
               <td><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></td>
+              <td>${ftCellHtml}</td>
               <td>
                 <div class="time-cell">
                   <div>
                     <strong class="mono-readout">${formatDuration(s.activeTimeTotalSec || 0)}</strong>
                     <div class="muted-note" style="font-size:0.72rem;">${vLog.length} Schritte</div>
                   </div>
-                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Verlauf &amp; Zeiten"}</button>
+                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Details"}</button>
                 </div>
               </td>
             </tr>
             ${isExpanded ? `
               <tr class="teacher-detail-row">
-                <td colspan="7">
+                <td colspan="8">
+                  <div class="teacher-detail-section">
+                    <h4>🎓 Abschlusstest-Auswertung</h4>
+                    ${ftDetailHtml}
+                  </div>
                   <div class="teacher-detail-section">
                     <h4>⏱️ Nutzungsdauer je App-Bereich</h4>
                     <div class="time-breakdown-grid">${timePills}</div>
@@ -995,6 +1099,7 @@ window.OpticLab.Lobby = (function () {
           <input type="text" id="teacher-class-filter" class="search-input class-filter-input" maxlength="10" placeholder="Klasse filtern (z. B. 8a)" value="${escapeHtml(teacherClassFilter)}" />
           <select id="teacher-sort-select" class="search-input" style="min-width:170px;">
             <option value="score_desc" ${teacherSort === "score_desc" ? "selected" : ""}>Sortierung: Prozentscore ↓</option>
+            <option value="finaltest_desc" ${teacherSort === "finaltest_desc" ? "selected" : ""}>Sortierung: Abschlusstest ↓</option>
             <option value="time_desc" ${teacherSort === "time_desc" ? "selected" : ""}>Sortierung: Aktive Zeit ↓</option>
             <option value="name_asc" ${teacherSort === "name_asc" ? "selected" : ""}>Sortierung: Name A–Z</option>
             <option value="recent" ${teacherSort === "recent" ? "selected" : ""}>Sortierung: Zuletzt aktiv</option>
@@ -1026,6 +1131,11 @@ window.OpticLab.Lobby = (function () {
           <span>Escape-Room gelöst</span>
           <strong>${escapeRate} %</strong>
         </div>
+        <div class="card kpi-card">
+          <span>Ø Abschlusstest</span>
+          <strong>${finalDoneCount > 0 ? avgFinalPct + " %" : "—"}</strong>
+          <small class="muted-note">${finalDoneCount}/${count} abgegeben</small>
+        </div>
       </div>
 
       <div class="card teacher-analytics-card">
@@ -1055,6 +1165,7 @@ window.OpticLab.Lobby = (function () {
               <th>Optik &amp; Labor</th>
               <th>Wissenstest</th>
               <th>Escape Room</th>
+              <th>Abschlusstest</th>
               <th>Aktive Zeit</th>
             </tr>
           </thead>
@@ -1150,6 +1261,7 @@ window.OpticLab.Lobby = (function () {
     renderLobby: renderLobby,
     renderTeacherView: renderTeacherView,
     fetchTeacherStats: fetchTeacherStats,
+    getCurrentStudent: getCurrentStudent,
     setActiveTab: setActiveTab,
     scheduleSync: scheduleSync,
     syncNow: syncNow

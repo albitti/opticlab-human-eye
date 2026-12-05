@@ -117,7 +117,7 @@ window.OpticLab.Progress = (function () {
 })();
 
 (function () {
-  const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "arcade", "study", "teacher"];
+  const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "finaltest", "arcade", "study", "teacher"];
   const TAB_TITLES = {
     lobby: "📍 LOBBY",
     explore: "👁️ BAU DES AUGES",
@@ -125,6 +125,7 @@ window.OpticLab.Progress = (function () {
     experiments: "⚡ SELBSTVERSUCHE",
     quiz: "📝 WISSENSTEST",
     escape: "🔐 ESCAPE ROOM",
+    finaltest: "🎓 ABSCHLUSSTEST",
     arcade: "🏆 SPIELE & REKORDE",
     study: "📚 LERNÜBERSICHT",
     teacher: "📊 LEHRER-STATISTIK"
@@ -235,6 +236,8 @@ window.OpticLab.Progress = (function () {
     } else if (target === "arcade" && window.OpticLab.Game) {
       window.OpticLab.Game.renderArcadeHub();
       window.OpticLab.Game.fetchServerHighscores(true);
+    } else if (target === "finaltest" && window.OpticLab.FinalTest) {
+      window.OpticLab.FinalTest.render();
     }
 
     if (window.OpticLab.Media && window.OpticLab.Media.setActiveTab) {
@@ -341,6 +344,9 @@ window.OpticLab.Progress = (function () {
     }
     if (window.OpticLab.Lobby) {
       window.OpticLab.Lobby.init();
+    }
+    if (window.OpticLab.FinalTest) {
+      window.OpticLab.FinalTest.init();
     }
     if (window.OpticLab.EasterEgg) {
       window.OpticLab.EasterEgg.init();

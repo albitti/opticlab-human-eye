@@ -90,6 +90,7 @@
     "experiments",
     "quiz",
     "escape",
+    "finaltest",
     "arcade",
     "study",
     "teacher"

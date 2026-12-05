@@ -3138,7 +3138,7 @@ input[type="range"]::-moz-range-thumb {
 
 .teacher-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -4305,6 +4305,191 @@ input[type="range"]::-moz-range-thumb {
   .egg-3d-hud {
     padding: 14px 16px;
   }
+}
+
+/* ==========================================================================
+   Abschlusstest & Erweiterte Lehrer-Auswertung
+   ========================================================================== */
+
+.finaltest-card {
+  padding: 22px 24px;
+}
+
+.finaltest-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.finaltest-variant-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+}
+
+.finaltest-domain-grid,
+.teacher-finaltest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.finaltest-domain-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.finaltest-domain-box strong {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.finaltest-domain-box span {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.finaltest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.finaltest-prev-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.finaltest-run-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft-option-btn.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.grade-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.grade-pill.grade-good {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.grade-pill.grade-mid {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.grade-pill.grade-low {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.finaltest-order-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.finaltest-order-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ft-order-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.finaltest-review-list {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.finaltest-review-list h3 {
+  margin: 0 0 4px;
+}
+
+.finaltest-review-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.finaltest-review-item.is-correct {
+  border-left: 4px solid #10b981;
+}
+
+.finaltest-review-item.is-wrong {
+  border-left: 4px solid #ef4444;
+}
+
+.finaltest-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+
+.finaltest-review-q {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.finaltest-review-ans {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -229,6 +229,7 @@ const TAB_THEMES = {
   experiments: ['light', 'joy', 'eye'],
   quiz: ['wisdom', 'light', 'hearing'],
   escape: ['protection', 'hearing', 'eye'],
+  finaltest: ['wisdom', 'light', 'creation'],
   arcade: ['joy', 'eye', 'light'],
   study: ['hearing', 'creation', 'wisdom'],
   teacher: ['wisdom', 'eye', 'protection'],

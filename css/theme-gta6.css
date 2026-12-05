@@ -449,6 +449,56 @@ body.theme-gta6 .analytics-bar-fill {
   background: linear-gradient(90deg, #ff2e97, #ff7b54, #ffd166, #00f5d4);
 }
 
+/* Abschlusstest im GTA 6 Vice-City-Look */
+body.theme-gta6 .finaltest-domain-box,
+body.theme-gta6 .finaltest-order-box,
+body.theme-gta6 .finaltest-review-item {
+  background: rgba(26, 14, 54, 0.9);
+  border-color: rgba(255, 46, 151, 0.28);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .finaltest-domain-box strong,
+body.theme-gta6 .finaltest-review-q {
+  color: #faf5ff;
+}
+
+body.theme-gta6 .finaltest-domain-box span,
+body.theme-gta6 .finaltest-review-ans {
+  color: #d6c8f3;
+}
+
+body.theme-gta6 .finaltest-variant-badge,
+body.theme-gta6 .ft-order-pill {
+  background: rgba(0, 245, 212, 0.14);
+  border-color: rgba(0, 245, 212, 0.4);
+  color: #00f5d4;
+}
+
+body.theme-gta6 .ft-option-btn.is-selected {
+  background: rgba(255, 46, 151, 0.28);
+  border-color: #ffd166;
+  box-shadow: 0 0 18px rgba(255, 46, 151, 0.45);
+}
+
+body.theme-gta6 .grade-pill.grade-good {
+  background: rgba(0, 245, 212, 0.2);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.5);
+}
+
+body.theme-gta6 .grade-pill.grade-mid {
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffd166;
+  border: 1px solid rgba(255, 209, 102, 0.5);
+}
+
+body.theme-gta6 .grade-pill.grade-low {
+  background: rgba(255, 77, 109, 0.22);
+  color: #ff9ebb;
+  border: 1px solid rgba(255, 77, 109, 0.5);
+}
+
 /* Easter Egg Modal & Footer im Vice-Stil */
 body.theme-gta6 .egg-modal {
   background: #140b2a;

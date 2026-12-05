@@ -688,5 +688,11 @@ window.OpticLab.Anatomy = (function () {
     });
   }
 
-  return { init: init, selectPart: selectPart };
+  function refreshUI() {
+    renderPartPills();
+    applyVisualHighlights();
+    updateExploredCounter();
+  }
+
+  return { init: init, selectPart: selectPart, refreshUI: refreshUI };
 })();

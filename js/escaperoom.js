@@ -7,28 +7,38 @@ window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.EscapeRoom = (function () {
   const TARGET_CODE = "26485";
-  const ESCAPE_PROGRESS_KEY = "sehlabor_escape_progress_v1";
 
-  let savedEscapeProgress = { stationsSolved: 0, completed: false };
-  try {
-    const rawEsc = localStorage.getItem(ESCAPE_PROGRESS_KEY);
-    if (rawEsc) {
-      const parsedEsc = JSON.parse(rawEsc);
-      if (parsedEsc && typeof parsedEsc === "object") {
-        savedEscapeProgress = Object.assign(savedEscapeProgress, parsedEsc);
-      }
-    }
-  } catch (e) {
-    // Speicherzugriff nicht verfügbar
+  function escapeStorageKey() {
+    const uid = window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest";
+    return "sehlabor_escape_progress_v1__" + uid;
   }
 
-  function persistEscapeProgress() {
+  let savedEscapeProgress = { stationsSolved: 0, completed: false };
+
+  function loadEscapeProgress() {
+    savedEscapeProgress = { stationsSolved: 0, completed: false };
     try {
-      localStorage.setItem(ESCAPE_PROGRESS_KEY, JSON.stringify(savedEscapeProgress));
+      const rawEsc = localStorage.getItem(escapeStorageKey());
+      if (rawEsc) {
+        const parsedEsc = JSON.parse(rawEsc);
+        if (parsedEsc && typeof parsedEsc === "object") {
+          savedEscapeProgress = Object.assign(savedEscapeProgress, parsedEsc);
+        }
+      }
     } catch (e) {
       // Speicherzugriff nicht verfügbar
     }
   }
+
+  function persistEscapeProgress() {
+    try {
+      localStorage.setItem(escapeStorageKey(), JSON.stringify(savedEscapeProgress));
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  loadEscapeProgress();
 
   const S1_OPTIONS = [
     {
@@ -919,8 +929,59 @@ window.OpticLab.EscapeRoom = (function () {
     }
   }
 
+  function resetRuntimeState() {
+    stopTimer();
+    state.started = false;
+    state.finished = false;
+    state.station = 1;
+    state.digits = [null, null, null, null, null];
+    state.mistakes = 0;
+    state.hintsUsed = 0;
+    state.hintVisible = false;
+    state.startTimeMs = 0;
+    state.elapsedSec = 0;
+    state.s1Selected = {};
+    state.s1Feedback = "";
+    state.s1Solved = false;
+    state.s2Db = 85;
+    state.s2Q1 = null;
+    state.s2Q2 = null;
+    state.s2Feedback = "";
+    state.s3Answers = {};
+    state.s3Feedback = "";
+    state.s4OrderIdx = 0;
+    state.s4Tiles = [];
+    state.s4TrafficChoice = null;
+    state.s4Feedback = "";
+    state.s5DigitSolved = false;
+    state.s5DigitFeedback = "";
+    state.s5KeypadInput = "";
+    state.s5LockFeedback = "";
+    state.lastResult = null;
+  }
+
+  function reloadForUser() {
+    resetRuntimeState();
+    loadEscapeProgress();
+    render();
+  }
+
+  function resetForUser() {
+    resetRuntimeState();
+    try {
+      localStorage.removeItem(escapeStorageKey());
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+    savedEscapeProgress = { stationsSolved: 0, completed: false };
+    persistEscapeProgress();
+    render();
+  }
+
   return {
     init: init,
+    reloadForUser: reloadForUser,
+    resetForUser: resetForUser,
     getProgressSummary: function () {
       return {
         stationsSolved: savedEscapeProgress.stationsSolved || 0,

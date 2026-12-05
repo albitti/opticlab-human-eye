@@ -511,6 +511,17 @@ body.theme-gta6 .grade-pill.grade-low {
   border: 1px solid rgba(255, 77, 109, 0.5);
 }
 
+body.theme-gta6 .arcade-reset-btn {
+  color: #ff9ebb;
+  border-color: rgba(255, 77, 109, 0.45);
+}
+
+body.theme-gta6 .arcade-reset-btn:hover {
+  background: rgba(255, 77, 109, 0.22);
+  border-color: #ff4d6d;
+  color: #ffffff;
+}
+
 /* Easter Egg Modal & Footer im Vice-Stil */
 body.theme-gta6 .egg-modal {
   background: #140b2a;

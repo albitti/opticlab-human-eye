@@ -767,6 +767,25 @@ window.OpticLab.FinalTest = (function () {
     };
   }
 
+  function reloadForUser() {
+    stopRunTimer();
+    activeRun = null;
+    mode = "intro";
+    render();
+  }
+
+  function resetForUser() {
+    stopRunTimer();
+    const key = getActiveStudentKey();
+    if (resultsByStudent && Object.prototype.hasOwnProperty.call(resultsByStudent, key)) {
+      delete resultsByStudent[key];
+      saveStorage();
+    }
+    activeRun = null;
+    mode = "intro";
+    render();
+  }
+
   function init() {
     loadStorage();
     render();
@@ -775,6 +794,8 @@ window.OpticLab.FinalTest = (function () {
   return {
     init: init,
     render: render,
-    getResultSummary: getResultSummary
+    getResultSummary: getResultSummary,
+    reloadForUser: reloadForUser,
+    resetForUser: resetForUser
   };
 })();

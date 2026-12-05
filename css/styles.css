@@ -4392,6 +4392,25 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
 }
 
+.arcade-hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arcade-reset-btn {
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+}
+
+.arcade-reset-btn:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
 .finaltest-prev-row {
   display: flex;
   flex-wrap: wrap;

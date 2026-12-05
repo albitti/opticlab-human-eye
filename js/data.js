@@ -4,6 +4,27 @@
    ========================================================================== */
 window.OpticLab = window.OpticLab || {};
 
+window.OpticLab.getActiveUserKey = function () {
+  if (window.OpticLab.Lobby && window.OpticLab.Lobby.getCurrentStudent) {
+    const stu = window.OpticLab.Lobby.getCurrentStudent();
+    if (stu && stu.loggedIn && stu.studentId) {
+      return String(stu.studentId);
+    }
+  }
+  try {
+    const raw = localStorage.getItem("sehlabor_klasse8_session_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.loggedIn && parsed.studentId) {
+        return String(parsed.studentId);
+      }
+    }
+  } catch (e) {
+    // Speicherzugriff nicht verfügbar
+  }
+  return "guest";
+};
+
 window.OpticLab.DATA = {
   parts: [
     {

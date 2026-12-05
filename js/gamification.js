@@ -6,7 +6,21 @@
 window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.Game = (function () {
-  const STORAGE_KEY = "sehlabor_klasse8_game_v1";
+  const SOUND_PREF_KEY = "sehlabor_sound_pref_v1";
+
+  function storageKey() {
+    const uid = window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest";
+    return "sehlabor_klasse8_game_v1__" + uid;
+  }
+
+  function loadSoundPref() {
+    try {
+      const v = localStorage.getItem(SOUND_PREF_KEY);
+      return v === null ? true : v !== "false";
+    } catch (e) {
+      return true;
+    }
+  }
 
   const RANKS = [
     { minXP: 0,    icon: "🔎", name: "Augen-Neuling" },
@@ -225,11 +239,32 @@ window.OpticLab.Game = (function () {
     { key: "quiz",      title: "📝 Wissenstest (12 Fragen)" }
   ];
 
+  function createFreshGameData(preserveIdentity) {
+    const prevName = preserveIdentity && data ? data.playerName : "Spieler/in";
+    const prevClass = preserveIdentity && data ? data.classCode : "";
+    return {
+      playerName: prevName,
+      classCode: prevClass,
+      xp: 0,
+      soundEnabled: loadSoundPref(),
+      badges: [],
+      bestStreak: 0,
+      xpSources: {},
+      highscores: {
+        escape: [],
+        clinic: [],
+        lightpath: [],
+        anatomy: [],
+        quiz: []
+      }
+    };
+  }
+
   let data = {
     playerName: "Spieler/in",
     classCode: "",
     xp: 0,
-    soundEnabled: true,
+    soundEnabled: loadSoundPref(),
     badges: [],
     bestStreak: 0,
     xpSources: {},
@@ -277,12 +312,14 @@ window.OpticLab.Game = (function () {
      PERSISTENZ & INITIALISIERUNG
      ======================================================================== */
   function load() {
+    data = createFreshGameData(false);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey());
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          data = Object.assign({}, data, parsed);
+          data = Object.assign(createFreshGameData(false), parsed);
+          data.soundEnabled = loadSoundPref();
           data.highscores = Object.assign(
             { escape: [], clinic: [], lightpath: [], anatomy: [], quiz: [] },
             parsed.highscores || {}
@@ -298,10 +335,29 @@ window.OpticLab.Game = (function () {
 
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(storageKey(), JSON.stringify(data));
+      localStorage.setItem(SOUND_PREF_KEY, String(Boolean(data.soundEnabled)));
     } catch (e) {
       // Speicherzugriff nicht verfügbar
     }
+  }
+
+  function reloadForUser() {
+    load();
+    updateHeaderUI();
+    renderArcadeHub();
+  }
+
+  function resetForUser() {
+    try {
+      localStorage.removeItem(storageKey());
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+    data = createFreshGameData(true);
+    save();
+    updateHeaderUI();
+    renderArcadeHub();
   }
 
   function init() {
@@ -1356,6 +1412,8 @@ window.OpticLab.Game = (function () {
     playSound: playSound,
     launchConfetti: launchConfetti,
     showToast: showToast,
-    renderArcadeHub: renderArcadeHub
+    renderArcadeHub: renderArcadeHub,
+    reloadForUser: reloadForUser,
+    resetForUser: resetForUser
   };
 })();

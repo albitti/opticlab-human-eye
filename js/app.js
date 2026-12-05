@@ -4,22 +4,34 @@
 window.OpticLab = window.OpticLab || {};
 
 window.OpticLab.Progress = (function () {
-  const KEY = "sehlabor_klasse8_lernstand_v1";
-  let data = {
-    exploredParts: ["cornea"],
-    labsTried: [],
-    experimentsTried: [],
-    challengeCompleted: false,
-    bestQuizScore: null
-  };
+  function storageKey() {
+    const uid = window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest";
+    return "sehlabor_klasse8_lernstand_v1__" + uid;
+  }
+
+  function createFreshData() {
+    return {
+      exploredParts: [],
+      labsTried: [],
+      experimentsTried: [],
+      challengeCompleted: false,
+      bestQuizScore: null
+    };
+  }
+
+  let data = createFreshData();
 
   function load() {
+    data = createFreshData();
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(storageKey());
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          data = Object.assign({}, data, parsed);
+          data = Object.assign(createFreshData(), parsed);
+          if (!Array.isArray(data.exploredParts)) data.exploredParts = [];
+          if (!Array.isArray(data.labsTried)) data.labsTried = [];
+          if (!Array.isArray(data.experimentsTried)) data.experimentsTried = [];
         }
       }
     } catch (e) {
@@ -29,10 +41,21 @@ window.OpticLab.Progress = (function () {
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(data));
+      localStorage.setItem(storageKey(), JSON.stringify(data));
     } catch (e) {
       // Speicherzugriff nicht verfügbar
     }
+  }
+
+  function resetForUser() {
+    try {
+      localStorage.removeItem(storageKey());
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+    data = createFreshData();
+    save();
+    notifySync();
   }
 
   function notifySync() {
@@ -112,7 +135,9 @@ window.OpticLab.Progress = (function () {
     markExperimentTried: markExperimentTried,
     markChallengeCompleted: markChallengeCompleted,
     saveQuizScore: saveQuizScore,
-    getOverallPercent: getOverallPercent
+    getOverallPercent: getOverallPercent,
+    reloadForUser: load,
+    resetForUser: resetForUser
   };
 })();
 
@@ -362,6 +387,93 @@ window.OpticLab.Progress = (function () {
     const footerTeacherLink = document.getElementById("footer-teacher-link");
     if (footerTeacherLink) {
       footerTeacherLink.addEventListener("click", function () { switchTab("teacher"); });
+    }
+
+    function reloadAllUserState() {
+      if (window.OpticLab.Progress && window.OpticLab.Progress.reloadForUser) {
+        window.OpticLab.Progress.reloadForUser();
+      }
+      if (window.OpticLab.Game && window.OpticLab.Game.reloadForUser) {
+        window.OpticLab.Game.reloadForUser();
+      }
+      if (window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.reloadForUser) {
+        window.OpticLab.EscapeRoom.reloadForUser();
+      }
+      if (window.OpticLab.EasterEgg && window.OpticLab.EasterEgg.reloadForUser) {
+        window.OpticLab.EasterEgg.reloadForUser();
+      }
+      if (window.OpticLab.FinalTest && window.OpticLab.FinalTest.reloadForUser) {
+        window.OpticLab.FinalTest.reloadForUser();
+      }
+      if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
+        window.OpticLab.Anatomy.refreshUI();
+      }
+      if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
+        window.OpticLab.Quiz.refreshBestBadge();
+      }
+      updateProgressUI();
+    }
+
+    function resetCurrentUserProgress() {
+      if (window.OpticLab.Progress && window.OpticLab.Progress.resetForUser) {
+        window.OpticLab.Progress.resetForUser();
+      }
+      if (window.OpticLab.Game && window.OpticLab.Game.resetForUser) {
+        window.OpticLab.Game.resetForUser();
+      }
+      if (window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.resetForUser) {
+        window.OpticLab.EscapeRoom.resetForUser();
+      }
+      if (window.OpticLab.EasterEgg && window.OpticLab.EasterEgg.resetForUser) {
+        window.OpticLab.EasterEgg.resetForUser();
+      }
+      if (window.OpticLab.FinalTest && window.OpticLab.FinalTest.resetForUser) {
+        window.OpticLab.FinalTest.resetForUser();
+      }
+      if (window.OpticLab.Lobby && window.OpticLab.Lobby.resetActiveSessionProgress) {
+        window.OpticLab.Lobby.resetActiveSessionProgress();
+      }
+      if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
+        window.OpticLab.Anatomy.refreshUI();
+      }
+      if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
+        window.OpticLab.Quiz.refreshBestBadge();
+      }
+      updateProgressUI();
+      if (window.OpticLab.Lobby) {
+        window.OpticLab.Lobby.renderLobby();
+        if (window.OpticLab.Lobby.syncNow) window.OpticLab.Lobby.syncNow();
+      }
+    }
+
+    window.OpticLab.reloadAllUserState = reloadAllUserState;
+    window.OpticLab.resetCurrentUserProgress = resetCurrentUserProgress;
+
+    const resetBtn = document.getElementById("arcade-reset-progress-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        const stu =
+          window.OpticLab.Lobby && window.OpticLab.Lobby.getCurrentStudent
+            ? window.OpticLab.Lobby.getCurrentStudent()
+            : { name: "", loggedIn: false };
+        const userLabel = stu.loggedIn && stu.name ? stu.name : "Gast";
+        const confirmed = window.confirm(
+          "Möchtest du wirklich alle persönlichen Fortschrittszähler für „" +
+            userLabel +
+            "“ (Lernstand %, EP, Abzeichen, Wissenstest, Escape Room, Abschlusstest & Suchspiel) auf 0 zurücksetzen?"
+        );
+        if (!confirmed) return;
+
+        resetCurrentUserProgress();
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound("tick");
+          window.OpticLab.Game.showToast(
+            "🔄",
+            "Fortschritt zurückgesetzt",
+            "Alle persönlichen Zähler für " + userLabel + " stehen wieder auf 0."
+          );
+        }
+      });
     }
 
     updateProgressUI();

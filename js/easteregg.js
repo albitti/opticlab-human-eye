@@ -7,8 +7,12 @@
 
   window.OpticLab = window.OpticLab || {};
 
-  const STORAGE_KEY = "sehlabor_easteregg_fish_v1";
   const TOTAL_PIECES = 6;
+
+  function eggStorageKey() {
+    const uid = window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest";
+    return "sehlabor_easteregg_fish_v1__" + uid;
+  }
 
   // Feste statische DOM-Anker, die nicht durch dynamisches innerHTML überschrieben werden
   const SPOTS = [
@@ -82,7 +86,7 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(eggStorageKey());
       if (!raw) {
         return {
           foundIds: [],
@@ -112,10 +116,50 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(eggStorageKey(), JSON.stringify(state));
     } catch (e) {
       // Speicher im privaten Modus ggf. nicht verfügbar
     }
+  }
+
+  function syncSpotButtonsUI() {
+    document.querySelectorAll(".egg-spot[data-egg-id]").forEach(function (btn) {
+      const id = btn.getAttribute("data-egg-id");
+      const isFound = state.foundIds.indexOf(id) !== -1;
+      btn.classList.toggle("is-found", isFound);
+      btn.innerHTML =
+        '<span class="egg-spot-glyph" aria-hidden="true">' +
+        (isFound ? "✓" : "🧩") +
+        "</span>";
+    });
+  }
+
+  function reloadForUser() {
+    state = loadState();
+    selectedSlot = null;
+    if (modalBackdropEl && !modalBackdropEl.hidden) closeModal();
+    if (stage3DEl && !stage3DEl.hidden) close3DStage();
+    syncSpotButtonsUI();
+    updateFab();
+  }
+
+  function resetForUser() {
+    try {
+      localStorage.removeItem(eggStorageKey());
+    } catch (e) {
+      // Speicher im privaten Modus ggf. nicht verfügbar
+    }
+    state = {
+      foundIds: [],
+      boardOrder: INITIAL_SHUFFLE.slice(),
+      solved: false
+    };
+    saveState();
+    selectedSlot = null;
+    if (modalBackdropEl && !modalBackdropEl.hidden) closeModal();
+    if (stage3DEl && !stage3DEl.hidden) close3DStage();
+    syncSpotButtonsUI();
+    updateFab();
   }
 
   function isSolvedOrder(order) {
@@ -828,6 +872,8 @@
   window.OpticLab.EasterEgg = {
     init: init,
     openModal: openModal,
-    launchWild3DCelebration: launchWild3DCelebration
+    launchWild3DCelebration: launchWild3DCelebration,
+    reloadForUser: reloadForUser,
+    resetForUser: resetForUser
   };
 })();

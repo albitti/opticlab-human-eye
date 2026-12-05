@@ -626,6 +626,9 @@ window.OpticLab.Lobby = (function () {
         lobbyFeedback = "";
         lastActivityMs = Date.now();
         saveSession();
+        if (window.OpticLab.reloadAllUserState) {
+          window.OpticLab.reloadAllUserState();
+        }
         applyIdentityToGame();
         syncNow();
 
@@ -658,6 +661,9 @@ window.OpticLab.Lobby = (function () {
         session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
         session.visitLog = [];
         saveSession();
+        if (window.OpticLab.reloadAllUserState) {
+          window.OpticLab.reloadAllUserState();
+        }
         updateHeaderPlayerChip();
         renderLobby();
       });
@@ -1256,6 +1262,30 @@ window.OpticLab.Lobby = (function () {
     }
   }
 
+  function resetActiveSessionProgress() {
+    session.activeTimeTotalSec = 0;
+    session.activeTimeByTab = {
+      lobby: 0,
+      explore: 0,
+      labs: 0,
+      experiments: 0,
+      quiz: 0,
+      escape: 0,
+      finaltest: 0,
+      arcade: 0,
+      study: 0
+    };
+    session.visitLog = session.loggedIn && TAB_LABELS[currentTab]
+      ? [{ tab: currentTab, enteredAt: new Date().toISOString(), durationSec: 0 }]
+      : [];
+    saveSession();
+    if (session.loggedIn && session.studentId) {
+      localStudents[session.studentId] = computeSnapshot();
+      saveLocalStudents();
+    }
+    renderTeacherView();
+  }
+
   return {
     init: init,
     renderLobby: renderLobby,
@@ -1264,6 +1294,7 @@ window.OpticLab.Lobby = (function () {
     getCurrentStudent: getCurrentStudent,
     setActiveTab: setActiveTab,
     scheduleSync: scheduleSync,
-    syncNow: syncNow
+    syncNow: syncNow,
+    resetActiveSessionProgress: resetActiveSessionProgress
   };
 })();

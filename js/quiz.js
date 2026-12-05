@@ -239,5 +239,5 @@ window.OpticLab.Quiz = (function () {
     }
   }
 
-  return { init: init };
+  return { init: init, refreshBestBadge: updateBestScoreBadge };
 })();

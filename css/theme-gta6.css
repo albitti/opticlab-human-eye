@@ -203,10 +203,22 @@ body.theme-gta6 .player-chip.is-signed-in {
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
 }
 
+body.theme-gta6 .version-switcher-group {
+  background: rgba(15, 7, 34, 0.88);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+}
+
 body.theme-gta6 .version-switch-link {
-  border: 1px solid rgba(0, 245, 212, 0.45);
-  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid rgba(0, 245, 212, 0.3);
+  background: rgba(0, 245, 212, 0.08);
   color: #00f5d4;
+}
+
+body.theme-gta6 .version-switch-link.is-current {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 0 12px rgba(255, 46, 151, 0.5);
 }
 
 body.theme-gta6 .version-switch-link:hover {

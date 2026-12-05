@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de13" />
-  <link rel="stylesheet" href="css/theme-gta6.css?v=de13" />
+  <link rel="stylesheet" href="css/styles.css?v=de14" />
+  <link rel="stylesheet" href="css/theme-gta6.css?v=de14" />
 </head>
 
 <body class="theme-gta6">
@@ -50,7 +50,11 @@
         </aside>
 
         <div class="header-actions">
-          <a class="btn btn-ghost btn-sm version-switch-link" href="index.html" title="Zur klassischen Version 1 wechseln">☀️ Klassik V1</a>
+          <div class="version-switcher-group no-print" role="group" aria-label="Design-Version wählen">
+            <a class="btn btn-ghost btn-sm version-switch-link" href="index.html" title="Klassik Version 1">☀️ V1</a>
+            <a class="btn btn-ghost btn-sm version-switch-link is-current" href="v2.html" aria-current="true" title="GTA 6 Vice-Edition (V2)">🌴 V2</a>
+            <a class="btn btn-ghost btn-sm version-switch-link" href="v3.html" title="1980er Retro-Edition (V3)">📼 80er</a>
+          </div>
 
           <button class="player-chip" id="header-player-chip" type="button" title="Schüler-Profil &amp; Lobby öffnen">
             <span aria-hidden="true">👤</span>
@@ -861,25 +865,29 @@
     <div class="footer-inner">
       <p><strong id="bitapps-copyright">© 2026 BitApps</strong> · SehLabor — Interaktive Lernanwendung Biologie Klasse 8 (Auge, Ohr &amp; Sinnesschutz)</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <a class="btn btn-ghost btn-sm version-switch-link" href="index.html">☀️ Klassik V1</a>
+        <div class="version-switcher-group" role="group" aria-label="Design-Version wählen">
+          <a class="btn btn-ghost btn-sm version-switch-link" href="index.html">☀️ Klassik V1</a>
+          <a class="btn btn-ghost btn-sm version-switch-link is-current" href="v2.html" aria-current="true">🌴 GTA 6 V2</a>
+          <a class="btn btn-ghost btn-sm version-switch-link" href="v3.html">📼 80er Retro V3</a>
+        </div>
         <button class="btn btn-ghost btn-sm" id="footer-teacher-link" type="button">👩‍🏫 Lehrer-Statistik</button>
       </div>
     </div>
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de13"></script>
-  <script src="js/gamification.js?v=de13"></script>
-  <script src="js/anatomy.js?v=de13"></script>
-  <script src="js/labs.js?v=de13"></script>
-  <script src="js/experiments.js?v=de13"></script>
-  <script src="js/quiz.js?v=de13"></script>
-  <script src="js/escaperoom.js?v=de13"></script>
-  <script src="js/lobby.js?v=de13"></script>
-  <script src="js/finaltest.js?v=de13"></script>
-  <script src="js/easteregg.js?v=de13"></script>
-  <script src="js/media.js?v=de13"></script>
-  <script src="js/app.js?v=de13"></script>
+  <script src="js/data.js?v=de14"></script>
+  <script src="js/gamification.js?v=de14"></script>
+  <script src="js/anatomy.js?v=de14"></script>
+  <script src="js/labs.js?v=de14"></script>
+  <script src="js/experiments.js?v=de14"></script>
+  <script src="js/quiz.js?v=de14"></script>
+  <script src="js/escaperoom.js?v=de14"></script>
+  <script src="js/lobby.js?v=de14"></script>
+  <script src="js/finaltest.js?v=de14"></script>
+  <script src="js/easteregg.js?v=de14"></script>
+  <script src="js/media.js?v=de14"></script>
+  <script src="js/app.js?v=de14"></script>
 </body>
 
 </html>

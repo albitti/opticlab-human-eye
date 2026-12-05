@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SehLabor" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>SehLabor V3 (1980er Retro-Edition) — Auge, Ohr &amp; Sinnesschutz | Biologie Klasse 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="css/styles.css?v=de14" />
+  <link rel="stylesheet" href="css/theme-retro80s.css?v=de14" />
+</head>
+
+<body class="theme-retro80s">
+  <a class="skip-link" href="#main-content">Direkt zum Hauptinhalt springen</a>
+
+  <!-- Kopfzeile & Fortschrittsanzeige -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z"
+                stroke="currentColor" stroke-width="2.4" fill="#E0F2FE" />
+              <circle cx="18" cy="18" r="6.5" fill="#0E7490" />
+              <circle cx="18" cy="18" r="3" fill="#0F172A" />
+              <circle cx="15.8" cy="15.8" r="1.4" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">SehLabor <span class="v3-badge">80ER RETRO</span></span>
+            <span class="brand-sub">Biologie Klasse 8 · Auge, Ohr &amp; Sinnesschutz</span>
+          </div>
+        </div>
+
+        <aside id="header-bible-verse" class="bible-verse-card header-verse-card" data-verse-tab="lobby" aria-label="Ermutigende Bibelstelle">
+          <span class="bible-verse-icon" aria-hidden="true">✨</span>
+          <div class="bible-verse-body">
+            <span class="bible-verse-quote">„Ich danke dir dafür, dass ich wunderbar gemacht bin; wunderbar sind deine Werke; das erkennt meine Seele.“</span>
+            <cite class="bible-verse-ref">— Psalm 139,14</cite>
+          </div>
+          <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
+        </aside>
+
+        <div class="header-actions">
+          <div class="version-switcher-group no-print" role="group" aria-label="Design-Version wählen">
+            <a class="btn btn-ghost btn-sm version-switch-link" href="index.html" title="Klassik Version 1">☀️ V1</a>
+            <a class="btn btn-ghost btn-sm version-switch-link" href="v2.html" title="GTA 6 Vice-Edition (V2)">🌴 V2</a>
+            <a class="btn btn-ghost btn-sm version-switch-link is-current" href="v3.html" aria-current="true" title="1980er Retro-Edition (V3)">📼 80er</a>
+          </div>
+
+          <button class="player-chip" id="header-player-chip" type="button" title="Schüler-Profil &amp; Lobby öffnen">
+            <span aria-hidden="true">👤</span>
+            <span id="header-player-name">Anmelden</span>
+          </button>
+
+          <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
+
+          <button class="xp-pill" id="xp-rank-pill" type="button" title="Erfahrungspunkte, Rang &amp; Spiele öffnen">
+            <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
+            <div class="progress-meta">
+              <span class="progress-label" id="header-rank-name">Augen-Neuling</span>
+              <strong class="progress-value" id="header-xp-value">0 EP</strong>
+            </div>
+          </button>
+
+          <div class="progress-pill" id="overall-progress-pill" title="Dein gesamter Lernfortschritt">
+            <div class="progress-ring-wrap">
+              <svg viewBox="0 0 36 36" width="30" height="30">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
+                <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
+                  stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
+              </svg>
+            </div>
+            <div class="progress-meta">
+              <span class="progress-label">Lernstand</span>
+              <strong class="progress-value" id="overall-progress-text">0 %</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Lernbereiche">
+        <button class="nav-btn is-active" data-tab="lobby" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>Lobby</span>
+        </button>
+        <button class="nav-btn" data-tab="explore">
+          <span class="nav-icon" aria-hidden="true">👁️</span>
+          <span>Bau des Auges</span>
+        </button>
+        <button class="nav-btn" data-tab="labs">
+          <span class="nav-icon" aria-hidden="true">🔬</span>
+          <span>Optik-Versuche</span>
+        </button>
+        <button class="nav-btn" data-tab="experiments">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span>Selbstversuche</span>
+        </button>
+        <button class="nav-btn" data-tab="quiz">
+          <span class="nav-icon" aria-hidden="true">📝</span>
+          <span>Wissenstest</span>
+        </button>
+        <button class="nav-btn" data-tab="escape">
+          <span class="nav-icon" aria-hidden="true">🔐</span>
+          <span>Escape Room</span>
+        </button>
+        <button class="nav-btn" data-tab="finaltest">
+          <span class="nav-icon" aria-hidden="true">🎓</span>
+          <span>Abschlusstest</span>
+        </button>
+        <button class="nav-btn" data-tab="arcade">
+          <span class="nav-icon" aria-hidden="true">🏆</span>
+          <span>Spiele &amp; Rekorde</span>
+        </button>
+        <button class="nav-btn" data-tab="study">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Lernübersicht</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container">
+    <!-- =================================================================
+         BEREICH 0: START-LOBBY (NAME, PIN & MISSIONS-ÜBERSICHT)
+         ================================================================= -->
+    <section id="tab-lobby" class="tab-panel is-active" aria-labelledby="lobby-heading">
+      <div id="lobby-root"></div>
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-lobby-senses.jpg"
+          data-lightbox-title="Lehrtafel I (1980er): Sinnesorgane Auge &amp; Ohr"
+          data-lightbox-caption="Sehen und Hören verbinden uns jeden Augenblick mit Licht, Farben, Stimmen und der Natur.">
+          <img src="images/retro80s-lobby-senses.jpg" alt="Anatomische Doppeltafel im Stil der 1980er Jahre: Längsschnitt von Auge und Hörschnecke (Cochlea) mit Nervenbahnen" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Archiv-Lehrtafel 1984: Auge &amp; Hörorgan — Klick zum Vergrößern</strong>
+          <p>Lichtstrahlen, Farben und Schallwellen werden von unseren Sinnesorganen blitzschnell in bewusste Eindrücke verwandelt.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 1: BAU DES AUGES & ZUORDNUNGS-ÜBUNG
+         ================================================================= -->
+    <section id="tab-explore" class="tab-panel" aria-labelledby="explore-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 1 · Bau &amp; Funktion</span>
+          <h1 id="explore-heading">Bau und Funktion des menschlichen Auges</h1>
+          <p class="section-lead">
+            Klicke einen Bestandteil im Längsschnitt an, um den Weg des Lichts von der Hornhaut bis zum Sehzentrum im
+            Gehirn zu erkunden – oder wechsle zur <strong>Zuordnungs-Übung</strong>, um alle Begriffe selbst zu
+            bestimmen.
+          </p>
+        </div>
+        <div class="mode-switcher" role="tablist" aria-label="Darstellungsmodus">
+          <button class="mode-btn is-active" id="mode-explore-btn" data-anatomy-mode="explore">Erkunden</button>
+          <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Zuordnungs-Übung</button>
+        </div>
+      </div>
+
+      <!-- Filterleiste / Übungs-Banner -->
+      <div id="explore-toolbar" class="toolbar-row">
+        <div class="filter-group" role="group" aria-label="Bauteile des Auges filtern">
+          <button class="chip is-active" data-filter="all">Alle 13 Bestandteile</button>
+          <button class="chip" data-filter="optics">Lichtbrechende Medien</button>
+          <button class="chip" data-filter="coats">Augenhäute &amp; Glaskörper</button>
+          <button class="chip" data-filter="neural">Netzhaut &amp; Reizleitung</button>
+        </div>
+        <div class="stat-badge" id="explored-counter">
+          Erkundet: <strong>0 / 13</strong>
+        </div>
+      </div>
+
+      <div id="challenge-banner" class="challenge-banner is-hidden" aria-live="polite">
+        <div class="challenge-prompt-wrap">
+          <span class="challenge-tag">GESUCHTER BESTANDTEIL</span>
+          <h2 id="challenge-target-text">Klicke auf: Hornhaut</h2>
+          <p id="challenge-hint-text" class="challenge-hint"></p>
+        </div>
+        <div class="challenge-controls">
+          <div class="challenge-stats">
+            <span>Treffer: <strong id="challenge-score">0</strong></span>
+            <span>Punkte: <strong id="challenge-points">0</strong></span>
+            <span>Serie: <strong id="challenge-streak">0</strong> 🔥</span>
+            <span>Zeit: <strong id="challenge-timer">00:00</strong></span>
+            <span>Verbleibend: <strong id="challenge-remaining">13</strong></span>
+          </div>
+          <div class="challenge-btns">
+            <button class="btn btn-secondary btn-sm" id="challenge-hint-btn">Hinweis zeigen</button>
+            <button class="btn btn-ghost btn-sm" id="challenge-reset-btn">Neu beginnen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="anatomy-grid">
+        <!-- Interaktiver Längsschnitt -->
+        <div class="card diagram-card">
+          <div class="diagram-header">
+            <span class="diagram-caption">Waagerechter Längsschnitt durch das menschliche Auge (links = Vorderseite,
+              rechts = Richtung Gehirn)</span>
+            <label class="toggle-inline" id="labels-toggle-wrap">
+              <input type="checkbox" id="toggle-diagram-labels" checked />
+              <span>Beschriftung einblenden</span>
+            </label>
+          </div>
+          <div class="svg-stage" id="eye-svg-stage"></div>
+          <div class="diagram-legend">
+            <span><i class="dot dot-optics"></i> Lichtbrechende Medien</span>
+            <span><i class="dot dot-coats"></i> Augenhäute &amp; Glaskörper</span>
+            <span><i class="dot dot-neural"></i> Netzhaut &amp; Reizleitung</span>
+            <span><i class="dot dot-light"></i> Strahlengang des Lichts</span>
+          </div>
+        </div>
+
+        <!-- Infokarte -->
+        <aside class="card detail-card" id="part-detail-card" aria-live="polite"></aside>
+      </div>
+
+      <!-- Schnellauswahl -->
+      <div class="card parts-strip-card">
+        <div class="parts-strip-header">
+          <h3>Direktauswahl — Alle 13 Bestandteile</h3>
+          <span class="muted-note">Grünes Häkchen = bereits gelesen</span>
+        </div>
+        <div class="parts-pill-grid" id="parts-pill-grid"></div>
+      </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-explore-eye.jpg"
+          data-lightbox-title="Lehrtafel II (1980er): Anatomischer Sagittalschnitt des Augapfels"
+          data-lightbox-caption="Die klare Hornhaut schützt das Auge und bündelt erstes Licht; die fein gezeichnete Iris regelt wie eine Blende die Weite der Pupille.">
+          <img src="images/retro80s-explore-eye.jpg" alt="Anatomische Längsschnitt-Zeichnung des menschlichen Augapfels im Biologiebuch-Stil der 1980er Jahre" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Anatomie-Zeichnung (80er Jahre): Schichten &amp; Binnenbau — Klick zum Vergrößern</strong>
+          <p>Die feinen Muskelfasern der Regenbogenhaut passen unsere Sehöffnung in Sekundenbruchteilen an die Helligkeit an.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 2: OPTIK- & PHYSIOLOGIE-VERSUCHE
+         ================================================================= -->
+    <section id="tab-labs" class="tab-panel" aria-labelledby="labs-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 2 · Interaktive Modelle</span>
+          <h1 id="labs-heading">Optik- &amp; Funktionsmodelle des Auges</h1>
+          <p class="section-lead">
+            Untersuche selbst am Modell, wie sich Augenlinse und Pupille anpassen und wie Sammellinsen sowie
+            Zerstreuungslinsen Fehlsichtigkeiten ausgleichen.
+          </p>
+        </div>
+      </div>
+
+      <div class="subtab-bar" role="tablist" aria-label="Versuch auswählen">
+        <button class="subtab-btn is-active" data-lab="accommodation">1. Akkommodation (Nah &amp; Fern)</button>
+        <button class="subtab-btn" data-lab="pupil">2. Pupillenreflex (Adaptation)</button>
+        <button class="subtab-btn" data-lab="defects">3. Fehlsichtigkeiten &amp; Sehhilfen</button>
+      </div>
+
+      <!-- MODELL 1: AKKOMMODATION -->
+      <div id="lab-accommodation" class="lab-pane is-active">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Strahlengang &amp; Akkommodation der Augenlinse</h2>
+              <span class="status-pill status-good" id="acc-focus-badge">Scharfes Netzhautbild</span>
+            </div>
+            <canvas id="accommodation-canvas" width="760" height="370"
+              aria-label="Modell zur Nah- und Fernakkommodation des Auges"></canvas>
+            <div class="controls-panel">
+              <div class="slider-row">
+                <label for="acc-distance-slider">
+                  <strong>Gegenstandsweite (Entfernung):</strong>
+                  <span id="acc-distance-label" class="mono-readout">Nah (20 cm – Nahakkommodation)</span>
+                </label>
+                <input type="range" id="acc-distance-slider" min="0" max="100" value="20" />
+                <div class="slider-ticks">
+                  <span>Nah (15 cm)</span>
+                  <span>Mittel (1 m)</span>
+                  <span>Fern (ab 6 m / Horizont)</span>
+                </div>
+              </div>
+              <div class="controls-inline-row">
+                <div class="preset-btns">
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="10">📖 Buchseite (Nah)</button>
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="50">🧑‍🏫 Wandtafel (Mittel)</button>
+                  <button class="btn btn-secondary btn-sm" data-acc-preset="95">⛰️ Gebirge (Fern)</button>
+                </div>
+                <label class="toggle-inline">
+                  <input type="checkbox" id="acc-brain-flip" checked />
+                  <span>Bildverarbeitung im Gehirn zeigen</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>Funktionszustand im Auge</h3>
+            <div class="state-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Ziliarmuskel</span>
+                <strong id="acc-ciliary-state">Angespannt</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Linsenbänder</span>
+                <strong id="acc-ligament-state">Erschlafft (locker)</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Augenlinse</span>
+                <strong id="acc-lens-state">Stark gewölbt (kugelig)</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Netzhautbild</span>
+                <strong>Umgekehrt &amp; verkleinert</strong>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="acc-explanation">
+              Lichtstrahlen eines nahen Gegenstands laufen auseinander. Der Ziliarmuskel zieht sich zusammen, die
+              Linsenbänder erschlaffen und die elastische Augenlinse rundet sich ab.
+            </div>
+
+            <div class="brain-preview-box" id="acc-brain-box">
+              <div class="mini-compare">
+                <div>
+                  <span class="mini-label">Auf der Netzhaut</span>
+                  <div class="mini-tree inverted" aria-hidden="true">🌲</div>
+                  <small>Auf dem Kopf stehend</small>
+                </div>
+                <div class="mini-arrow" aria-hidden="true">→ 🧠 →</div>
+                <div>
+                  <span class="mini-label">Eindruck im Gehirn</span>
+                  <div class="mini-tree" aria-hidden="true">🌲</div>
+                  <small>Aufrecht wahrgenommen!</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- MODELL 2: PUPILLENREFLEX -->
+      <div id="lab-pupil" class="lab-pane">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Pupillenreflex (Hell-Dunkel-Adaptation)</h2>
+              <span class="status-pill status-neutral" id="pupil-env-badge">Raumbeleuchtung</span>
+            </div>
+            <div class="pupil-stage" id="pupil-stage">
+              <canvas id="pupil-canvas" width="760" height="340"
+                aria-label="Vorderansicht des Auges zur Veranschaulichung des Pupillenreflexes"></canvas>
+            </div>
+            <div class="controls-panel">
+              <div class="slider-row">
+                <label for="pupil-light-slider">
+                  <strong> Beleuchtungsstärke der Umgebung:</strong>
+                  <span id="pupil-lux-readout" class="mono-readout">50 % · Klassenraum</span>
+                </label>
+                <input type="range" id="pupil-light-slider" min="0" max="100" value="50" />
+                <div class="slider-ticks">
+                  <span>🌑 Nacht</span>
+                  <span>🕯️ Dämmerung</span>
+                  <span>🏫 Klassenraum</span>
+                  <span>☀️ Mittagssonne</span>
+                </div>
+              </div>
+              <div class="preset-btns">
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="5">🌑 Dunkelheit</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="30">🕯️ Dämmerlicht</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="60">🏫 Klassenraum</button>
+                <button class="btn btn-secondary btn-sm" data-pupil-preset="96">☀️ Grelles Sonnenlicht</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>Irismuskulatur &amp; Lichtsinneszellen</h3>
+            <div class="state-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Pupillendurchmesser</span>
+                <strong id="pupil-mm-readout" class="mono-readout">5,0 mm</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Relative Lichtmenge</span>
+                <strong id="pupil-area-readout" class="mono-readout">6,3-fach</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Irismuskulatur</span>
+                <strong id="pupil-muscle-readout">Gleichgewicht</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Aktive Sinneszellen</span>
+                <strong id="pupil-receptor-readout">Zapfen &amp; Stäbchen</strong>
+              </div>
+            </div>
+
+            <div class="receptor-meter">
+              <div class="meter-row">
+                <span>Stäbchen (Dämmerungssehen · Hell-Dunkel)</span>
+                <div class="meter-track">
+                  <div class="meter-fill meter-rods" id="meter-rods-bar" style="width: 50%"></div>
+                </div>
+              </div>
+              <div class="meter-row">
+                <span>Zapfen (Tagessehen · Farben &amp; Schärfe)</span>
+                <div class="meter-track">
+                  <div class="meter-fill meter-cones" id="meter-cones-bar" style="width: 50%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="pupil-explanation">
+              Durch den unwillkürlichen Pupillenreflex regelt die Regenbogenhaut die einfallende Lichtmenge und schützt
+              die empfindliche Netzhaut vor Überblendung.
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- MODELL 3: FEHLSICHTIGKEITEN & SEHHILFEN -->
+      <div id="lab-defects" class="lab-pane">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Fehlsichtigkeiten &amp; Korrektur durch Brillengläser</h2>
+              <span class="status-pill status-good" id="defect-status-badge">Scharf auf der Netzhaut!</span>
+            </div>
+            <canvas id="defects-canvas" width="760" height="360"
+              aria-label="Strahlengang bei Normalsichtigkeit, Kurzsichtigkeit und Weitsichtigkeit"></canvas>
+            <div class="controls-panel defects-controls">
+              <div class="control-group">
+                <span class="control-label">1. Bauform des Auges wählen:</span>
+                <div class="segmented-row" id="defect-condition-group">
+                  <button class="seg-btn is-active" data-condition="normal">Normalsichtig</button>
+                  <button class="seg-btn" data-condition="myopia">Kurzsichtig (Myopie)</button>
+                  <button class="seg-btn" data-condition="hyperopia">Weitsichtig (Hyperopie)</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="control-label">2. Vorgesetzte Linse (Brillenglas) wählen:</span>
+                <div class="segmented-row" id="defect-lens-group">
+                  <button class="seg-btn is-active" data-glasses="none">Ohne Brille</button>
+                  <button class="seg-btn" data-glasses="concave">Zerstreuungslinse ) (</button>
+                  <button class="seg-btn" data-glasses="convex">Sammellinse ( )</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>Seheindruck der Person</h3>
+            <div class="vision-sim-box">
+              <div class="vision-sim-scene" id="vision-sim-scene">
+                <div class="sim-sign" id="vision-sim-target">
+                  <span class="sim-kicker">SEHTAFEL KLASSE 8</span>
+                  <strong class="sim-letters">E F P T O Z</strong>
+                  <small class="sim-sub" id="vision-sim-distance-tag">Wandtafel im Klassenraum (Ferne)</small>
+                </div>
+              </div>
+              <p class="vision-sim-caption" id="vision-sim-caption">Scharfe Abbildung genau auf der Netzhaut.</p>
+            </div>
+
+            <div class="state-metrics two-col">
+              <div class="metric-box">
+                <span class="metric-label">Bau des Augapfels</span>
+                <strong id="defect-shape-readout">Normale Länge</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Lage des Brennpunkts</span>
+                <strong id="defect-focal-readout">Auf der Netzhaut</strong>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="defect-explanation">
+              Beim normalsichtigen Auge vereinigen sich die gebrochenen Lichtstrahlen genau auf der Netzhaut zu einem
+              scharfen Bildpunkt.
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-labs-optics.jpg"
+          data-lightbox-title="Lehrtafel III (1980er): Strahlengang, Akkommodation &amp; Fehlsichtigkeiten"
+          data-lightbox-caption="Konvexe Sammellinsen bündeln parallele Lichtstrahlen in einem Brennpunkt — genau nach diesem Prinzip projiziert auch die elastische Augenlinse das Bild auf die Netzhaut.">
+          <img src="images/retro80s-labs-optics.jpg" alt="Historische Schulwandtafel im 1980er-Design: Strahlengang durch Sammel- und Zerstreuungslinsen ins menschliche Auge" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Optik-Wandtafel (80er Jahre): Linsenbrechung &amp; Korrektur — Klick zum Vergrößern</strong>
+          <p>Je stärker die Wölbung einer Sammellinse, desto stärker werden einfallende Lichtstrahlen zum Brennpunkt hin gebrochen.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 3: SELBSTVERSUCHE
+         ================================================================= -->
+    <section id="tab-experiments" class="tab-panel" aria-labelledby="exp-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 3 · Eigene Beobachtungen</span>
+          <h1 id="exp-heading">Biologische Selbstversuche am eigenen Auge</h1>
+          <p class="section-lead">
+            Führe zwei klassische Schülerversuche direkt am Bildschirm durch: Weise deinen eigenen <strong>Blinden
+              Fleck</strong> nach und beobachte ein <strong>Farb-Nachbild</strong> durch Ermüdung der Zapfen.
+          </p>
+        </div>
+      </div>
+
+      <div class="experiments-stack">
+        <!-- SELBSTVERSUCH 1: BLINDER FLECK -->
+        <article class="card experiment-card">
+          <div class="exp-header">
+            <div>
+              <span class="exp-badge">Selbstversuch 1 · Sehnervenaustritt</span>
+              <h2>Nachweis des Blinden Flecks</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exp-blindspot-done-btn">Als durchgeführt markieren ✓</button>
+          </div>
+
+          <ol class="exp-steps">
+            <li>Setze dich in etwa <strong>40 bis 50 cm Abstand (eine Armlänge)</strong> vor den Bildschirm.</li>
+            <li>Halte dir mit einer Hand das <strong>LINKE Auge</strong> zu.</li>
+            <li>Blicke mit dem <strong>RECHTEN Auge</strong> starr auf das <strong>+</strong>-Kreuz links – schaue nicht
+              zum Kreis hinüber!</li>
+            <li>Verändere langsam deinen Kopfabstand oder schiebe den <strong>Positionsregler</strong>, bis der schwarze
+              Kreis im Seitenblick <strong>völlig verschwindet</strong>!</li>
+          </ol>
+
+          <div class="blindspot-arena" id="blindspot-arena">
+            <div class="bs-cross" aria-label="Fixierkreuz">+</div>
+            <div class="bs-dot" id="bs-dot" aria-label="Prüfpunkt"></div>
+          </div>
+
+          <div class="exp-controls">
+            <label for="bs-slider">
+              <strong>Position des Kreises einstellen:</strong>
+              <span id="bs-slider-val" class="mono-readout">65 %</span>
+            </label>
+            <input type="range" id="bs-slider" min="25" max="92" value="65" />
+            <div class="preset-btns">
+              <button class="btn btn-secondary btn-sm" id="bs-animate-btn">▶ Automatisch hin- und herbewegen</button>
+              <button class="btn btn-ghost btn-sm" id="bs-swap-btn">Linkes Auge prüfen (Seiten wechseln)</button>
+            </div>
+          </div>
+
+          <div class="callout callout-science">
+            <strong>Biologische Auswertung:</strong> Sobald das Abbild des schwarzen Kreises genau auf die
+            Austrittsstelle des Sehnervs (den <em>Blinden Fleck</em>) fällt, wird es unsichtbar, weil dort sämtliche
+            Stäbchen und Zapfen fehlen. Das Sehzentrum im Gehirn ergänzt an dieser Stelle nahtlos die weiße
+            Hintergrundfarbe!
+          </div>
+        </article>
+
+        <!-- SELBSTVERSUCH 2: FARB-NACHBILD -->
+        <article class="card experiment-card">
+          <div class="exp-header">
+            <div>
+              <span class="exp-badge">Selbstversuch 2 · Farbsehen &amp; Zapfen</span>
+              <h2>Farb-Nachbild (Ermüdung der Zapfen)</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exp-afterimage-done-btn">Als durchgeführt markieren ✓</button>
+          </div>
+
+          <ol class="exp-steps">
+            <li>Klicke unten auf <strong>15-Sekunden-Versuch beginnen</strong> und fixiere unbewegt den
+              <strong>schwarzen Punkt</strong> in der Bildmitte.
+            </li>
+            <li>Blinzle möglichst wenig und wandere nicht mit den Augen umher, während die Zeit abläuft.</li>
+            <li>Wenn die Fläche auf Weiß umschaltet, blicke weiter ruhig auf den Mittelpunkt – es erscheint ein farbiges
+              <strong>Nachbild in den Gegenfarben</strong>!
+            </li>
+          </ol>
+
+          <div class="afterimage-arena" id="afterimage-arena">
+            <div class="afterimage-stimulus" id="afterimage-stimulus">
+              <svg viewBox="0 0 360 220" width="360" height="220" role="img"
+                aria-label="Farbvorlage für den Nachbildversuch">
+                <rect x="0" y="0" width="360" height="220" fill="#00E5FF" />
+                <rect x="0" y="0" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="31" width="360" height="31" fill="#111111" />
+                <rect x="0" y="62" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="93" width="360" height="31" fill="#111111" />
+                <rect x="0" y="124" width="360" height="31" fill="#00E5FF" />
+                <rect x="0" y="155" width="360" height="31" fill="#111111" />
+                <rect x="0" y="186" width="360" height="34" fill="#00E5FF" />
+                <rect x="0" y="0" width="150" height="124" fill="#FFE600" />
+                <g fill="#0A0A0A">
+                  <circle cx="30" cy="26" r="7" />
+                  <circle cx="75" cy="26" r="7" />
+                  <circle cx="120" cy="26" r="7" />
+                  <circle cx="52" cy="62" r="7" />
+                  <circle cx="98" cy="62" r="7" />
+                  <circle cx="30" cy="98" r="7" />
+                  <circle cx="75" cy="98" r="7" />
+                  <circle cx="120" cy="98" r="7" />
+                </g>
+                <circle cx="180" cy="110" r="6" fill="#000000" stroke="#FFFFFF" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="afterimage-blank is-hidden" id="afterimage-blank">
+              <div class="center-fix-dot" aria-hidden="true"></div>
+              <span class="afterimage-blank-hint">Weiter den Punkt fixieren! Erkennst du das blaue Eckfeld und die roten
+                Streifen?</span>
+            </div>
+            <div class="afterimage-timer-bar">
+              <span id="afterimage-status">Bereit für den Nachbildversuch</span>
+              <strong id="afterimage-countdown" class="mono-readout">15 s</strong>
+            </div>
+          </div>
+
+          <div class="exp-controls inline-actions">
+            <button class="btn btn-primary" id="afterimage-start-btn">15-Sekunden-Versuch beginnen</button>
+            <button class="btn btn-secondary" id="afterimage-reset-btn">Vorlage zurücksetzen</button>
+          </div>
+
+          <div class="callout callout-science">
+            <strong>Biologische Auswertung:</strong> Das Farbsehen beruht auf drei Zapfentypen für <strong>Rot, Grün und
+              Blau</strong>. Beim langen Fixieren der gelben Fläche werden Rot- und Grün-Zapfen stark gereizt und
+            ermüden vorübergehend. Fällt danach weißes Licht (enthält alle Spektralfarben) auf dieselbe Netzhautstelle,
+            antworten die erholten <strong>Blau-Zapfen</strong> viel stärker – es entsteht ein blaues Nachbild!
+          </div>
+        </article>
+      </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-experiments-retina.jpg"
+          data-lightbox-title="Lehrtafel IV (1980er): Feinbau der Netzhaut (Stäbchen &amp; Zapfen)"
+          data-lightbox-caption="Drei verschiedene Zapfentypen (Rot, Grün, Blau) ermöglichen uns das Farbensehen im Sonnenlicht — bei intensiver Betrachtung ermüden einzelne Zapfen vorübergehend und lassen Komplementärfarben erscheinen.">
+          <img src="images/retro80s-experiments-retina.jpg" alt="Anatomisch-mikroskopische Zeichnung der Netzhaut-Schichten mit Stäbchen- und Zapfenzellen im Druckstil der 1980er Jahre" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Mikroskopie-Tafel (80er Jahre): Stäbchen &amp; Zapfen — Klick zum Vergrößern</strong>
+          <p>Stäbchen liefern Hell-Dunkel-Kontraste in der Dämmerung, während Zapfen am Tag Millionen Farbnuancen unterscheiden.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 4: WISSENSTEST
+         ================================================================= -->
+    <section id="tab-quiz" class="tab-panel" aria-labelledby="quiz-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 4 · Lernkontrolle</span>
+          <h1 id="quiz-heading">Wissenstest: Das menschliche Auge (Klasse 8)</h1>
+          <p class="section-lead">
+            Überprüfe dein Wissen mit 12 Prüfungsfragen zu Augenbau, Akkommodation, Pupillenreflex, Lichtsinneszellen
+            und Fehlsichtigkeiten – inklusive ausführlicher Begründung zu jeder Antwort.
+          </p>
+        </div>
+        <div class="quiz-header-meta">
+          <span class="stat-badge" id="quiz-points-badge">Punkte: <strong>0</strong></span>
+          <span class="stat-badge" id="quiz-combo-badge">Serie: <strong>0</strong> 🔥</span>
+          <span class="stat-badge" id="quiz-best-badge">Bestes Ergebnis: <strong>—</strong></span>
+        </div>
+      </div>
+
+      <div class="card quiz-card" id="quiz-container"></div>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 4A: ESCAPE ROOM — SCHUTZ VON AUGE & OHR (KLASSE 8 SACHSEN)
+         ================================================================= -->
+    <section id="tab-escape" class="tab-panel" aria-labelledby="escape-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 4A · Biologie Klasse 8 Gymnasium Sachsen</span>
+          <h1 id="escape-heading">Escape Room: Schutz von Auge &amp; Ohr</h1>
+          <p class="section-lead">
+            Schütze deine Sinnesorgane vor Smartphones, lauten Kopfhörern, Laserpointern, UV-Strahlung und Gefahren im Straßenverkehr – knacke alle 5 Stationen!
+          </p>
+        </div>
+      </div>
+
+      <div id="escape-room-root"></div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-escape-ear-eye.jpg"
+          data-lightbox-title="Lehrtafel V (1980er): Schutz von Haarzellen &amp; Netzhaut vor Lärm und UV-Licht"
+          data-lightbox-caption="UV-Schutzbrillen bewahren Netzhaut und Linse, gedrosselte Kopfhörer-Lautstärke schützt die empfindlichen Haarzellen im Innenohr, und bewusste Bildschirmpausen mit Blick ins Grüne entlasten die Augenmuskeln.">
+          <img src="images/retro80s-escape-ear-eye.jpg" alt="1980er Gesundheitserziehungs-Tafel: Anatomie der Hörschnecke mit Haarzellen, UV-Schutz und Kassettenrekorder mit Schaumstoff-Kopfhörern" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Gesundheits-Tafel (80er Jahre): Gehör- &amp; Augenschutz — Klick zum Vergrößern</strong>
+          <p>Achte auf die 20-20-20-Regel beim Smartphone, die 60/60-Regel bei Kopfhörern und zuverlässigen UV400-Schutz.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 4C: ABSCHLUSSTEST (KLASSE 8 GYMNASIUM SACHSEN)
+         ================================================================= -->
+    <section id="tab-finaltest" class="tab-panel" aria-labelledby="finaltest-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 4C · Gesamtkontrolle Klasse 8</span>
+          <h1 id="finaltest-heading">Abschlusstest: Auge, Optik, Sinne &amp; Schutz</h1>
+          <p class="section-lead">
+            Prüfung über alle Lernbereiche der App. Jede Schülerin und jeder Schüler erhält eine individuell gemischte Aufgaben- und Antwortreihenfolge — inklusive direkter Ergebnisübertragung an den Lehrerbereich.
+          </p>
+        </div>
+      </div>
+      <div id="finaltest-root"></div>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 4B: SPIELE, HIGHSCORES & ABZEICHEN
+         ================================================================= -->
+    <section id="tab-arcade" class="tab-panel" aria-labelledby="arcade-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Spielen &amp; Sammeln · Optimiert für iPad</span>
+          <h1 id="arcade-heading">Spiele, Online-Bestenlisten &amp; Abzeichen</h1>
+          <p class="section-lead">
+            Sammle Erfahrungspunkte (EP), schalte alle 9 Biologie-Abzeichen frei und vergleiche deine Rekorde über die gemeinsame Online-Bestenliste!
+          </p>
+        </div>
+      </div>
+
+      <!-- Spieler-Status & XP-Fortschritt -->
+      <div class="card arcade-hero">
+        <div class="arcade-hero-left">
+          <span class="eyebrow" style="margin-bottom: 2px;">Dein aktueller Rang</span>
+          <h2 id="arcade-rank-title">🔎 Augen-Neuling</h2>
+          <p class="arcade-xp-text" id="arcade-xp-readout">0 EP · Noch 150 EP bis „Licht-Entdecker“</p>
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="arcade-xp-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="arcade-hero-right">
+          <div class="player-identity-row">
+            <div class="player-name-box">
+              <label for="player-name-input">Vorname / Spitzname:</label>
+              <input type="text" id="player-name-input" class="search-input" maxlength="22" placeholder="Dein Name..." />
+            </div>
+            <div class="player-class-box">
+              <label for="player-class-input">Klasse (optional):</label>
+              <input type="text" id="player-class-input" class="search-input" maxlength="10" placeholder="z. B. 8a" />
+            </div>
+          </div>
+          <div class="stat-badge" id="arcade-badge-count">0 / 10 Abzeichen</div>
+        </div>
+      </div>
+
+      <div class="subtab-bar" role="tablist" aria-label="Spielmodus oder Übersicht wählen">
+        <button class="subtab-btn is-active" data-arcade="clinic">1. 👓 Brillen-Doktor (60 s)</button>
+        <button class="subtab-btn" data-arcade="lightpath">2. 💡 Lichtweg-Sprint</button>
+        <button class="subtab-btn" data-arcade="scores">3. 🏆 Bestenlisten</button>
+        <button class="subtab-btn" data-arcade="badges">4. 🏅 Abzeichen</button>
+      </div>
+
+      <div id="arcade-clinic" class="arcade-pane is-active"></div>
+      <div id="arcade-lightpath" class="arcade-pane"></div>
+
+      <div id="arcade-scores" class="arcade-pane">
+        <div class="toolbar-row scores-toolbar">
+          <div class="scores-status-group">
+            <h2 style="margin:0;">Gemeinsame Bestenlisten</h2>
+            <span class="status-pill status-neutral" id="server-status-badge">💾 Lade Bestenliste...</span>
+          </div>
+          <div class="scores-filter-group">
+            <input type="text" id="leaderboard-class-filter" class="search-input class-filter-input" maxlength="10" placeholder="Klasse filtern (z. B. 8a)" aria-label="Nach Klasse filtern" />
+            <button class="btn btn-secondary btn-sm" id="refresh-highscores-btn">🔄 Aktualisieren</button>
+            <button class="btn btn-ghost btn-sm" id="reset-highscores-btn">Lokale Einträge löschen</button>
+          </div>
+        </div>
+        <div class="leaderboards-grid" id="leaderboards-grid"></div>
+      </div>
+
+      <div id="arcade-badges" class="arcade-pane">
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 5: LERNÜBERSICHT & FACHBEGRIFFE
+         ================================================================= -->
+    <section id="tab-study" class="tab-panel" aria-labelledby="study-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 5 · Zusammenfassung für Klassenarbeiten</span>
+          <h1 id="study-heading">Lernübersicht &amp; Fachwörterverzeichnis</h1>
+          <p class="section-lead">
+            Alle wichtigen Gegenüberstellungen, der Vergleich zwischen Auge und Fotoapparat sowie alle Fachbegriffe auf
+            einen Blick – auch zum Ausdrucken geeignet.
+          </p>
+        </div>
+        <button class="btn btn-secondary no-print" id="print-study-btn">🖨️ Lernübersicht drucken</button>
+      </div>
+
+      <div class="study-section">
+        <h2>Vergleichstabellen im Überblick</h2>
+        <div class="comparison-stack" id="comparison-tables-container"></div>
+      </div>
+
+      <div class="study-section">
+        <div class="glossary-header">
+          <h2>Fachwörterverzeichnis &amp; Fotoapparat-Vergleich</h2>
+          <input type="search" id="glossary-search" class="search-input no-print"
+            placeholder="Begriff suchen (z. B. Hornhaut, Zapfen, Cornea)..."
+            aria-label="Fachwörterverzeichnis durchsuchen" />
+        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </div>
+
+      <figure class="topic-figure-card">
+        <button type="button" class="topic-figure-btn"
+          data-lightbox-src="images/retro80s-study-camera-eye.svg"
+          data-lightbox-title="Lehrtafel VI (1980er): Schnittzeichnung Fotoapparat vs. Auge"
+          data-lightbox-caption="Wie ein Fotoapparat besitzen Augen eine verstellbare Blende (Iris), ein Linsensystem (Hornhaut &amp; Linse), eine lichtdichte Kammer (Aderhaut) und eine lichtempfindliche Schicht (Netzhaut).">
+          <img src="images/retro80s-study-camera-eye.svg" alt="Technische Schnittzeichnung der 1980er Jahre: Vergleich zwischen einer Kleinbild-Spiegelreflexkamera links und dem menschlichen Auge rechts" loading="lazy" />
+          <span class="topic-zoom-pill">🔍 Tafel vergrößern</span>
+        </button>
+        <figcaption class="topic-figure-caption">
+          <strong>Lexikon-Schnittzeichnung (80er Jahre): Kamera ↔ Auge — Klick zum Vergrößern</strong>
+          <p>Die optischen Bauteile unseres Auges funktionieren erstaunlich ähnlich wie eine moderne Kamera — nur mit lebendiger Anpassung.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- =================================================================
+         BEREICH 6: LEHRER-STATISTIK (PIN-GESCHÜTZT)
+         ================================================================= -->
+    <section id="tab-teacher" class="tab-panel" aria-labelledby="teacher-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Auswertung · Biologie Klasse 8</span>
+          <h1 id="teacher-heading">Lehrer-Statistik &amp; Lernzeit-Protokoll</h1>
+          <p class="section-lead">
+            Differenzierter Prozentscore je Kompetenzbereich und protokollierte aktive Lernzeit für jede Schülerin und jeden Schüler.
+          </p>
+        </div>
+      </div>
+      <div id="teacher-root"></div>
+    </section>
+  </main>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <p><strong id="bitapps-copyright">© 2026 BitApps</strong> · SehLabor — Interaktive Lernanwendung Biologie Klasse 8 (Auge, Ohr &amp; Sinnesschutz)</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div class="version-switcher-group" role="group" aria-label="Design-Version wählen">
+          <a class="btn btn-ghost btn-sm version-switch-link" href="index.html">☀️ Klassik V1</a>
+          <a class="btn btn-ghost btn-sm version-switch-link" href="v2.html">🌴 GTA 6 V2</a>
+          <a class="btn btn-ghost btn-sm version-switch-link is-current" href="v3.html" aria-current="true">📼 80er Retro V3</a>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="footer-teacher-link" type="button">👩‍🏫 Lehrer-Statistik</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
+  <script src="js/data.js?v=de14"></script>
+  <script src="js/gamification.js?v=de14"></script>
+  <script src="js/anatomy.js?v=de14"></script>
+  <script src="js/labs.js?v=de14"></script>
+  <script src="js/experiments.js?v=de14"></script>
+  <script src="js/quiz.js?v=de14"></script>
+  <script src="js/escaperoom.js?v=de14"></script>
+  <script src="js/lobby.js?v=de14"></script>
+  <script src="js/finaltest.js?v=de14"></script>
+  <script src="js/easteregg.js?v=de14"></script>
+  <script src="js/media.js?v=de14"></script>
+  <script src="js/app.js?v=de14"></script>
+</body>
+
+</html>

@@ -329,13 +329,33 @@ body {
   100% { transform: translateX(-100%); opacity: 0; }
 }
 
+.version-switcher-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
 .version-switch-link {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
   font-weight: 700;
+  padding: 5px 9px !important;
+  min-height: 32px !important;
+  font-size: 0.78rem !important;
+}
+
+.version-switch-link.is-current {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--border-strong);
+  pointer-events: none;
 }
 
 .stagger-grid > * {

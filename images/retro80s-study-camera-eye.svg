@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="1980er Lehrtafel-Vergleich: Mechanischer Fotoapparat und menschliches Auge">
+  <defs>
+    <pattern id="mmGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#c9b896" stroke-width="0.7" opacity="0.55" />
+    </pattern>
+    <pattern id="hatchDark" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#221b15" stroke-width="1" opacity="0.35" />
+    </pattern>
+    <linearGradient id="lensGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d7ece8" />
+      <stop offset="55%" stop-color="#87c3be" />
+      <stop offset="100%" stop-color="#0f6f6d" />
+    </linearGradient>
+    <linearGradient id="vitreousWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf6ea" />
+      <stop offset="100%" stop-color="#e5d5b5" />
+    </linearGradient>
+  </defs>
+
+  <!-- Vergilbtes 1980er Millimeter-Lehrtafelpapier -->
+  <rect width="960" height="540" fill="#f6eedc" />
+  <rect x="18" y="18" width="924" height="504" fill="url(#mmGrid)" stroke="#221b15" stroke-width="2.5" />
+  <rect x="24" y="24" width="912" height="492" fill="none" stroke="#221b15" stroke-width="0.9" />
+
+  <!-- Oberer Lehrtafel-Dreifarb-Balken (80er Schulbuch) -->
+  <rect x="24" y="24" width="304" height="7" fill="#0f6f6d" />
+  <rect x="328" y="24" width="304" height="7" fill="#d49518" />
+  <rect x="632" y="24" width="304" height="7" fill="#c94c24" />
+
+  <!-- Kopf-Stempel -->
+  <rect x="44" y="42" width="390" height="32" fill="#fbf6ea" stroke="#221b15" stroke-width="2" />
+  <text x="58" y="63" font-family="Courier New, monospace" font-size="14" font-weight="bold" fill="#1e1812" letter-spacing="1.2">ABB. 6 · KAMERA (1984) ↔ AUGE</text>
+
+  <rect x="752" y="42" width="164" height="32" fill="#c94c24" stroke="#221b15" stroke-width="2" />
+  <text x="834" y="63" text-anchor="middle" font-family="Courier New, monospace" font-size="13" font-weight="bold" fill="#fbf6ea" letter-spacing="1">TAFEL VI · OPTIK</text>
+
+  <!-- =========================================================
+       LINKE SEITE: 1980er 35mm SPIEGELREFLEX-KAMERA (QUERSCHNITT)
+       ========================================================= -->
+  <g transform="translate(54, 110)">
+    <!-- Lichtstrahl von links (Gegenstand) -->
+    <line x1="-18" y1="70" x2="-18" y2="230" stroke="#c94c24" stroke-width="3.5" />
+    <polygon points="-18,62 -25,78 -11,78" fill="#c94c24" />
+
+    <!-- Oberer Lichtstrahl -->
+    <polyline points="-18,70 112,115 316,208" fill="none" stroke="#d49518" stroke-width="2.4" stroke-dasharray="6,4" />
+    <!-- Unterer Lichtstrahl -->
+    <polyline points="-18,230 112,185 316,92" fill="none" stroke="#0f6f6d" stroke-width="2.4" stroke-dasharray="6,4" />
+
+    <!-- Kamera-Metallgehäuse (lichtdichte Kammer) -->
+    <path d="M 110 56 L 348 56 L 348 250 L 110 250 L 110 202 L 46 202 L 46 104 L 110 104 Z" fill="#2b2723" stroke="#1c1510" stroke-width="2.5" />
+    <!-- Innenkammer -->
+    <rect x="118" y="72" width="204" height="162" fill="#151311" stroke="#6e5f50" stroke-width="1.5" />
+    <!-- Pentaprisma oben -->
+    <polygon points="158,56 184,22 284,22 308,56" fill="#d9cbb0" stroke="#221b15" stroke-width="2.5" />
+    <polygon points="172,52 192,29 276,29 294,52" fill="url(#hatchDark)" stroke="#221b15" stroke-width="1.2" />
+
+    <!-- Objektivtubus links -->
+    <rect x="34" y="96" width="84" height="114" fill="#d9cbb0" stroke="#221b15" stroke-width="2.4" />
+    <!-- Sammellinse (Objektiv) -->
+    <ellipse cx="78" cy="153" rx="14" ry="44" fill="url(#lensGlass)" stroke="#221b15" stroke-width="2.2" />
+    <ellipse cx="104" cy="153" rx="10" ry="38" fill="url(#lensGlass)" stroke="#221b15" stroke-width="2" />
+
+    <!-- Irisblende im Objektiv -->
+    <rect x="112" y="98" width="9" height="32" fill="#c94c24" stroke="#221b15" stroke-width="1.8" />
+    <rect x="112" y="176" width="9" height="32" fill="#c94c24" stroke="#221b15" stroke-width="1.8" />
+
+    <!-- 35mm Kleinbildfilm rechts innen -->
+    <rect x="314" y="78" width="12" height="150" fill="#d49518" stroke="#221b15" stroke-width="2" />
+    <!-- Umgekehrtes Bild auf dem Film -->
+    <line x1="306" y1="96" x2="306" y2="206" stroke="#c94c24" stroke-width="3" />
+    <polygon points="306,214 300,200 312,200" fill="#c94c24" />
+
+    <!-- Filmspulen rechts & links -->
+    <circle cx="333" cy="96" r="9" fill="#efe3ca" stroke="#221b15" stroke-width="1.8" />
+    <circle cx="333" cy="212" r="9" fill="#efe3ca" stroke="#221b15" stroke-width="1.8" />
+
+    <!-- Kamera-Beschriftungen -->
+    <text x="195" y="280" text-anchor="middle" font-family="Courier New, monospace" font-size="13" font-weight="bold" fill="#1e1812">FOTOAPPARAT (1980ER SLR)</text>
+    <text x="72" y="84" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#0f6f6d">OBJEKTIV</text>
+    <text x="148" y="90" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#c94c24">BLENDE</text>
+    <text x="276" y="70" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#ffd166">FILM</text>
+  </g>
+
+  <!-- Mittel-Vergleichsbrücke -->
+  <g transform="translate(442, 164)">
+    <line x1="38" y1="0" x2="38" y2="225" stroke="#221b15" stroke-width="1.5" stroke-dasharray="5,5" />
+    <rect x="-26" y="18" width="128" height="24" rx="3" fill="#d7ece8" stroke="#221b15" stroke-width="1.6" />
+    <text x="38" y="34" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#0f6f6d">LINSE ↔ OBJEKTIV</text>
+
+    <rect x="-26" y="64" width="128" height="24" rx="3" fill="#f8d5c9" stroke="#221b15" stroke-width="1.6" />
+    <text x="38" y="80" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#c94c24">IRIS ↔ BLENDE</text>
+
+    <rect x="-26" y="110" width="128" height="24" rx="3" fill="#f9e6b3" stroke="#221b15" stroke-width="1.6" />
+    <text x="38" y="126" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#1e1812">NETZHAUT ↔ FILM</text>
+
+    <rect x="-26" y="156" width="128" height="24" rx="3" fill="#d8e1f0" stroke="#221b15" stroke-width="1.6" />
+    <text x="38" y="172" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#244573">ADERHAUT ↔ KAMMER</text>
+  </g>
+
+  <!-- =========================================================
+       RECHTE SEITE: MENSCHLICHES AUGE (ANATOMISCHER QUERSCHNITT)
+       ========================================================= -->
+  <g transform="translate(550, 110)">
+    <!-- Lichtstrahl von rechts bzw. von links nach rechts -->
+    <line x1="-10" y1="78" x2="-10" y2="222" stroke="#c94c24" stroke-width="3.5" />
+    <polygon points="-10,70 -17,86 -3,86" fill="#c94c24" />
+
+    <!-- Äußere Lederhaut (Sklera) -->
+    <path d="M 88 94 C 130 40, 272 44, 308 134 L 352 130 L 352 174 L 308 170 C 272 260, 130 264, 88 210 C 66 184, 64 120, 88 94 Z"
+          fill="#fbf6ea" stroke="#221b15" stroke-width="2.6" />
+
+    <!-- Vorgewölbte Hornhaut (Cornea) -->
+    <path d="M 88 94 C 54 126, 54 178, 88 210" fill="#d7ece8" fill-opacity="0.72" stroke="#0f6f6d" stroke-width="2.8" />
+
+    <!-- Aderhaut (Choroidea, dunkel) -->
+    <path d="M 102 102 C 142 54, 260 56, 294 138 L 294 166 C 260 248, 142 250, 102 202"
+          fill="none" stroke="#244573" stroke-width="7" />
+
+    <!-- Netzhaut (Retina, gelb/ocker innen) -->
+    <path d="M 110 107 C 146 62, 254 64, 286 140 L 286 164 C 254 240, 146 242, 110 197"
+          fill="url(#vitreousWash)" stroke="#d49518" stroke-width="5.5" />
+
+    <!-- Strahlenverläufe im Glaskörper -->
+    <polyline points="-10,78 122,126 282,196" fill="none" stroke="#d49518" stroke-width="2.4" stroke-dasharray="6,4" />
+    <polyline points="-10,222 122,178 282,108" fill="none" stroke="#0f6f6d" stroke-width="2.4" stroke-dasharray="6,4" />
+
+    <!-- Regenbogenhaut (Iris) -->
+    <rect x="100" y="96" width="11" height="36" rx="3" fill="#c94c24" stroke="#221b15" stroke-width="1.8" />
+    <rect x="100" y="172" width="11" height="36" rx="3" fill="#c94c24" stroke="#221b15" stroke-width="1.8" />
+
+    <!-- Augenlinse & Linsenbänder -->
+    <line x1="126" y1="88" x2="126" y2="112" stroke="#221b15" stroke-width="1.5" stroke-dasharray="2,2" />
+    <line x1="126" y1="192" x2="126" y2="216" stroke="#221b15" stroke-width="1.5" stroke-dasharray="2,2" />
+    <ellipse cx="126" cy="152" rx="16" ry="42" fill="url(#lensGlass)" stroke="#221b15" stroke-width="2.2" />
+
+    <!-- Umgekehrtes Netzhautbild -->
+    <line x1="274" y1="112" x2="274" y2="192" stroke="#c94c24" stroke-width="3" />
+    <polygon points="274,200 268,186 280,186" fill="#c94c24" />
+
+    <!-- Sehnerv-Austritt -->
+    <path d="M 304 142 L 352 138 M 304 162 L 352 166" stroke="#d49518" stroke-width="3" />
+
+    <!-- Beschriftungen Auge -->
+    <text x="206" y="280" text-anchor="middle" font-family="Courier New, monospace" font-size="13" font-weight="bold" fill="#1e1812">MENSCHLICHES AUGE (LÄNGSSCHNITT)</text>
+    <text x="64" y="84" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#0f6f6d">HORNHAUT</text>
+    <text x="132" y="76" text-anchor="middle" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#c94c24">IRIS / LINSE</text>
+    <text x="318" y="114" font-family="Courier New, monospace" font-size="11" font-weight="bold" fill="#d49518">SEHNERV</text>
+  </g>
+
+  <!-- Untere Lehrtafel-Fußzeile -->
+  <rect x="44" y="458" width="872" height="38" fill="#efe3ca" stroke="#221b15" stroke-width="1.8" />
+  <text x="480" y="482" text-anchor="middle" font-family="Courier New, monospace" font-size="12.5" font-weight="bold" fill="#1e1812">UMGEKEHRTES, VERKLEINERTES, REELLES BILD AUF FILM &amp; NETZHAUT — GEHIRN DREHT SEHEINDRUCK UM</text>
+</svg>

@@ -136,6 +136,7 @@ window.OpticLab.Progress = (function () {
       window.OpticLab.Labs.drawDefects();
     } else if (target === "arcade" && window.OpticLab.Game) {
       window.OpticLab.Game.renderArcadeHub();
+      window.OpticLab.Game.fetchServerHighscores(true);
     }
   }
 
@@ -233,6 +234,9 @@ window.OpticLab.Progress = (function () {
     window.OpticLab.Labs.init(callbacks);
     window.OpticLab.Experiments.init(callbacks);
     window.OpticLab.Quiz.init(callbacks);
+    if (window.OpticLab.EscapeRoom) {
+      window.OpticLab.EscapeRoom.init();
+    }
 
     updateProgressUI();
   });

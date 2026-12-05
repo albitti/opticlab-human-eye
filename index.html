@@ -9,8 +9,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>SehLabor — Das menschliche Auge | Biologie Klasse 8</title>
-  <link rel="stylesheet" href="css/styles.css?v=de5" />
+  <title>SehLabor — Auge, Ohr &amp; Sinnesschutz | Biologie Klasse 8</title>
+  <link rel="stylesheet" href="css/styles.css?v=de6" />
 </head>
 
 <body>
@@ -31,7 +31,7 @@
         </div>
         <div>
           <span class="brand-name">SehLabor</span>
-          <span class="brand-sub">Biologie Klasse 8 · Das menschliche Auge</span>
+          <span class="brand-sub">Biologie Klasse 8 · Auge, Ohr &amp; Sinnesschutz</span>
         </div>
       </div>
 
@@ -51,6 +51,10 @@
         <button class="nav-btn" data-tab="quiz">
           <span class="nav-icon" aria-hidden="true">📝</span>
           <span>Wissenstest</span>
+        </button>
+        <button class="nav-btn" data-tab="escape">
+          <span class="nav-icon" aria-hidden="true">🔐</span>
+          <span>Escape Room</span>
         </button>
         <button class="nav-btn" data-tab="arcade">
           <span class="nav-icon" aria-hidden="true">🏆</span>
@@ -580,15 +584,31 @@
     </section>
 
     <!-- =================================================================
+         BEREICH 4A: ESCAPE ROOM — SCHUTZ VON AUGE & OHR (KLASSE 8 SACHSEN)
+         ================================================================= -->
+    <section id="tab-escape" class="tab-panel" aria-labelledby="escape-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Teil 4A · Biologie Klasse 8 Gymnasium Sachsen</span>
+          <h1 id="escape-heading">Escape Room: Schutz von Auge &amp; Ohr</h1>
+          <p class="section-lead">
+            Schütze deine Sinnesorgane vor Smartphones, lauten Kopfhörern, Laserpointern, UV-Strahlung und Gefahren im Straßenverkehr – knacke alle 5 Stationen!
+          </p>
+        </div>
+      </div>
+      <div id="escape-room-root"></div>
+    </section>
+
+    <!-- =================================================================
          BEREICH 4B: SPIELE, HIGHSCORES & ABZEICHEN
          ================================================================= -->
     <section id="tab-arcade" class="tab-panel" aria-labelledby="arcade-heading">
       <div class="section-header">
         <div>
           <span class="eyebrow">Spielen &amp; Sammeln · Optimiert für iPad</span>
-          <h1 id="arcade-heading">Spiele, Highscores &amp; Abzeichen</h1>
+          <h1 id="arcade-heading">Spiele, Online-Bestenlisten &amp; Abzeichen</h1>
           <p class="section-lead">
-            Sammle Erfahrungspunkte (EP), schalte alle 8 Biologie-Abzeichen frei und sichere dir Platz 1 in den lokalen Bestenlisten!
+            Sammle Erfahrungspunkte (EP), schalte alle 9 Biologie-Abzeichen frei und vergleiche deine Rekorde über die gemeinsame Online-Bestenliste!
           </p>
         </div>
       </div>
@@ -604,11 +624,17 @@
           </div>
         </div>
         <div class="arcade-hero-right">
-          <div class="player-name-box">
-            <label for="player-name-input">Name für die Bestenliste (z. B. auf dem Klassen-iPad):</label>
-            <input type="text" id="player-name-input" class="search-input" maxlength="22" placeholder="Dein Vorname..." />
+          <div class="player-identity-row">
+            <div class="player-name-box">
+              <label for="player-name-input">Vorname / Spitzname:</label>
+              <input type="text" id="player-name-input" class="search-input" maxlength="22" placeholder="Dein Name..." />
+            </div>
+            <div class="player-class-box">
+              <label for="player-class-input">Klasse (optional):</label>
+              <input type="text" id="player-class-input" class="search-input" maxlength="10" placeholder="z. B. 8a" />
+            </div>
           </div>
-          <div class="stat-badge" id="arcade-badge-count">0 / 8 Abzeichen</div>
+          <div class="stat-badge" id="arcade-badge-count">0 / 9 Abzeichen</div>
         </div>
       </div>
 
@@ -623,9 +649,16 @@
       <div id="arcade-lightpath" class="arcade-pane"></div>
 
       <div id="arcade-scores" class="arcade-pane">
-        <div class="toolbar-row">
-          <h2 style="margin:0;">Lokale Bestenlisten (Top 5 je Disziplin)</h2>
-          <button class="btn btn-secondary btn-sm" id="reset-highscores-btn">Bestenlisten zurücksetzen</button>
+        <div class="toolbar-row scores-toolbar">
+          <div class="scores-status-group">
+            <h2 style="margin:0;">Gemeinsame Bestenlisten</h2>
+            <span class="status-pill status-neutral" id="server-status-badge">💾 Lade Bestenliste...</span>
+          </div>
+          <div class="scores-filter-group">
+            <input type="text" id="leaderboard-class-filter" class="search-input class-filter-input" maxlength="10" placeholder="Klasse filtern (z. B. 8a)" aria-label="Nach Klasse filtern" />
+            <button class="btn btn-secondary btn-sm" id="refresh-highscores-btn">🔄 Aktualisieren</button>
+            <button class="btn btn-ghost btn-sm" id="reset-highscores-btn">Lokale Einträge löschen</button>
+          </div>
         </div>
         <div class="leaderboards-grid" id="leaderboards-grid"></div>
       </div>
@@ -676,13 +709,14 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de5"></script>
-  <script src="js/gamification.js?v=de5"></script>
-  <script src="js/anatomy.js?v=de5"></script>
-  <script src="js/labs.js?v=de5"></script>
-  <script src="js/experiments.js?v=de5"></script>
-  <script src="js/quiz.js?v=de5"></script>
-  <script src="js/app.js?v=de5"></script>
+  <script src="js/data.js?v=de6"></script>
+  <script src="js/gamification.js?v=de6"></script>
+  <script src="js/anatomy.js?v=de6"></script>
+  <script src="js/labs.js?v=de6"></script>
+  <script src="js/experiments.js?v=de6"></script>
+  <script src="js/quiz.js?v=de6"></script>
+  <script src="js/escaperoom.js?v=de6"></script>
+  <script src="js/app.js?v=de6"></script>
 </body>
 
 </html>

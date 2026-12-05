@@ -73,6 +73,13 @@ window.OpticLab.Game = (function () {
       title: "Klassenarbeits-Ass",
       desc: "Mindestens 10 von 12 Aufgaben im Wissenstest richtig gelöst",
       xp: 75
+    },
+    {
+      id: "escape_hero",
+      icon: "🔐",
+      title: "Sinnes-Retter",
+      desc: "Escape Room „Schutz von Auge & Ohr“ erfolgreich gelöst",
+      xp: 100
     }
   ];
 
@@ -203,6 +210,7 @@ window.OpticLab.Game = (function () {
   ];
 
   const BOARD_META = [
+    { key: "escape",    title: "🔐 Escape Room (Auge & Ohr)" },
     { key: "clinic",    title: "👓 Brillen-Doktor (60 s)" },
     { key: "lightpath", title: "💡 Lichtweg-Sprint" },
     { key: "anatomy",   title: "👁️ Zuordnungs-Übung" },
@@ -211,12 +219,14 @@ window.OpticLab.Game = (function () {
 
   let data = {
     playerName: "Spieler/in",
+    classCode: "",
     xp: 0,
     soundEnabled: true,
     badges: [],
     bestStreak: 0,
     xpSources: {},
     highscores: {
+      escape: [],
       clinic: [],
       lightpath: [],
       anatomy: [],
@@ -224,6 +234,9 @@ window.OpticLab.Game = (function () {
     }
   };
 
+  let serverOnline = false;
+  let serverBoards = null;
+  let activeClassFilter = "";
   let audioCtx = null;
   let confettiAnimId = null;
 
@@ -263,7 +276,7 @@ window.OpticLab.Game = (function () {
         if (parsed && typeof parsed === "object") {
           data = Object.assign({}, data, parsed);
           data.highscores = Object.assign(
-            { clinic: [], lightpath: [], anatomy: [], quiz: [] },
+            { escape: [], clinic: [], lightpath: [], anatomy: [], quiz: [] },
             parsed.highscores || {}
           );
           if (!Array.isArray(data.badges)) data.badges = [];
@@ -290,6 +303,7 @@ window.OpticLab.Game = (function () {
     updateHeaderUI();
     checkProgressBadges();
     renderArcadeHub();
+    fetchServerHighscores(true);
   }
 
   function bindGlobalControls() {
@@ -323,14 +337,42 @@ window.OpticLab.Game = (function () {
       });
     }
 
+    const classInput = document.getElementById("player-class-input");
+    if (classInput) {
+      classInput.value = data.classCode || "";
+      classInput.addEventListener("input", function () {
+        data.classCode = classInput.value.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "").slice(0, 10);
+        save();
+      });
+    }
+
+    const classFilterInput = document.getElementById("leaderboard-class-filter");
+    if (classFilterInput) {
+      classFilterInput.addEventListener("input", function () {
+        activeClassFilter = classFilterInput.value.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "").trim();
+        if (window.location.protocol.startsWith("http")) {
+          fetchServerHighscores(true);
+        } else {
+          renderLeaderboards();
+        }
+      });
+    }
+
+    const refreshBtn = document.getElementById("refresh-highscores-btn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        fetchServerHighscores(false);
+      });
+    }
+
     const resetScoresBtn = document.getElementById("reset-highscores-btn");
     if (resetScoresBtn) {
       resetScoresBtn.addEventListener("click", function () {
-        if (confirm("Möchtest du wirklich alle gespeicherten Bestenlisten auf diesem Gerät zurücksetzen?")) {
-          data.highscores = { clinic: [], lightpath: [], anatomy: [], quiz: [] };
+        if (confirm("Möchtest du wirklich die lokal auf diesem Gerät gespeicherten Bestenlisten zurücksetzen?")) {
+          data.highscores = { escape: [], clinic: [], lightpath: [], anatomy: [], quiz: [] };
           save();
           renderLeaderboards();
-          showToast("🗑️", "Bestenlisten geleert", "Alle Rekord-Tabellen wurden für eine neue Runde zurückgesetzt.");
+          showToast("🗑️", "Lokale Bestenlisten geleert", "Geräte-Einträge wurden zurückgesetzt.");
         }
       });
     }
@@ -430,8 +472,59 @@ window.OpticLab.Game = (function () {
   }
 
   /* ========================================================================
-     HIGHSCORES / BESTENLISTEN
+     HIGHSCORES / ONLINE- & LOKAL-BESTENLISTEN
      ======================================================================== */
+  function updateServerBadge() {
+    const badge = document.getElementById("server-status-badge");
+    if (!badge) return;
+    if (serverOnline) {
+      badge.className = "status-pill status-good";
+      badge.textContent = "🌐 Online-Bestenliste aktiv (Server)";
+    } else {
+      badge.className = "status-pill status-neutral";
+      badge.textContent = "💾 Lokaler Offline-Modus";
+    }
+  }
+
+  function fetchServerHighscores(silent) {
+    if (!window.location.protocol.startsWith("http")) {
+      serverOnline = false;
+      updateServerBadge();
+      renderLeaderboards();
+      return Promise.resolve(false);
+    }
+
+    const qs = activeClassFilter ? `?classCode=${encodeURIComponent(activeClassFilter)}` : "";
+    return fetch("/api/highscores" + qs, { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (json && json.mode === "online" && json.boards) {
+          serverOnline = true;
+          serverBoards = json.boards;
+          updateServerBadge();
+          renderLeaderboards();
+          if (!silent) {
+            playSound("tick");
+            showToast("🌐", "Bestenliste aktualisiert", "Aktuelle Server-Rekorde geladen.");
+          }
+          return true;
+        }
+        throw new Error("Ungültige Server-Antwort");
+      })
+      .catch(function () {
+        serverOnline = false;
+        updateServerBadge();
+        renderLeaderboards();
+        if (!silent) {
+          showToast("💾", "Offline-Modus", "Server nicht erreichbar – zeige lokale Geräte-Rekorde.");
+        }
+        return false;
+      });
+  }
+
   function recordHighscore(boardKey, points, detail, timeSec) {
     if (!data.highscores[boardKey]) data.highscores[boardKey] = [];
     const now = new Date();
@@ -440,6 +533,7 @@ window.OpticLab.Game = (function () {
 
     const entry = {
       name: data.playerName || "Spieler/in",
+      classCode: data.classCode || "",
       points: Math.max(0, Math.round(points)),
       detail: detail || "",
       timeSec: typeof timeSec === "number" ? timeSec : null,
@@ -468,6 +562,39 @@ window.OpticLab.Game = (function () {
     }
 
     renderLeaderboards();
+
+    // Server-Synchronisation im Hintergrund (Vercel Function + Blob)
+    if (window.location.protocol.startsWith("http")) {
+      fetch("/api/highscores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          board: boardKey,
+          name: entry.name,
+          classCode: entry.classCode,
+          points: entry.points,
+          detail: entry.detail,
+          timeSec: entry.timeSec
+        })
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (json) {
+          if (json && json.ok) {
+            serverOnline = true;
+            updateServerBadge();
+            if (json.isNewRecord && !isNewRecord) {
+              playSound("fanfare");
+              launchConfetti();
+              showToast("🌐", "Neuer Online-Rekord!", `${entry.points} Punkte (${entry.name})`);
+            }
+            fetchServerHighscores(true);
+          }
+        })
+        .catch(function () {
+          // Offline-Fallback bleibt aktiv
+        });
+    }
+
     return { isNewRecord: isNewRecord, rank: rankIdx >= 0 ? rankIdx + 1 : null };
   }
 
@@ -667,18 +794,30 @@ window.OpticLab.Game = (function () {
     const container = document.getElementById("leaderboards-grid");
     if (!container) return;
 
-    const medals = ["🥇", "🥈", "🥉", "4.", "5."];
+    updateServerBadge();
+    const medals = ["🥇", "🥈", "🥉", "4.", "5.", "6.", "7.", "8."];
+    const sourceBoards = serverOnline && serverBoards ? serverBoards : data.highscores;
+    const normFilter = activeClassFilter.toLowerCase();
+
     container.innerHTML = BOARD_META.map(function (board) {
-      const entries = data.highscores[board.key] || [];
+      let entries = (sourceBoards[board.key] || []).slice();
+      if (!serverOnline && normFilter && normFilter !== "alle") {
+        entries = entries.filter(function (e) {
+          return typeof e.classCode === "string" && e.classCode.toLowerCase() === normFilter;
+        });
+      }
+      entries = entries.slice(0, serverOnline ? 8 : 5);
+
       let rowsHtml = "";
       if (entries.length === 0) {
         rowsHtml = `<p class="muted-note" style="padding: 12px 0;">Noch kein Eintrag – spiel die erste Runde!</p>`;
       } else {
         rowsHtml = `<ol class="hs-list">${entries.map(function (e, i) {
+          const classBadge = e.classCode ? `<span class="class-pill">${escapeHtml(e.classCode)}</span>` : "";
           return `
             <li class="hs-row ${i === 0 ? "is-first" : ""}">
               <span class="hs-medal">${medals[i] || (i + 1 + ".")}</span>
-              <span class="hs-name">${escapeHtml(e.name)}</span>
+              <span class="hs-name">${escapeHtml(e.name)} ${classBadge}</span>
               <span class="hs-detail">${escapeHtml(e.detail)}</span>
               <strong class="hs-points">${e.points}</strong>
             </li>
@@ -690,7 +829,7 @@ window.OpticLab.Game = (function () {
         <article class="card hs-card">
           <div class="hs-card-head">
             <h3>${board.title}</h3>
-            <span class="muted-note">Top 5</span>
+            <span class="muted-note">${serverOnline ? "Online Top 8" : "Lokal Top 5"}</span>
           </div>
           ${rowsHtml}
         </article>
@@ -1132,6 +1271,7 @@ window.OpticLab.Game = (function () {
     unlockBadge: unlockBadge,
     checkProgressBadges: checkProgressBadges,
     recordHighscore: recordHighscore,
+    fetchServerHighscores: fetchServerHighscores,
     playSound: playSound,
     launchConfetti: launchConfetti,
     showToast: showToast,

@@ -8,6 +8,7 @@ window.OpticLab.Lobby = (function () {
   const LOCAL_STUDENTS_KEY = "sehlabor_klasse8_local_students_v1";
   const TEACHER_PIN_KEY = "sehlabor_teacher_pin_v1";
   const DEFAULT_TEACHER_PIN = "8888";
+  const IDLE_LOGOUT_MS = 15 * 60 * 1000;
 
   const TAB_LABELS = {
     lobby: "Lobby",
@@ -27,6 +28,7 @@ window.OpticLab.Lobby = (function () {
     classCode: "",
     pinHash: "",
     loggedIn: false,
+    lastActivityAt: 0,
     activeTimeTotalSec: 0,
     activeTimeByTab: {
       lobby: 0,
@@ -49,14 +51,18 @@ window.OpticLab.Lobby = (function () {
   let teacherClassFilter = "";
   let teacherSort = "score_desc";
   let expandedRows = {};
+  let pinResetOpenForId = null;
 
   let currentTab = "lobby";
   let lastActivityMs = Date.now();
+  let lastActivitySavedMs = 0;
   let tickCount = 0;
   let syncTimeoutId = null;
   let pinVisible = false;
   let lobbyFeedback = "";
+  let lobbyFeedbackType = "error";
   let teacherFeedback = "";
+  let expiredOnBoot = false;
 
   function fnv1aHash(str) {
     let h = 2166136261;
@@ -95,6 +101,26 @@ window.OpticLab.Lobby = (function () {
         const parsedMap = JSON.parse(rawMap);
         if (parsedMap && typeof parsedMap === "object") {
           localStudents = parsedMap;
+        }
+      }
+      if (session.loggedIn) {
+        if (session.lastActivityAt > 0 && (Date.now() - session.lastActivityAt >= IDLE_LOGOUT_MS)) {
+          session.loggedIn = false;
+          session.studentId = "";
+          session.name = "";
+          session.classCode = "";
+          session.pinHash = "";
+          session.lastActivityAt = 0;
+          session.activeTimeTotalSec = 0;
+          session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
+          session.visitLog = [];
+          lobbyFeedbackType = "info";
+          lobbyFeedback = "⏱️ Automatische Abmeldung nach 15 Minuten Inaktivität — dein Lernstand wurde gesichert. Melde dich bei Bedarf einfach wieder mit Name & PIN an.";
+          expiredOnBoot = true;
+          saveSession();
+        } else {
+          lastActivityMs = session.lastActivityAt || Date.now();
+          session.lastActivityAt = lastActivityMs;
         }
       }
     } catch (e) {
@@ -255,6 +281,7 @@ window.OpticLab.Lobby = (function () {
       studentId: session.studentId,
       name: session.name || "Spieler/in",
       classCode: session.classCode || "",
+      pinHash: session.pinHash || "",
       percentScore: full.percentScore,
       breakdown: {
         anatomyPct: full.anatomyPct,
@@ -286,10 +313,19 @@ window.OpticLab.Lobby = (function () {
     if (!session.loggedIn || !session.studentId) return null;
     const snap = computeSnapshot();
     const prev = localStudents[session.studentId];
-    if (prev && !forceOverwrite) {
-      snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
-      snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
-      snap.finalTest = mergeFinalTestClient(prev.finalTest, snap.finalTest);
+    if (prev) {
+      if (prev.pinResetPending) {
+        snap.pinResetPending = true;
+        snap.pinHash = "";
+      } else if (prev.pinHash && !snap.pinHash) {
+        snap.pinHash = prev.pinHash;
+      }
+      if (prev.pinUpdatedAt) snap.pinUpdatedAt = prev.pinUpdatedAt;
+      if (!forceOverwrite) {
+        snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
+        snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
+        snap.finalTest = mergeFinalTestClient(prev.finalTest, snap.finalTest);
+      }
     }
     localStudents[session.studentId] = snap;
     saveLocalStudents();
@@ -327,33 +363,100 @@ window.OpticLab.Lobby = (function () {
     }, 1500);
   }
 
+  function performStudentLogout(reason) {
+    if (session.loggedIn && session.studentId) {
+      syncNow();
+    }
+    session.loggedIn = false;
+    session.studentId = "";
+    session.name = "";
+    session.classCode = "";
+    session.pinHash = "";
+    session.lastActivityAt = 0;
+    session.activeTimeTotalSec = 0;
+    session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
+    session.visitLog = [];
+    saveSession();
+
+    if (window.OpticLab.reloadAllUserState) {
+      window.OpticLab.reloadAllUserState();
+    }
+    updateHeaderPlayerChip();
+
+    if (reason === "idle") {
+      lobbyFeedbackType = "info";
+      lobbyFeedback = "⏱️ Automatische Abmeldung nach 15 Minuten Inaktivität — dein Lernstand wurde gesichert. Melde dich bei Bedarf einfach wieder mit Name & PIN an.";
+      if (window.OpticLab.Game && window.OpticLab.Game.showToast) {
+        window.OpticLab.Game.showToast(
+          "⏱️",
+          "Automatisch abgemeldet",
+          "15 Minuten Inaktivität — Schülerkonto zum Schutz deiner Daten abgemeldet."
+        );
+      }
+      if (currentTab !== "teacher" && typeof window.OpticLab.switchTab === "function") {
+        window.OpticLab.switchTab("lobby");
+      }
+    } else {
+      lobbyFeedback = "";
+    }
+    renderLobby();
+  }
+
   /* ========================================================================
-     AKTIVE ZEITMESSUNG (NUR BEI AKTIVITÄT & SICHTBAREM TAB)
+     AKTIVE ZEITMESSUNG (NUR BEI AKTIVITÄT & SICHTBAREM TAB + 15-MIN LOGOUT)
      ======================================================================== */
   function startActivityTracking() {
     const bumpActivity = function () {
-      lastActivityMs = Date.now();
+      const now = Date.now();
+      if (session.loggedIn && lastActivityMs > 0 && (now - lastActivityMs >= IDLE_LOGOUT_MS)) {
+        performStudentLogout("idle");
+        return;
+      }
+      lastActivityMs = now;
+      if (session.loggedIn) {
+        session.lastActivityAt = now;
+        if (now - lastActivitySavedMs >= 5000) {
+          lastActivitySavedMs = now;
+          saveSession();
+        }
+      }
     };
     ["pointerdown", "keydown", "input", "scroll", "touchstart"].forEach(function (evt) {
       window.addEventListener(evt, bumpActivity, { passive: true });
     });
 
     document.addEventListener("visibilitychange", function () {
+      const now = Date.now();
       if (document.hidden) {
         saveSession();
         syncNow();
       } else {
-        lastActivityMs = Date.now();
+        if (session.loggedIn && lastActivityMs > 0 && (now - lastActivityMs >= IDLE_LOGOUT_MS)) {
+          performStudentLogout("idle");
+          return;
+        }
+        lastActivityMs = now;
+        if (session.loggedIn) {
+          session.lastActivityAt = now;
+          saveSession();
+        }
       }
     });
 
     setInterval(function () {
-      if (document.hidden || !session.loggedIn) return;
-      if (Date.now() - lastActivityMs > 60000) return;
+      if (!session.loggedIn) return;
+      const now = Date.now();
+      if (lastActivityMs > 0 && (now - lastActivityMs >= IDLE_LOGOUT_MS)) {
+        performStudentLogout("idle");
+        return;
+      }
+      if (document.hidden) return;
+      if (now - lastActivityMs > 60000) return;
 
       const tabKey = TAB_LABELS[currentTab] ? currentTab : "lobby";
       session.activeTimeByTab[tabKey] = (session.activeTimeByTab[tabKey] || 0) + 1;
       session.activeTimeTotalSec = (session.activeTimeTotalSec || 0) + 1;
+      session.lastActivityAt = lastActivityMs;
 
       if (TAB_LABELS[currentTab]) {
         recordTabVisit(currentTab);
@@ -381,8 +484,11 @@ window.OpticLab.Lobby = (function () {
     if (currentTab !== tabName) {
       currentTab = tabName;
       lastActivityMs = Date.now();
-      if (session.loggedIn && TAB_LABELS[tabName]) {
-        recordTabVisit(tabName);
+      if (session.loggedIn) {
+        session.lastActivityAt = lastActivityMs;
+        if (TAB_LABELS[tabName]) {
+          recordTabVisit(tabName);
+        }
       }
       saveSession();
       scheduleSync();
@@ -547,12 +653,12 @@ window.OpticLab.Lobby = (function () {
                 <span class="status-pill status-good">✓ Aktiv angemeldet</span>
                 <h2 style="margin-top:6px;">Hallo, ${escapeHtml(session.name)}${session.classCode ? ` (${escapeHtml(session.classCode)})` : ""}!</h2>
                 <p class="muted-note" style="margin:4px 0 0;">
-                  Lernstand (Gesamtscore): <strong id="lobby-live-score">${snap.percentScore} %</strong> · Aktive Lernzeit: <strong id="lobby-active-time" class="mono-readout">${formatDuration(session.activeTimeTotalSec)}</strong>
+                  Lernstand (Gesamtscore): <strong id="lobby-live-score">${snap.percentScore} %</strong> · Aktive Lernzeit: <strong id="lobby-active-time" class="mono-readout">${formatDuration(session.activeTimeTotalSec)}</strong> · ⏱️ Auto-Logout nach 15 Min. Inaktivität
                 </p>
               </div>
               <div class="lobby-signed-actions">
                 <button class="btn btn-primary" id="lobby-quick-start-btn" type="button">👁️ Direkt weiterlernen</button>
-                <button class="btn btn-secondary btn-sm" id="lobby-switch-btn" type="button">🔄 Name / PIN ändern</button>
+                <button class="btn btn-secondary btn-sm" id="lobby-switch-btn" type="button">🔄 Abmelden / Name ändern</button>
               </div>
             </div>
           ` : `
@@ -579,9 +685,9 @@ window.OpticLab.Lobby = (function () {
             </div>
             <div class="lobby-form-actions">
               <button class="btn btn-primary btn-lg glow-btn" id="lobby-confirm-btn" type="button">🚀 Name &amp; PIN bestätigen — Los geht's!</button>
-              <span class="muted-note">Die PIN trennt und schützt deinen eigenen Lernstand auf einem geteilten Klassen-iPad.</span>
+              <span class="muted-note">Die PIN schützt deinen Spielstand auf geteilten iPads · ⏱️ Automatischer Logout nach 15 Min. Inaktivität.</span>
             </div>
-            ${lobbyFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${lobbyFeedback}</div>` : ""}
+            ${lobbyFeedback ? `<div class="${lobbyFeedbackType === "info" ? "callout callout-info" : "quiz-feedback wrong"}" style="margin-top:12px;">${lobbyFeedback}</div>` : ""}
           `}
         </div>
       </div>
@@ -601,6 +707,90 @@ window.OpticLab.Lobby = (function () {
     bindLobbyEvents();
   }
 
+  function resolveStudentLoginLocally(name, classCode, pinHash, fallbackId) {
+    const normTarget = (name.trim().toLowerCase() + "|" + classCode.trim().toLowerCase());
+    const entries = Object.keys(localStudents).map(function (id) { return localStudents[id]; }).filter(Boolean);
+    const matchesByName = entries.filter(function (s) {
+      const nk = String(s.name || "").trim().toLowerCase() + "|" + String(s.classCode || "").trim().toLowerCase();
+      return nk === normTarget;
+    });
+
+    const pending = matchesByName.find(function (s) { return s.pinResetPending === true; });
+    if (pending) {
+      pending.pinHash = pinHash;
+      pending.pinResetPending = false;
+      pending.pinUpdatedAt = new Date().toISOString();
+      localStudents[pending.studentId] = pending;
+      saveLocalStudents();
+      return { ok: true, status: "pin_reset_completed", student: pending, studentId: pending.studentId };
+    }
+
+    const pinMatched = matchesByName.find(function (s) {
+      return s.pinHash && String(s.pinHash).toLowerCase() === pinHash.toLowerCase();
+    });
+    if (pinMatched) {
+      return { ok: true, status: "matched", student: pinMatched, studentId: pinMatched.studentId };
+    }
+
+    const existingFallback = localStudents[fallbackId];
+    if (existingFallback && existingFallback.pinHash && existingFallback.pinHash.toLowerCase() !== pinHash.toLowerCase()) {
+      return {
+        ok: false,
+        status: "pin_revoked",
+        error: "Deine bisherige PIN wurde von der Lehrkraft zurückgesetzt. Bitte gib deine neue 4-stellige PIN ein."
+      };
+    }
+
+    return { ok: true, status: existingFallback ? "legacy_matched" : "new", student: existingFallback || null, studentId: fallbackId };
+  }
+
+  function resolveStudentLogin(name, classCode, pinHash, fallbackId) {
+    if (!window.location.protocol.startsWith("http")) {
+      return Promise.resolve(resolveStudentLoginLocally(name, classCode, pinHash, fallbackId));
+    }
+
+    return fetch("/api/stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "login",
+        name: name,
+        classCode: classCode,
+        pinHash: pinHash,
+        fallbackStudentId: fallbackId
+      })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (json && json.ok === false && json.status === "pin_revoked") {
+          return json;
+        }
+        if (json && json.ok) {
+          const resolvedId = (json.student && json.student.studentId) || json.studentId || fallbackId;
+          if (json.student) {
+            localStudents[resolvedId] = json.student;
+            saveLocalStudents();
+          }
+          if (json.status === "new") {
+            return resolveStudentLoginLocally(name, classCode, pinHash, resolvedId);
+          }
+          return {
+            ok: true,
+            status: json.status || "matched",
+            student: json.student || localStudents[resolvedId] || null,
+            studentId: resolvedId
+          };
+        }
+        throw new Error("Ungültige Login-Antwort");
+      })
+      .catch(function () {
+        return resolveStudentLoginLocally(name, classCode, pinHash, fallbackId);
+      });
+  }
+
   function bindLobbyEvents() {
     const confirmBtn = document.getElementById("lobby-confirm-btn");
     if (confirmBtn) {
@@ -614,52 +804,76 @@ window.OpticLab.Lobby = (function () {
         const pin = (pinEl ? pinEl.value : "").replace(/\D/g, "").slice(0, 4);
 
         if (name.length < 2) {
+          lobbyFeedbackType = "error";
           lobbyFeedback = "Bitte gib zuerst deinen Namen (mindestens 2 Zeichen) ein.";
           renderLobby();
           return;
         }
         if (pin.length !== 4) {
+          lobbyFeedbackType = "error";
           lobbyFeedback = "Bitte lege eine genau 4-stellige Zahlen-PIN fest (z. B. 1234).";
           renderLobby();
           return;
         }
 
-        const newId = computeStudentId(name, classCode, pin);
-        const existingLocal = localStudents[newId];
+        const pinHash = fnv1aHash(pin);
+        const fallbackId = computeStudentId(name, classCode, pin);
+        confirmBtn.disabled = true;
 
-        session.studentId = newId;
-        session.name = name;
-        session.classCode = classCode;
-        session.pinHash = fnv1aHash(pin);
-        session.loggedIn = true;
+        resolveStudentLogin(name, classCode, pinHash, fallbackId).then(function (loginRes) {
+          if (!loginRes || !loginRes.ok) {
+            confirmBtn.disabled = false;
+            lobbyFeedbackType = "error";
+            lobbyFeedback = (loginRes && loginRes.error) || "Anmeldung fehlgeschlagen. Bitte überprüfe deine 4-stellige PIN.";
+            if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
+            renderLobby();
+            return;
+          }
 
-        if (existingLocal) {
-          if (existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
-            session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
-            if (existingLocal.activeTimeByTab) {
-              session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+          const newId = loginRes.studentId || fallbackId;
+          const existingLocal = loginRes.student || localStudents[newId];
+
+          session.studentId = newId;
+          session.name = name;
+          session.classCode = classCode;
+          session.pinHash = pinHash;
+          session.loggedIn = true;
+          session.lastActivityAt = Date.now();
+
+          if (existingLocal) {
+            if (existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
+              session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
+              if (existingLocal.activeTimeByTab) {
+                session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+              }
+            }
+            if (Array.isArray(existingLocal.visitLog)) {
+              session.visitLog = mergeVisitLogsClient(existingLocal.visitLog, session.visitLog);
             }
           }
-          if (Array.isArray(existingLocal.visitLog)) {
-            session.visitLog = mergeVisitLogsClient(existingLocal.visitLog, session.visitLog);
+
+          recordTabVisit(currentTab);
+          lobbyFeedback = "";
+          lobbyFeedbackType = "error";
+          lastActivityMs = Date.now();
+          lastActivitySavedMs = lastActivityMs;
+          saveSession();
+          if (window.OpticLab.reloadAllUserState) {
+            window.OpticLab.reloadAllUserState();
           }
-        }
+          applyIdentityToGame();
+          syncNow();
 
-        recordTabVisit(currentTab);
-        lobbyFeedback = "";
-        lastActivityMs = Date.now();
-        saveSession();
-        if (window.OpticLab.reloadAllUserState) {
-          window.OpticLab.reloadAllUserState();
-        }
-        applyIdentityToGame();
-        syncNow();
-
-        if (window.OpticLab.Game) {
-          window.OpticLab.Game.playSound("correct");
-          window.OpticLab.Game.showToast("👋", `Willkommen, ${name}!`, "Dein Profil ist aktiv – viel Erfolg im SehLabor!");
-        }
-        renderLobby();
+          if (window.OpticLab.Game) {
+            window.OpticLab.Game.playSound("correct");
+            if (loginRes.status === "pin_reset_completed") {
+              window.OpticLab.Game.showToast("🔑", "Neue PIN aktiviert!", `Willkommen zurück, ${name} — dein Lernstand wurde übernommen!`);
+            } else {
+              window.OpticLab.Game.showToast("👋", `Willkommen, ${name}!`, "Dein Profil ist aktiv – viel Erfolg im SehLabor!");
+            }
+          }
+          renderLobby();
+        });
       });
     }
 
@@ -676,19 +890,7 @@ window.OpticLab.Lobby = (function () {
     const switchBtn = document.getElementById("lobby-switch-btn");
     if (switchBtn) {
       switchBtn.addEventListener("click", function () {
-        syncNow();
-        session.loggedIn = false;
-        session.studentId = "";
-        session.pinHash = "";
-        session.activeTimeTotalSec = 0;
-        session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
-        session.visitLog = [];
-        saveSession();
-        if (window.OpticLab.reloadAllUserState) {
-          window.OpticLab.reloadAllUserState();
-        }
-        updateHeaderPlayerChip();
-        renderLobby();
+        performStudentLogout("manual");
       });
     }
 
@@ -1061,34 +1263,59 @@ window.OpticLab.Lobby = (function () {
               }).join('<span class="visit-step-arrow" aria-hidden="true">→</span>')
             : '<span class="muted-note">Reihenfolge wird ab dem nächsten Bereichswechsel protokolliert.</span>';
 
+          const isPinResetOpen = pinResetOpenForId === s.studentId;
           return `
             <tr>
-              <td>
-                <strong>${escapeHtml(s.name)}</strong>
-                ${s.classCode ? `<span class="class-pill">${escapeHtml(s.classCode)}</span>` : ""}
-                <div class="muted-note" style="font-size:0.74rem;">${escapeHtml(s.rank || "Augen-Neuling")} · ${b.xp || 0} EP</div>
+              <td data-label="Schüler / Klasse">
+                <div>
+                  <strong>${escapeHtml(s.name)}</strong>
+                  ${s.classCode ? `<span class="class-pill">${escapeHtml(s.classCode)}</span>` : ""}
+                  <div class="muted-note" style="font-size:0.74rem;">${escapeHtml(s.rank || "Augen-Neuling")} · ${b.xp || 0} EP</div>
+                  ${s.pinResetPending ? `<span class="pin-reset-pill">🔑 PIN-Reset offen</span>` : ""}
+                </div>
               </td>
-              <td>
+              <td data-label="Gesamtscore">
                 <div class="score-cell">
                   <span class="score-badge ${scoreCls}">${pct} %</span>
                   <div class="mini-progress-track"><div class="mini-progress-fill ${scoreCls}" style="width:${pct}%"></div></div>
                 </div>
               </td>
-              <td><strong>${b.anatomyPct || 0} %</strong><div class="muted-note">${b.exploredCount || 0}/13 Teile</div></td>
-              <td><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/5 Labor</div></td>
-              <td><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></td>
-              <td><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></td>
-              <td>${ftCellHtml}</td>
-              <td>
+              <td data-label="Aufbau"><div><strong>${b.anatomyPct || 0} %</strong><div class="muted-note">${b.exploredCount || 0}/13 Teile</div></div></td>
+              <td data-label="Optik &amp; Labor"><div><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/5 Labor</div></div></td>
+              <td data-label="Wissenstest"><div><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></div></td>
+              <td data-label="Escape Room"><div><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></div></td>
+              <td data-label="Abschlusstest"><div>${ftCellHtml}</div></td>
+              <td data-label="Aktive Zeit &amp; Aktionen">
                 <div class="time-cell">
                   <div>
                     <strong class="mono-readout">${formatDuration(s.activeTimeTotalSec || 0)}</strong>
                     <div class="muted-note" style="font-size:0.72rem;">${vLog.length} Schritte</div>
                   </div>
-                  <button class="btn btn-ghost btn-sm no-print" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Details"}</button>
+                  <div class="teacher-row-actions no-print">
+                    <button class="btn btn-ghost btn-sm" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Details"}</button>
+                    <button class="btn btn-secondary btn-sm" data-open-pin-reset="${escapeHtml(s.studentId)}" type="button">🔑 PIN-Reset</button>
+                  </div>
                 </div>
               </td>
             </tr>
+            ${isPinResetOpen ? `
+              <tr class="teacher-detail-row teacher-pin-reset-row">
+                <td colspan="8">
+                  <div class="teacher-pin-reset-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                      <strong>🔑 Individueller PIN-Reset für ${escapeHtml(s.name)}${s.classCode ? ` (${escapeHtml(s.classCode)})` : ""}</strong>
+                      <span class="muted-note">Der bisherige Lernstand (${pct} %) bleibt vollständig erhalten.</span>
+                    </div>
+                    <div class="teacher-pin-reset-controls">
+                      <input type="text" id="teacher-student-new-pin" class="search-input mono-readout" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Neue 4-stellige PIN (z. B. 0000)" autocomplete="off" />
+                      <button class="btn btn-primary btn-sm" id="teacher-apply-new-pin-btn" data-pin-target="${escapeHtml(s.studentId)}" type="button">✓ Neue PIN setzen</button>
+                      <button class="btn btn-secondary btn-sm" id="teacher-clear-student-pin-btn" data-pin-target="${escapeHtml(s.studentId)}" type="button">🔓 PIN zurücksetzen (Schüler vergibt neue PIN)</button>
+                      <button class="btn btn-ghost btn-sm" id="teacher-cancel-pin-reset-btn" type="button">Abbrechen</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ` : ""}
             ${isExpanded ? `
               <tr class="teacher-detail-row">
                 <td colspan="8">
@@ -1263,10 +1490,109 @@ window.OpticLab.Lobby = (function () {
         renderTeacherView();
       });
     });
+
+    function executeIndividualPinReset(targetId, pinResetPending, newPinRaw) {
+      const targetStudent = students.find(function (st) { return st.studentId === targetId; });
+      const targetName = targetStudent ? targetStudent.name : "Schülerkonto";
+      const newPinHash = pinResetPending ? "" : fnv1aHash(newPinRaw);
+      const nowIso = new Date().toISOString();
+
+      if (localStudents[targetId]) {
+        localStudents[targetId].pinHash = newPinHash;
+        localStudents[targetId].pinResetPending = pinResetPending;
+        localStudents[targetId].pinUpdatedAt = nowIso;
+        saveLocalStudents();
+      }
+      if (Array.isArray(serverStudents)) {
+        serverStudents.forEach(function (st) {
+          if (st.studentId === targetId) {
+            st.pinHash = newPinHash;
+            st.pinResetPending = pinResetPending;
+            st.pinUpdatedAt = nowIso;
+          }
+        });
+      }
+      if (session.loggedIn && session.studentId === targetId) {
+        session.pinHash = newPinHash;
+        saveSession();
+      }
+
+      pinResetOpenForId = null;
+      renderTeacherView();
+
+      const doneMsg = pinResetPending
+        ? `${targetName} kann beim nächsten Login in der Lobby eine neue 4-stellige PIN vergeben.`
+        : `Neue PIN für ${targetName} gespeichert (Lernstand bleibt erhalten).`;
+
+      if (window.OpticLab.Game) {
+        window.OpticLab.Game.playSound("correct");
+        window.OpticLab.Game.showToast(pinResetPending ? "🔓" : "🔑", pinResetPending ? "PIN-Reset freigegeben" : "Schüler-PIN geändert", doneMsg);
+      }
+
+      if (window.location.protocol.startsWith("http")) {
+        fetch("/api/stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "resetPin",
+            studentId: targetId,
+            newPinHash: newPinHash,
+            pinResetPending: pinResetPending
+          })
+        }).catch(function () {
+          // Lokal bereits aktualisiert
+        });
+      }
+    }
+
+    document.querySelectorAll("[data-open-pin-reset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-open-pin-reset");
+        pinResetOpenForId = pinResetOpenForId === id ? null : id;
+        renderTeacherView();
+      });
+    });
+
+    const applyPinBtn = document.getElementById("teacher-apply-new-pin-btn");
+    if (applyPinBtn) {
+      applyPinBtn.addEventListener("click", function () {
+        const targetId = applyPinBtn.getAttribute("data-pin-target");
+        const input = document.getElementById("teacher-student-new-pin");
+        const digits = (input ? input.value : "").replace(/\D/g, "").slice(0, 4);
+        if (digits.length !== 4) {
+          if (window.OpticLab.Game) {
+            window.OpticLab.Game.playSound("wrong");
+            window.OpticLab.Game.showToast("⚠️", "Ungültige PIN", "Bitte genau 4 Ziffern eingeben (z. B. 0000).");
+          }
+          if (input) input.focus();
+          return;
+        }
+        executeIndividualPinReset(targetId, false, digits);
+      });
+    }
+
+    const clearPinBtn = document.getElementById("teacher-clear-student-pin-btn");
+    if (clearPinBtn) {
+      clearPinBtn.addEventListener("click", function () {
+        const targetId = clearPinBtn.getAttribute("data-pin-target");
+        executeIndividualPinReset(targetId, true, "");
+      });
+    }
+
+    const cancelPinBtn = document.getElementById("teacher-cancel-pin-reset-btn");
+    if (cancelPinBtn) {
+      cancelPinBtn.addEventListener("click", function () {
+        pinResetOpenForId = null;
+        renderTeacherView();
+      });
+    }
   }
 
   function init() {
     loadState();
+    if (expiredOnBoot && window.OpticLab.reloadAllUserState) {
+      window.OpticLab.reloadAllUserState();
+    }
     applyIdentityToGame();
     renderLobby();
     renderTeacherView();

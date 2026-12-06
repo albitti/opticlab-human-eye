@@ -29,6 +29,19 @@ function sanitizeStudentId(value) {
   return cleaned.length >= 4 ? cleaned : '';
 }
 
+function sanitizePinHash(value) {
+  if (typeof value !== 'string') return '';
+  return value.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 16);
+}
+
+function normNameClassKey(name, classCode) {
+  return (
+    sanitizeText(name, 22, '').toLowerCase() +
+    '|' +
+    sanitizeClassCode(classCode || '').toLowerCase()
+  );
+}
+
 function clampInt(value, min, max) {
   const n = Number(value);
   if (!Number.isFinite(n)) return min;
@@ -230,6 +243,132 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
+    const action = typeof body?.action === 'string' ? body.action.trim() : '';
+
+    if (action === 'resetPin') {
+      const targetId = sanitizeStudentId(body?.studentId);
+      if (!targetId) {
+        return Response.json(
+          { error: 'Ungültige Schüler-ID für PIN-Reset.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const pinResetPending = Boolean(body?.pinResetPending);
+      const newPinHash = pinResetPending ? '' : sanitizePinHash(body?.newPinHash || '');
+      if (!pinResetPending && newPinHash.length < 4) {
+        return Response.json(
+          { error: 'Ungültiger PIN-Hash.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const students = await readStudents();
+      const idx = students.findIndex((s) => s.studentId === targetId);
+      if (idx < 0) {
+        return Response.json(
+          { error: 'Schülerkonto nicht gefunden.' },
+          { status: 404, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const nowIso = new Date().toISOString();
+      students[idx] = {
+        ...students[idx],
+        pinHash: newPinHash,
+        pinResetPending,
+        pinUpdatedAt: nowIso,
+        updatedAt: nowIso,
+      };
+      await writeStudents(students);
+
+      metric('stats.pin_reset', 1, { mode: pinResetPending ? 'clear' : 'set' });
+      return Response.json(
+        { ok: true, student: students[idx] },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (action === 'login') {
+      const name = sanitizeText(body?.name, 22, '');
+      const classCode = sanitizeClassCode(body?.classCode || '');
+      const incomingPinHash = sanitizePinHash(body?.pinHash || '');
+      const fallbackId = sanitizeStudentId(body?.fallbackStudentId);
+
+      if (name.length < 2 || incomingPinHash.length < 4 || !fallbackId) {
+        return Response.json(
+          { ok: false, error: 'Bitte Name und gültige 4-stellige PIN angeben.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const students = await readStudents();
+      const targetKey = normNameClassKey(name, classCode);
+      const matchingByName = students.filter(
+        (s) => normNameClassKey(s.name, s.classCode) === targetKey
+      );
+
+      const pendingIdx = students.findIndex(
+        (s) => normNameClassKey(s.name, s.classCode) === targetKey && s.pinResetPending === true
+      );
+      if (pendingIdx >= 0) {
+        const nowIso = new Date().toISOString();
+        students[pendingIdx] = {
+          ...students[pendingIdx],
+          pinHash: incomingPinHash,
+          pinResetPending: false,
+          pinUpdatedAt: nowIso,
+          updatedAt: nowIso,
+        };
+        await writeStudents(students);
+        return Response.json(
+          { ok: true, status: 'pin_reset_completed', student: students[pendingIdx] },
+          { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const pinMatched = matchingByName.find(
+        (s) => sanitizePinHash(s.pinHash || '') === incomingPinHash
+      );
+      if (pinMatched) {
+        return Response.json(
+          { ok: true, status: 'matched', student: pinMatched },
+          { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const fallbackIdx = students.findIndex((s) => s.studentId === fallbackId);
+      if (fallbackIdx >= 0) {
+        const existing = students[fallbackIdx];
+        const existingHash = sanitizePinHash(existing.pinHash || '');
+        if (existingHash && existingHash !== incomingPinHash) {
+          return Response.json(
+            {
+              ok: false,
+              status: 'pin_revoked',
+              error: 'Deine bisherige PIN wurde von der Lehrkraft zurückgesetzt. Bitte gib deine neue 4-stellige PIN ein.',
+            },
+            { status: 200, headers: { 'Cache-Control': 'no-store' } }
+          );
+        }
+        students[fallbackIdx] = {
+          ...existing,
+          pinHash: incomingPinHash,
+          pinResetPending: false,
+        };
+        await writeStudents(students);
+        return Response.json(
+          { ok: true, status: 'legacy_matched', student: students[fallbackIdx] },
+          { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      return Response.json(
+        { ok: true, status: 'new', studentId: fallbackId },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
     const studentId = sanitizeStudentId(body?.studentId);
     if (!studentId) {
       metric('stats.sync', 1, { outcome: 'invalid' });
@@ -239,10 +378,13 @@ export async function POST(request) {
       );
     }
 
+    const incomingPinHash = sanitizePinHash(body?.pinHash || '');
     const incoming = {
       studentId,
       name: sanitizeText(body?.name, 22, 'Spieler/in'),
       classCode: sanitizeClassCode(body?.classCode || ''),
+      pinHash: incomingPinHash,
+      pinResetPending: false,
       percentScore: clampInt(body?.percentScore, 0, 100),
       breakdown: sanitizeBreakdown(body?.breakdown),
       activeTimeTotalSec: clampInt(body?.activeTimeTotalSec, 0, 86400),
@@ -259,10 +401,22 @@ export async function POST(request) {
 
     let savedStudent = incoming;
     if (idx >= 0) {
+      const prev = students[idx];
+      const prevPinHash = sanitizePinHash(prev.pinHash || '');
+      const preserveResetPending = Boolean(prev.pinResetPending);
+      const effectivePinHash = preserveResetPending
+        ? ''
+        : prevPinHash || incomingPinHash;
+
       if (isReset) {
-        students[idx] = incoming;
+        savedStudent = {
+          ...incoming,
+          pinHash: effectivePinHash,
+          pinResetPending: preserveResetPending,
+          pinUpdatedAt: prev.pinUpdatedAt || '',
+        };
+        students[idx] = savedStudent;
       } else {
-        const prev = students[idx];
         const prevBd = sanitizeBreakdown(prev.breakdown);
         const prevTime = sanitizeTimeByTab(prev.activeTimeByTab);
         const mergedTime = {};
@@ -281,6 +435,9 @@ export async function POST(request) {
           studentId,
           name: incoming.name,
           classCode: incoming.classCode || prev.classCode || '',
+          pinHash: effectivePinHash,
+          pinResetPending: preserveResetPending,
+          pinUpdatedAt: prev.pinUpdatedAt || '',
           percentScore: Math.max(prev.percentScore || 0, incoming.percentScore),
           breakdown: {
             anatomyPct: Math.max(prevBd.anatomyPct, incoming.breakdown.anatomyPct),

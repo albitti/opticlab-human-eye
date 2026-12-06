@@ -63,7 +63,8 @@ body.theme-gta6::before {
     );
 }
 
-body.theme-gta6 > * {
+body.theme-gta6 > .main-container,
+body.theme-gta6 > .site-footer {
   position: relative;
   z-index: 1;
 }
@@ -198,6 +199,19 @@ body.theme-gta6 .progress-pill {
   color: #faf5ff;
 }
 
+body.theme-gta6 .xp-pill .progress-label,
+body.theme-gta6 .progress-pill .progress-label {
+  color: #d6c8f3;
+}
+
+body.theme-gta6 .xp-pill .progress-value {
+  color: #ffd166;
+}
+
+body.theme-gta6 .progress-pill .progress-value {
+  color: #00f5d4;
+}
+
 body.theme-gta6 .player-chip.is-signed-in {
   border-color: #00f5d4;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.3);
@@ -241,6 +255,11 @@ body.theme-gta6 .escape-hub-card {
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   color: var(--ink);
+}
+
+body.theme-gta6 .lobby-auth-card.is-logged-in {
+  background: linear-gradient(135deg, rgba(20, 11, 42, 0.92) 0%, rgba(0, 245, 212, 0.14) 100%);
+  border-color: #00f5d4;
 }
 
 body.theme-gta6 .lobby-hero {
@@ -325,11 +344,17 @@ body.theme-gta6 .part-pill.is-active {
   box-shadow: 0 0 16px rgba(255, 46, 151, 0.45);
 }
 
-body.theme-gta6 .mode-switcher,
+body.theme-gta6 .mode-switcher {
+  background: rgba(13, 6, 29, 0.85);
+  border-color: rgba(255, 46, 151, 0.28);
+}
+
 body.theme-gta6 .subtab-bar,
 body.theme-gta6 .segmented-row {
   background: rgba(13, 6, 29, 0.85);
-  border-color: rgba(255, 46, 151, 0.28);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 46, 151, 0.28);
 }
 
 body.theme-gta6 .search-input,
@@ -358,7 +383,13 @@ body.theme-gta6 input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 0 14px rgba(255, 46, 151, 0.7);
 }
 
-/* Status-Pills, Callouts & Quiz/Arcade Optionen */
+body.theme-gta6 input[type="range"]::-moz-range-thumb {
+  background: linear-gradient(135deg, #ff2e97, #ffd166);
+  border-color: #090416;
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.7);
+}
+
+/* Status-Pills, Callouts & Quiz/Arcade/Escape Optionen */
 body.theme-gta6 .status-pill.status-neutral,
 body.theme-gta6 .stat-badge,
 body.theme-gta6 .class-pill {
@@ -373,6 +404,12 @@ body.theme-gta6 .status-pill.status-good {
   border: 1px solid rgba(0, 245, 212, 0.45);
 }
 
+body.theme-gta6 .status-pill.status-warn {
+  background: rgba(255, 77, 109, 0.22);
+  color: #ffb3c6;
+  border: 1px solid rgba(255, 77, 109, 0.5);
+}
+
 body.theme-gta6 .callout-info,
 body.theme-gta6 .callout-science {
   background: rgba(0, 245, 212, 0.1);
@@ -381,39 +418,320 @@ body.theme-gta6 .callout-science {
 }
 
 body.theme-gta6 .quiz-option-btn,
-body.theme-gta6 .arcade-option-btn,
-body.theme-gta6 .escape-option-btn {
+body.theme-gta6 .arcade-option-btn {
   background: rgba(26, 14, 54, 0.9);
   color: #faf5ff;
-  border: 1px solid rgba(255, 46, 151, 0.3);
+  border: 1.5px solid rgba(255, 46, 151, 0.3);
+}
+
+body.theme-gta6 .quiz-option-btn .opt-letter {
+  background: rgba(12, 6, 28, 0.92);
+  border-color: rgba(0, 245, 212, 0.4);
+  color: #00f5d4;
 }
 
 body.theme-gta6 .quiz-option-btn:hover:not(:disabled),
-body.theme-gta6 .arcade-option-btn:hover:not(:disabled),
-body.theme-gta6 .escape-option-btn:hover:not(:disabled) {
+body.theme-gta6 .arcade-option-btn:hover:not(:disabled) {
   background: rgba(255, 46, 151, 0.2);
   border-color: #00f5d4;
+  color: #ffffff;
+}
+
+body.theme-gta6 .quiz-option-btn.is-selected,
+body.theme-gta6 .ft-option-btn.is-selected {
+  background: rgba(255, 46, 151, 0.28);
+  border-color: #ffd166;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 46, 151, 0.45);
+}
+
+body.theme-gta6 .quiz-option-btn.is-selected .opt-letter,
+body.theme-gta6 .ft-option-btn.is-selected .opt-letter {
+  background: #ffd166;
+  border-color: #ffd166;
+  color: #120624;
+}
+
+body.theme-gta6 .quiz-option-btn.is-correct,
+body.theme-gta6 .arcade-option-btn.is-correct {
+  background: rgba(0, 245, 212, 0.2);
+  border-color: #00f5d4;
+  color: #ecfeff;
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.3);
+}
+
+body.theme-gta6 .quiz-option-btn.is-correct .opt-letter {
+  background: #00f5d4;
+  border-color: #00f5d4;
+  color: #090416;
+}
+
+body.theme-gta6 .quiz-option-btn.is-wrong,
+body.theme-gta6 .arcade-option-btn.is-wrong {
+  background: rgba(255, 77, 109, 0.24);
+  border-color: #ff4d6d;
+  color: #ffe4eb;
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.3);
+}
+
+body.theme-gta6 .quiz-option-btn.is-wrong .opt-letter {
+  background: #ff4d6d;
+  border-color: #ff4d6d;
+  color: #ffffff;
 }
 
 body.theme-gta6 .quiz-feedback {
   background: rgba(20, 12, 44, 0.95);
+  border: 1px solid rgba(255, 46, 151, 0.32);
   color: #faf5ff;
 }
 
-/* Interaktive Optik- & Diagramm-Flächen mit sauberem Kontrast */
-body.theme-gta6 .diagram-stage,
-body.theme-gta6 .blindspot-stage,
-body.theme-gta6 .afterimage-stage {
-  background: rgba(248, 250, 255, 0.96);
+body.theme-gta6 .quiz-feedback.correct {
+  background: rgba(0, 245, 212, 0.14);
+  border: 1.5px solid #00f5d4;
+  color: #ecfeff;
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.18);
+}
+
+body.theme-gta6 .quiz-feedback.wrong {
+  background: rgba(255, 77, 109, 0.18);
+  border: 1.5px solid #ff4d6d;
+  color: #ffe4eb;
+  box-shadow: 0 0 16px rgba(255, 77, 109, 0.2);
+}
+
+/* Brillen-Doktor, Escape Room, Lichtweg-Sprint, Bestenlisten & Abzeichen */
+body.theme-gta6 .clinic-patient-card {
+  background: linear-gradient(135deg, rgba(32, 16, 66, 0.94), rgba(16, 10, 40, 0.94));
+  border: 1px solid rgba(0, 245, 212, 0.42);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(0, 245, 212, 0.08);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .patient-name {
+  color: #ffd166;
+}
+
+body.theme-gta6 .patient-quote {
+  color: #f3e8ff;
+}
+
+body.theme-gta6 .choice-check-card {
+  background: rgba(26, 14, 54, 0.9);
+  color: #faf5ff;
+  border: 1.5px solid rgba(255, 46, 151, 0.32);
+}
+
+body.theme-gta6 .choice-check-card:hover:not(:disabled) {
+  background: rgba(255, 46, 151, 0.18);
+  border-color: #00f5d4;
+  color: #ffffff;
+}
+
+body.theme-gta6 .choice-check-card.is-checked {
+  background: rgba(0, 245, 212, 0.16);
+  border-color: #00f5d4;
+  color: #ecfeff;
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.25);
+}
+
+body.theme-gta6 .check-box {
+  background: rgba(12, 6, 28, 0.92);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: #00f5d4;
+}
+
+body.theme-gta6 .choice-check-card.is-checked .check-box {
+  background: #00f5d4;
+  border-color: #00f5d4;
+  color: #090416;
+}
+
+body.theme-gta6 .myth-row {
+  background: rgba(24, 13, 50, 0.9);
+  border: 1.5px solid rgba(255, 46, 151, 0.28);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .myth-row.is-right {
+  background: rgba(0, 245, 212, 0.14);
+  border-color: #00f5d4;
+  color: #ecfeff;
+}
+
+body.theme-gta6 .myth-row.is-wrong {
+  background: rgba(255, 77, 109, 0.18);
+  border-color: #ff4d6d;
+  color: #ffe4eb;
+}
+
+body.theme-gta6 .myth-explain {
+  color: #dfd2f8;
+}
+
+body.theme-gta6 .keypad-btn {
+  background: rgba(26, 14, 54, 0.92);
+  border-color: rgba(0, 245, 212, 0.4);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .keypad-btn:hover {
+  background: rgba(255, 46, 151, 0.22);
+  border-color: #ff2e97;
+  color: #ffffff;
+}
+
+body.theme-gta6 .keypad-btn.is-submit {
+  background: linear-gradient(135deg, #00f5d4, #00bbf9);
+  border-color: #00f5d4;
+  color: #090416;
+}
+
+body.theme-gta6 .keypad-btn.is-clear {
+  background: rgba(255, 77, 109, 0.22);
+  border-color: #ff4d6d;
+  color: #ffb3c6;
+}
+
+body.theme-gta6 .protection-checklist {
+  background: rgba(22, 12, 46, 0.92);
+  border: 1px solid rgba(0, 245, 212, 0.4);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .protection-checklist h3 {
+  color: #ffd166;
+}
+
+body.theme-gta6 .protection-checklist ul {
+  color: #e9ddff;
+}
+
+body.theme-gta6 .lightpath-slot {
+  background: rgba(22, 12, 46, 0.88);
+  border-color: rgba(255, 46, 151, 0.35);
+  color: #dfd2f8;
+}
+
+body.theme-gta6 .lightpath-slot .slot-num {
+  background: rgba(12, 6, 28, 0.92);
+  border-color: rgba(0, 245, 212, 0.4);
+  color: #00f5d4;
+}
+
+body.theme-gta6 .lightpath-slot.is-current {
+  background: rgba(255, 46, 151, 0.22);
+  border-color: #ffd166;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.32);
+}
+
+body.theme-gta6 .lightpath-slot.is-filled {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: #00f5d4;
+  color: #ecfeff;
+}
+
+body.theme-gta6 .lightpath-slot.is-filled .slot-num {
+  background: #00f5d4;
+  border-color: #00f5d4;
+  color: #090416;
+}
+
+body.theme-gta6 .hs-row {
+  background: rgba(26, 14, 54, 0.88);
+  border-color: rgba(255, 46, 151, 0.24);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .hs-row.is-first {
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(255, 46, 151, 0.2));
+  border-color: #ffd166;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.22);
+}
+
+body.theme-gta6 .hs-row.is-first .hs-points {
+  color: #ffd166;
+}
+
+body.theme-gta6 .badge-card.is-unlocked {
+  background: linear-gradient(135deg, rgba(22, 12, 48, 0.92) 0%, rgba(0, 245, 212, 0.16) 100%);
+  border-color: #00f5d4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 245, 212, 0.24);
+}
+
+body.theme-gta6 .badge-card.is-unlocked .badge-icon-circle {
+  background: rgba(0, 245, 212, 0.2);
+  border: 1px solid rgba(0, 245, 212, 0.45);
+}
+
+body.theme-gta6 .badge-xp-tag {
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffd166;
+  border: 1px solid rgba(255, 209, 102, 0.4);
+}
+
+/* Interaktive Optik-, Diagramm- & Selbstversuchs-Flächen (physiologisches Weiß bewahrt!) */
+body.theme-gta6 .svg-stage {
+  background: radial-gradient(circle at 46% 50%, #ffffff 0%, #f1f6fc 100%);
   color: #0f172a;
   border: 2px solid rgba(0, 245, 212, 0.45);
   box-shadow: 0 0 24px rgba(0, 245, 212, 0.18);
 }
 
-body.theme-gta6 .diagram-stage .muted-note,
-body.theme-gta6 .blindspot-stage p,
-body.theme-gta6 .afterimage-stage p {
-  color: #334155;
+body.theme-gta6 .blindspot-arena {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid rgba(0, 245, 212, 0.48);
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.18);
+}
+
+body.theme-gta6 .blindspot-arena .bs-cross {
+  color: #0f172a;
+}
+
+body.theme-gta6 .blindspot-arena .bs-dot {
+  background: #0f172a;
+}
+
+body.theme-gta6 .afterimage-arena {
+  background: #ffffff;
+  border: 2px solid rgba(0, 245, 212, 0.48);
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.18);
+}
+
+body.theme-gta6 .afterimage-stimulus,
+body.theme-gta6 .afterimage-blank {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-gta6 .afterimage-blank .center-fix-dot {
+  background: #111827;
+}
+
+body.theme-gta6 .afterimage-blank-hint {
+  color: #475569;
+}
+
+body.theme-gta6 .afterimage-timer-bar {
+  background: rgba(20, 11, 42, 0.94);
+  border-top: 1px solid rgba(0, 245, 212, 0.35);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .vision-sim-scene {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-gta6 .vision-sim-scene .sim-kicker {
+  color: #0e7490;
+}
+
+body.theme-gta6 .vision-sim-scene .sim-sub {
+  color: #475569;
 }
 
 body.theme-gta6 .canvas-card canvas {
@@ -487,10 +805,22 @@ body.theme-gta6 .ft-order-pill {
   color: #00f5d4;
 }
 
-body.theme-gta6 .ft-option-btn.is-selected {
-  background: rgba(255, 46, 151, 0.28);
-  border-color: #ffd166;
-  box-shadow: 0 0 18px rgba(255, 46, 151, 0.45);
+body.theme-gta6 .score-badge.score-high {
+  background: rgba(0, 245, 212, 0.2);
+  color: #00f5d4;
+  border: 1px solid rgba(0, 245, 212, 0.45);
+}
+
+body.theme-gta6 .score-badge.score-mid {
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffd166;
+  border: 1px solid rgba(255, 209, 102, 0.45);
+}
+
+body.theme-gta6 .score-badge.score-low {
+  background: rgba(255, 77, 109, 0.22);
+  color: #ffb3c6;
+  border: 1px solid rgba(255, 77, 109, 0.5);
 }
 
 body.theme-gta6 .grade-pill.grade-good {
@@ -560,6 +890,18 @@ body.theme-gta6 .egg-clue-item {
   border-color: rgba(255, 46, 151, 0.25);
 }
 
+body.theme-gta6 .egg-clue-status {
+  color: #b09bd8;
+}
+
+body.theme-gta6 .egg-clue-item.is-found .egg-clue-status {
+  color: #00f5d4;
+}
+
+body.theme-gta6 .egg-selection-hint {
+  color: #ffd166;
+}
+
 body.theme-gta6 .egg-clue-item.is-found,
 body.theme-gta6 .egg-solved-banner {
   background: rgba(0, 245, 212, 0.12);
@@ -577,6 +919,12 @@ body.theme-gta6 .egg-spot {
   border-color: rgba(0, 245, 212, 0.72);
   color: #00f5d4;
   box-shadow: 0 0 14px rgba(255, 46, 151, 0.4);
+}
+
+body.theme-gta6 .egg-spot.is-found {
+  background: rgba(0, 245, 212, 0.24);
+  border-color: #00f5d4;
+  color: #ecfeff;
 }
 
 body.theme-gta6 .site-footer {
@@ -690,6 +1038,51 @@ body.theme-gta6 .tab-transition-fx.is-running .tab-fx-stamp {
   28% { opacity: 1; transform: skewX(-10deg) translateY(0) scale(1.04); }
   75% { opacity: 1; transform: skewX(-10deg) translateY(0) scale(1); }
   100% { opacity: 0; transform: skewX(-10deg) translateY(-10px) scale(1.06); }
+}
+
+/* ==========================================================================
+   Smartphone & iPad Responsivität für V2 (GTA 6 Edition)
+   ========================================================================== */
+@media (max-width: 640px) {
+  body.theme-gta6 .brand-name {
+    font-size: 1.12rem;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  body.theme-gta6 .v2-badge {
+    font-size: 0.58rem;
+    padding: 1px 6px;
+    letter-spacing: 0.05em;
+  }
+
+  body.theme-gta6 .nav-btn {
+    font-size: 0.69rem;
+    padding: 6px 4px;
+  }
+
+  body.theme-gta6 .teacher-table tr {
+    background: rgba(16, 7, 36, 0.9);
+    border-color: rgba(0, 245, 212, 0.25);
+  }
+
+  body.theme-gta6 .tab-fx-stamp {
+    font-size: 1.05rem;
+    right: 12px;
+    bottom: 72px;
+    padding: 6px 12px;
+  }
+}
+
+body.theme-gta6 .teacher-pin-reset-box {
+  background: rgba(12, 5, 28, 0.95);
+  border-color: rgba(255, 209, 102, 0.45);
+}
+
+body.theme-gta6 .pin-reset-pill {
+  background: rgba(255, 209, 102, 0.16);
+  color: #ffd166;
+  border-color: rgba(255, 209, 102, 0.5);
 }
 
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */

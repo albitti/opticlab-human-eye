@@ -66,7 +66,8 @@ body.theme-fallout::before {
     );
 }
 
-body.theme-fallout > * {
+body.theme-fallout > .main-container,
+body.theme-fallout > .site-footer {
   position: relative;
   z-index: 1;
 }
@@ -202,6 +203,19 @@ body.theme-fallout .version-switcher-group {
   color: #dcffe8;
 }
 
+body.theme-fallout .xp-pill .progress-label,
+body.theme-fallout .progress-pill .progress-label {
+  color: #98e6b4;
+}
+
+body.theme-fallout .xp-pill .progress-value {
+  color: #f4c430;
+}
+
+body.theme-fallout .progress-pill .progress-value {
+  color: #39ff84;
+}
+
 body.theme-fallout .player-chip.is-signed-in {
   border-color: #f4c430;
   color: #f4c430;
@@ -234,6 +248,11 @@ body.theme-fallout .finaltest-review-item {
   border-radius: 6px;
   box-shadow: inset 0 0 18px rgba(57, 255, 132, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5);
   color: var(--ink);
+}
+
+body.theme-fallout .lobby-auth-card.is-logged-in {
+  background: linear-gradient(135deg, rgba(7, 24, 12, 0.95) 0%, rgba(57, 255, 132, 0.16) 100%);
+  border-color: #39ff84;
 }
 
 body.theme-fallout .lobby-hero {
@@ -347,11 +366,17 @@ body.theme-fallout .part-pill.is-active {
   box-shadow: 0 0 12px rgba(57, 255, 132, 0.45);
 }
 
-body.theme-fallout .mode-switcher,
+body.theme-fallout .mode-switcher {
+  background: rgba(4, 15, 7, 0.92);
+  border-color: rgba(57, 255, 132, 0.35);
+}
+
 body.theme-fallout .subtab-bar,
 body.theme-fallout .segmented-row {
   background: rgba(4, 15, 7, 0.92);
-  border-color: rgba(57, 255, 132, 0.35);
+  padding: 6px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(57, 255, 132, 0.38);
 }
 
 body.theme-fallout .search-input,
@@ -375,6 +400,12 @@ body.theme-fallout input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 0 12px rgba(57, 255, 132, 0.7);
 }
 
+body.theme-fallout input[type="range"]::-moz-range-thumb {
+  background: #f4c430;
+  border-color: #051108;
+  box-shadow: 0 0 12px rgba(57, 255, 132, 0.7);
+}
+
 /* Status-Pills, Quiz, Abschlusstest & Biologie-Tafeln */
 body.theme-fallout .status-pill.status-neutral,
 body.theme-fallout .stat-badge,
@@ -390,6 +421,12 @@ body.theme-fallout .status-pill.status-good {
   border: 1px solid #39ff84;
 }
 
+body.theme-fallout .status-pill.status-warn {
+  background: rgba(255, 92, 77, 0.22);
+  color: #ff9e94;
+  border: 1px solid #ff5c4d;
+}
+
 body.theme-fallout .callout-info,
 body.theme-fallout .callout-science {
   background: rgba(10, 34, 18, 0.92);
@@ -399,24 +436,259 @@ body.theme-fallout .callout-science {
 }
 
 body.theme-fallout .quiz-option-btn,
-body.theme-fallout .arcade-option-btn,
-body.theme-fallout .escape-option-btn {
+body.theme-fallout .arcade-option-btn {
   background: rgba(9, 30, 16, 0.92);
   color: #dcffe8;
-  border: 1px solid rgba(57, 255, 132, 0.4);
+  border: 1.5px solid rgba(57, 255, 132, 0.4);
+}
+
+body.theme-fallout .quiz-option-btn .opt-letter {
+  background: #030e06;
+  border-color: rgba(57, 255, 132, 0.55);
+  color: #39ff84;
 }
 
 body.theme-fallout .quiz-option-btn:hover:not(:disabled),
-body.theme-fallout .arcade-option-btn:hover:not(:disabled),
-body.theme-fallout .escape-option-btn:hover:not(:disabled) {
+body.theme-fallout .arcade-option-btn:hover:not(:disabled) {
   background: rgba(57, 255, 132, 0.18);
   border-color: #f4c430;
+  color: #ecfff2;
 }
 
+body.theme-fallout .quiz-option-btn.is-selected,
 body.theme-fallout .ft-option-btn.is-selected {
   background: rgba(244, 196, 48, 0.22);
   border-color: #f4c430;
+  color: #fffbeb;
   box-shadow: 0 0 14px rgba(244, 196, 48, 0.4);
+}
+
+body.theme-fallout .quiz-option-btn.is-selected .opt-letter,
+body.theme-fallout .ft-option-btn.is-selected .opt-letter {
+  background: #f4c430;
+  border-color: #f4c430;
+  color: #07180c;
+}
+
+body.theme-fallout .quiz-option-btn.is-correct,
+body.theme-fallout .arcade-option-btn.is-correct {
+  background: rgba(57, 255, 132, 0.24);
+  border: 2px solid #39ff84;
+  color: #ecfff2;
+  box-shadow: 0 0 16px rgba(57, 255, 132, 0.35);
+}
+
+body.theme-fallout .quiz-option-btn.is-correct .opt-letter {
+  background: #39ff84;
+  border-color: #39ff84;
+  color: #041207;
+}
+
+body.theme-fallout .quiz-option-btn.is-wrong,
+body.theme-fallout .arcade-option-btn.is-wrong {
+  background: rgba(255, 92, 77, 0.24);
+  border: 2px solid #ff5c4d;
+  color: #ffece9;
+  box-shadow: 0 0 16px rgba(255, 92, 77, 0.32);
+}
+
+body.theme-fallout .quiz-option-btn.is-wrong .opt-letter {
+  background: #ff5c4d;
+  border-color: #ff5c4d;
+  color: #ffffff;
+}
+
+body.theme-fallout .quiz-feedback {
+  background: rgba(8, 28, 14, 0.94);
+  border: 1.5px solid rgba(57, 255, 132, 0.45);
+  color: #dcffe8;
+}
+
+body.theme-fallout .quiz-feedback.correct {
+  background: rgba(57, 255, 132, 0.18);
+  border: 1.5px solid #39ff84;
+  border-left: 5px solid #39ff84;
+  color: #ecfff2;
+}
+
+body.theme-fallout .quiz-feedback.wrong {
+  background: rgba(255, 92, 77, 0.2);
+  border: 1.5px solid #ff5c4d;
+  border-left: 5px solid #ff5c4d;
+  color: #ffece9;
+}
+
+/* Brillen-Doktor, Escape Room, Lichtweg-Sprint, Bestenlisten & Abzeichen */
+body.theme-fallout .clinic-patient-card {
+  background: rgba(9, 30, 16, 0.94);
+  border: 1.5px solid #39ff84;
+  border-left: 5px solid #f4c430;
+  color: #dcffe8;
+}
+
+body.theme-fallout .patient-name {
+  color: #f4c430;
+}
+
+body.theme-fallout .patient-quote {
+  color: #dcffe8;
+}
+
+body.theme-fallout .choice-check-card {
+  background: rgba(9, 30, 16, 0.92);
+  color: #dcffe8;
+  border: 1.5px solid rgba(57, 255, 132, 0.42);
+}
+
+body.theme-fallout .choice-check-card:hover:not(:disabled) {
+  background: rgba(57, 255, 132, 0.16);
+  border-color: #f4c430;
+  color: #ecfff2;
+}
+
+body.theme-fallout .choice-check-card.is-checked {
+  background: rgba(244, 196, 48, 0.2);
+  border-color: #f4c430;
+  color: #fffbeb;
+  box-shadow: 0 0 14px rgba(244, 196, 48, 0.28);
+}
+
+body.theme-fallout .check-box {
+  background: #030e06;
+  border-color: rgba(57, 255, 132, 0.55);
+  color: #39ff84;
+}
+
+body.theme-fallout .choice-check-card.is-checked .check-box {
+  background: #f4c430;
+  border-color: #39ff84;
+  color: #07180c;
+}
+
+body.theme-fallout .myth-row {
+  background: rgba(8, 28, 14, 0.92);
+  border: 1.5px solid rgba(57, 255, 132, 0.38);
+  color: #dcffe8;
+}
+
+body.theme-fallout .myth-row.is-right {
+  background: rgba(57, 255, 132, 0.18);
+  border-color: #39ff84;
+  color: #ecfff2;
+}
+
+body.theme-fallout .myth-row.is-wrong {
+  background: rgba(255, 92, 77, 0.2);
+  border-color: #ff5c4d;
+  color: #ffece9;
+}
+
+body.theme-fallout .myth-explain {
+  color: #b4f5cb;
+}
+
+body.theme-fallout .keypad-btn {
+  background: rgba(8, 28, 14, 0.94);
+  border-color: rgba(57, 255, 132, 0.5);
+  color: #39ff84;
+}
+
+body.theme-fallout .keypad-btn:hover {
+  background: rgba(57, 255, 132, 0.2);
+  border-color: #f4c430;
+  color: #dcffe8;
+}
+
+body.theme-fallout .keypad-btn.is-submit {
+  background: #39ff84;
+  border-color: #39ff84;
+  color: #041207;
+}
+
+body.theme-fallout .keypad-btn.is-clear {
+  background: rgba(255, 92, 77, 0.22);
+  border-color: #ff5c4d;
+  color: #ff9e94;
+}
+
+body.theme-fallout .protection-checklist {
+  background: rgba(9, 30, 16, 0.94);
+  border: 1.5px solid #39ff84;
+  border-left: 5px solid #f4c430;
+  color: #dcffe8;
+}
+
+body.theme-fallout .protection-checklist h3 {
+  color: #f4c430;
+}
+
+body.theme-fallout .protection-checklist ul {
+  color: #dcffe8;
+}
+
+body.theme-fallout .lightpath-slot {
+  background: rgba(8, 28, 14, 0.9);
+  border-color: rgba(57, 255, 132, 0.42);
+  color: #98e6b4;
+}
+
+body.theme-fallout .lightpath-slot .slot-num {
+  background: #030e06;
+  border-color: rgba(57, 255, 132, 0.5);
+  color: #39ff84;
+}
+
+body.theme-fallout .lightpath-slot.is-current {
+  background: rgba(244, 196, 48, 0.2);
+  border-color: #f4c430;
+  color: #fffbeb;
+  box-shadow: 0 0 12px rgba(244, 196, 48, 0.3);
+}
+
+body.theme-fallout .lightpath-slot.is-filled {
+  background: rgba(57, 255, 132, 0.22);
+  border-color: #39ff84;
+  color: #ecfff2;
+}
+
+body.theme-fallout .lightpath-slot.is-filled .slot-num {
+  background: #39ff84;
+  border-color: #39ff84;
+  color: #041207;
+}
+
+body.theme-fallout .hs-row {
+  background: rgba(9, 28, 15, 0.92);
+  border-color: rgba(57, 255, 132, 0.35);
+  color: #dcffe8;
+}
+
+body.theme-fallout .hs-row.is-first {
+  background: rgba(244, 196, 48, 0.18);
+  border-color: #f4c430;
+  color: #fffbeb;
+  box-shadow: 0 0 14px rgba(244, 196, 48, 0.22);
+}
+
+body.theme-fallout .hs-row.is-first .hs-points {
+  color: #f4c430;
+}
+
+body.theme-fallout .badge-card.is-unlocked {
+  background: linear-gradient(135deg, rgba(8, 28, 14, 0.95) 0%, rgba(57, 255, 132, 0.2) 100%);
+  border-color: #39ff84;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(57, 255, 132, 0.28);
+}
+
+body.theme-fallout .badge-card.is-unlocked .badge-icon-circle {
+  background: rgba(57, 255, 132, 0.2);
+  border: 1px solid #39ff84;
+}
+
+body.theme-fallout .badge-xp-tag {
+  background: rgba(244, 196, 48, 0.2);
+  color: #f4c430;
+  border: 1px solid #f4c430;
 }
 
 body.theme-fallout .finaltest-variant-badge,
@@ -424,6 +696,24 @@ body.theme-fallout .ft-order-pill {
   background: rgba(30, 77, 140, 0.45);
   border-color: #39ff84;
   color: #f4c430;
+}
+
+body.theme-fallout .score-badge.score-high {
+  background: rgba(57, 255, 132, 0.22);
+  color: #39ff84;
+  border: 1px solid #39ff84;
+}
+
+body.theme-fallout .score-badge.score-mid {
+  background: rgba(244, 196, 48, 0.22);
+  color: #f4c430;
+  border: 1px solid #f4c430;
+}
+
+body.theme-fallout .score-badge.score-low {
+  background: rgba(255, 92, 77, 0.24);
+  color: #ff9e94;
+  border: 1px solid #ff5c4d;
 }
 
 body.theme-fallout .grade-pill.grade-good {
@@ -457,19 +747,65 @@ body.theme-fallout .topic-zoom-pill {
   border: 1px solid #39ff84;
 }
 
-body.theme-fallout .diagram-stage,
-body.theme-fallout .blindspot-stage,
-body.theme-fallout .afterimage-stage {
-  background: #f8fff9;
+body.theme-fallout .svg-stage {
+  background: radial-gradient(circle at 46% 50%, #ffffff 0%, #f1fcf4 100%);
   color: #0f172a;
   border: 2px solid #39ff84;
   box-shadow: 0 0 18px rgba(57, 255, 132, 0.25);
 }
 
-body.theme-fallout .diagram-stage .muted-note,
-body.theme-fallout .blindspot-stage p,
-body.theme-fallout .afterimage-stage p {
-  color: #334155;
+body.theme-fallout .blindspot-arena {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #39ff84;
+  box-shadow: 0 0 18px rgba(57, 255, 132, 0.25);
+}
+
+body.theme-fallout .blindspot-arena .bs-cross {
+  color: #0f172a;
+}
+
+body.theme-fallout .blindspot-arena .bs-dot {
+  background: #0f172a;
+}
+
+body.theme-fallout .afterimage-arena {
+  background: #ffffff;
+  border: 2px solid #39ff84;
+  box-shadow: 0 0 18px rgba(57, 255, 132, 0.25);
+}
+
+body.theme-fallout .afterimage-stimulus,
+body.theme-fallout .afterimage-blank {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-fallout .afterimage-blank .center-fix-dot {
+  background: #111827;
+}
+
+body.theme-fallout .afterimage-blank-hint {
+  color: #475569;
+}
+
+body.theme-fallout .afterimage-timer-bar {
+  background: rgba(7, 24, 12, 0.95);
+  border-top: 1.5px solid rgba(57, 255, 132, 0.45);
+  color: #dcffe8;
+}
+
+body.theme-fallout .vision-sim-scene {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.theme-fallout .vision-sim-scene .sim-kicker {
+  color: #1e4d8c;
+}
+
+body.theme-fallout .vision-sim-scene .sim-sub {
+  color: #475569;
 }
 
 /* Tabellen & Lehrer-Statistik im Pip-Boy-Terminal */
@@ -533,6 +869,18 @@ body.theme-fallout .egg-clue-item {
   border-color: rgba(57, 255, 132, 0.35);
 }
 
+body.theme-fallout .egg-clue-status {
+  color: #65b584;
+}
+
+body.theme-fallout .egg-clue-item.is-found .egg-clue-status {
+  color: #39ff84;
+}
+
+body.theme-fallout .egg-selection-hint {
+  color: #f4c430;
+}
+
 body.theme-fallout .egg-clue-item.is-found,
 body.theme-fallout .egg-solved-banner {
   background: rgba(57, 255, 132, 0.16);
@@ -550,6 +898,12 @@ body.theme-fallout .egg-spot {
   border-color: #39ff84;
   color: #39ff84;
   box-shadow: 0 0 12px rgba(57, 255, 132, 0.4);
+}
+
+body.theme-fallout .egg-spot.is-found {
+  background: rgba(57, 255, 132, 0.26);
+  border-color: #f4c430;
+  color: #f4c430;
 }
 
 body.theme-fallout .site-footer {
@@ -661,6 +1015,88 @@ body.theme-fallout .tab-transition-fx.is-running .tab-fx-stamp {
   28% { opacity: 1; transform: translateY(0) scale(1); }
   80% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+
+/* ==========================================================================
+   Standard-iPad & Smartphone Responsivität für V3 (Fallout Edition)
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1260px) {
+  body.theme-fallout .nav-btn {
+    font-size: clamp(0.68rem, 0.76vw, 0.8rem);
+    letter-spacing: 0;
+    padding: 6px 4px;
+    gap: 3px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  body.theme-fallout .nav-btn {
+    font-size: 0.76rem;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media (max-width: 640px) {
+  body.theme-fallout .brand-name {
+    font-size: 1.12rem;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  body.theme-fallout .v3-badge {
+    font-size: 0.58rem;
+    padding: 1px 6px;
+    letter-spacing: 0.05em;
+  }
+
+  body.theme-fallout .btn,
+  body.theme-fallout .seg-btn,
+  body.theme-fallout .subtab-btn,
+  body.theme-fallout .arcade-option-btn {
+    white-space: normal;
+    text-align: center;
+    font-size: 0.82rem;
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  body.theme-fallout .quiz-option-btn,
+  body.theme-fallout .choice-check-card {
+    white-space: normal;
+    text-align: left;
+    font-size: 0.82rem;
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  body.theme-fallout .nav-btn {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+    padding: 5px 3px;
+  }
+
+  body.theme-fallout .teacher-table tr {
+    background: rgba(6, 20, 10, 0.94);
+    border-color: rgba(57, 255, 132, 0.35);
+  }
+
+  body.theme-fallout .tab-fx-stamp {
+    font-size: 1.05rem;
+    right: 12px;
+    bottom: 72px;
+    padding: 6px 12px;
+  }
+}
+
+body.theme-fallout .teacher-pin-reset-box {
+  background: rgba(5, 18, 8, 0.96);
+  border-color: #f4c430;
+}
+
+body.theme-fallout .pin-reset-pill {
+  background: rgba(244, 196, 48, 0.16);
+  color: #f4c430;
+  border-color: #f4c430;
 }
 
 @media print {

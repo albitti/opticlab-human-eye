@@ -34,6 +34,46 @@ function sanitizePinHash(value) {
   return value.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 16);
 }
 
+function createZeroedStudentProgress(student, nowIso) {
+  const zeroTime = {};
+  VALID_TABS.forEach((tab) => {
+    zeroTime[tab] = 0;
+  });
+  return {
+    studentId: student.studentId,
+    name: sanitizeText(student.name, 22, 'Spieler/in'),
+    classCode: sanitizeClassCode(student.classCode || ''),
+    pinHash: sanitizePinHash(student.pinHash || ''),
+    pinResetPending: Boolean(student.pinResetPending),
+    pinUpdatedAt: sanitizeText(student.pinUpdatedAt || '', 32, ''),
+    percentScore: 0,
+    breakdown: {
+      anatomyPct: 0,
+      labsExpPct: 0,
+      quizPct: 0,
+      escapePct: 0,
+      finalTestPct: 0,
+      arcadePct: 0,
+      exploredCount: 0,
+      challengeCompleted: false,
+      labsCount: 0,
+      expCount: 0,
+      bestQuizScore: null,
+      escapeStations: 0,
+      escapeCompleted: false,
+      badgesCount: 0,
+      xp: 0,
+    },
+    activeTimeTotalSec: 0,
+    activeTimeByTab: zeroTime,
+    visitLog: [],
+    finalTest: null,
+    rank: 'Augen-Neuling',
+    progressResetAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
 function normNameClassKey(name, classCode) {
   return (
     sanitizeText(name, 22, '').toLowerCase() +
@@ -289,6 +329,48 @@ export async function POST(request) {
       );
     }
 
+    if (action === 'resetProgress') {
+      const targetId = sanitizeStudentId(body?.studentId);
+      if (!targetId) {
+        return Response.json(
+          { error: 'Ungültige Schüler-ID.' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const students = await readStudents();
+      const idx = students.findIndex((s) => s.studentId === targetId);
+      if (idx < 0) {
+        return Response.json(
+          { ok: true, skipped: true },
+          { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const nowIso = new Date().toISOString();
+      students[idx] = createZeroedStudentProgress(students[idx], nowIso);
+      await writeStudents(students);
+
+      metric('stats.progress_reset', 1, { scope: 'single' });
+      return Response.json(
+        { ok: true, student: students[idx] },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (action === 'resetAllProgress') {
+      const students = await readStudents();
+      const nowIso = new Date().toISOString();
+      const resetStudents = students.map((s) => createZeroedStudentProgress(s, nowIso));
+      await writeStudents(resetStudents);
+
+      metric('stats.progress_reset', 1, { scope: 'all' });
+      return Response.json(
+        { ok: true, count: resetStudents.length, students: resetStudents },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
     if (action === 'login') {
       const name = sanitizeText(body?.name, 22, '');
       const classCode = sanitizeClassCode(body?.classCode || '');
@@ -379,6 +461,8 @@ export async function POST(request) {
     }
 
     const incomingPinHash = sanitizePinHash(body?.pinHash || '');
+    const incomingAckResetAt = sanitizeText(body?.ackResetAt || '', 32, '');
+    const nowIso = new Date().toISOString();
     const incoming = {
       studentId,
       name: sanitizeText(body?.name, 22, 'Spieler/in'),
@@ -392,7 +476,7 @@ export async function POST(request) {
       visitLog: sanitizeVisitLog(body?.visitLog),
       finalTest: sanitizeFinalTest(body?.finalTest),
       rank: sanitizeText(body?.rank, 32, 'Augen-Neuling'),
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     };
 
     const isReset = body?.reset === true;
@@ -402,6 +486,20 @@ export async function POST(request) {
     let savedStudent = incoming;
     if (idx >= 0) {
       const prev = students[idx];
+      const prevResetAt = sanitizeText(prev.progressResetAt || '', 32, '');
+      if (prevResetAt && !isReset && (!incomingAckResetAt || incomingAckResetAt < prevResetAt)) {
+        metric('stats.sync', 1, { outcome: 'force_local_reset' });
+        return Response.json(
+          {
+            ok: true,
+            forceLocalReset: true,
+            progressResetAt: prevResetAt,
+            student: prev,
+          },
+          { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+
       const prevPinHash = sanitizePinHash(prev.pinHash || '');
       const preserveResetPending = Boolean(prev.pinResetPending);
       const effectivePinHash = preserveResetPending
@@ -414,6 +512,7 @@ export async function POST(request) {
           pinHash: effectivePinHash,
           pinResetPending: preserveResetPending,
           pinUpdatedAt: prev.pinUpdatedAt || '',
+          progressResetAt: nowIso,
         };
         students[idx] = savedStudent;
       } else {
@@ -438,6 +537,7 @@ export async function POST(request) {
           pinHash: effectivePinHash,
           pinResetPending: preserveResetPending,
           pinUpdatedAt: prev.pinUpdatedAt || '',
+          progressResetAt: prevResetAt,
           percentScore: Math.max(prev.percentScore || 0, incoming.percentScore),
           breakdown: {
             anatomyPct: Math.max(prevBd.anatomyPct, incoming.breakdown.anatomyPct),

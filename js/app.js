@@ -501,7 +501,7 @@ window.OpticLab.Progress = (function () {
       updateProgressUI();
     }
 
-    function resetCurrentUserProgress() {
+    function resetCurrentUserProgress(skipServerSync) {
       if (window.OpticLab.Progress && window.OpticLab.Progress.resetForUser) {
         window.OpticLab.Progress.resetForUser();
       }
@@ -535,7 +535,7 @@ window.OpticLab.Progress = (function () {
       updateProgressUI();
       if (window.OpticLab.Lobby) {
         window.OpticLab.Lobby.renderLobby();
-        if (window.OpticLab.Lobby.syncNow) window.OpticLab.Lobby.syncNow(true);
+        if (!skipServerSync && window.OpticLab.Lobby.syncNow) window.OpticLab.Lobby.syncNow(true);
       }
     }
 

@@ -7,6 +7,7 @@ window.OpticLab.Lobby = (function () {
   const SESSION_KEY = "sehlabor_klasse8_session_v1";
   const LOCAL_STUDENTS_KEY = "sehlabor_klasse8_local_students_v1";
   const TEACHER_PIN_KEY = "sehlabor_teacher_pin_v1";
+  const ACK_RESETS_KEY = "sehlabor_ack_resets_v1";
   const DEFAULT_TEACHER_PIN = "8888";
   const IDLE_LOGOUT_MS = 15 * 60 * 1000;
 
@@ -29,6 +30,7 @@ window.OpticLab.Lobby = (function () {
     pinHash: "",
     loggedIn: false,
     lastActivityAt: 0,
+    ackResetAt: "",
     activeTimeTotalSec: 0,
     activeTimeByTab: {
       lobby: 0,
@@ -142,6 +144,98 @@ window.OpticLab.Lobby = (function () {
     } catch (e) {
       // Speicherzugriff nicht verfügbar
     }
+  }
+
+  function getAckResetsMap() {
+    try {
+      const raw = localStorage.getItem(ACK_RESETS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+    return {};
+  }
+
+  function recordAckReset(studentId, ts) {
+    if (!studentId || !ts) return;
+    try {
+      const map = getAckResetsMap();
+      if (!map[studentId] || map[studentId] < ts) {
+        map[studentId] = ts;
+        localStorage.setItem(ACK_RESETS_KEY, JSON.stringify(map));
+      }
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function clearLocalProgressForStudentId(studentId) {
+    if (!studentId) return;
+    try {
+      [
+        "sehlabor_klasse8_lernstand_v1__",
+        "sehlabor_klasse8_game_v1__",
+        "sehlabor_escape_progress_v1__",
+        "sehlabor_easteregg_fish_v1__",
+        "sehlabor_jumpnrun_best_v1__"
+      ].forEach(function (prefix) {
+        localStorage.removeItem(prefix + studentId);
+      });
+      const rawFt = localStorage.getItem("sehlabor_finaltest_results_v1");
+      if (rawFt) {
+        const parsedFt = JSON.parse(rawFt);
+        if (parsedFt && typeof parsedFt === "object" && Object.prototype.hasOwnProperty.call(parsedFt, studentId)) {
+          delete parsedFt[studentId];
+          localStorage.setItem("sehlabor_finaltest_results_v1", JSON.stringify(parsedFt));
+        }
+      }
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function zeroStudentRecord(student, nowIso) {
+    const ts = nowIso || new Date().toISOString();
+    const zeroTime = {};
+    Object.keys(TAB_LABELS).forEach(function (k) {
+      zeroTime[k] = 0;
+    });
+    return {
+      studentId: student.studentId,
+      name: student.name || "Spieler/in",
+      classCode: student.classCode || "",
+      pinHash: student.pinHash || "",
+      pinResetPending: Boolean(student.pinResetPending),
+      pinUpdatedAt: student.pinUpdatedAt || "",
+      percentScore: 0,
+      breakdown: {
+        anatomyPct: 0,
+        labsExpPct: 0,
+        quizPct: 0,
+        escapePct: 0,
+        finalTestPct: 0,
+        arcadePct: 0,
+        exploredCount: 0,
+        challengeCompleted: false,
+        labsCount: 0,
+        expCount: 0,
+        bestQuizScore: null,
+        escapeStations: 0,
+        escapeCompleted: false,
+        badgesCount: 0,
+        xp: 0
+      },
+      activeTimeTotalSec: 0,
+      activeTimeByTab: zeroTime,
+      visitLog: [],
+      finalTest: null,
+      rank: "Augen-Neuling",
+      progressResetAt: ts,
+      updatedAt: ts
+    };
   }
 
   function getTeacherPin() {
@@ -321,6 +415,7 @@ window.OpticLab.Lobby = (function () {
         snap.pinHash = prev.pinHash;
       }
       if (prev.pinUpdatedAt) snap.pinUpdatedAt = prev.pinUpdatedAt;
+      if (prev.progressResetAt) snap.progressResetAt = prev.progressResetAt;
       if (!forceOverwrite) {
         snap.activeTimeTotalSec = Math.max(prev.activeTimeTotalSec || 0, snap.activeTimeTotalSec);
         snap.visitLog = mergeVisitLogsClient(prev.visitLog, snap.visitLog);
@@ -339,7 +434,10 @@ window.OpticLab.Lobby = (function () {
       return Promise.resolve(false);
     }
 
-    const payload = isReset ? Object.assign({}, snap, { reset: true }) : snap;
+    const payload = Object.assign({}, snap, {
+      ackResetAt: session.ackResetAt || "",
+      reset: Boolean(isReset)
+    });
     return fetch("/api/stats", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -347,6 +445,29 @@ window.OpticLab.Lobby = (function () {
     })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (json) {
+        if (json && json.forceLocalReset && json.student) {
+          const resetTs = json.progressResetAt || new Date().toISOString();
+          session.ackResetAt = resetTs;
+          recordAckReset(session.studentId, resetTs);
+          saveSession();
+          if (window.OpticLab.resetCurrentUserProgress) {
+            window.OpticLab.resetCurrentUserProgress(true);
+          }
+          localStudents[session.studentId] = json.student;
+          saveLocalStudents();
+          if (Array.isArray(serverStudents)) {
+            const sIdx = serverStudents.findIndex(function (st) { return st.studentId === session.studentId; });
+            if (sIdx >= 0) serverStudents[sIdx] = json.student;
+          }
+          renderTeacherView();
+          if (window.OpticLab.Game && window.OpticLab.Game.showToast) {
+            window.OpticLab.Game.showToast(
+              "🔄",
+              "Fortschritt zurückgesetzt",
+              "Die Lehrkraft hat deinen Lernstand auf 0 % zurückgesetzt."
+            );
+          }
+        }
         return Boolean(json && json.ok);
       })
       .catch(function () {
@@ -373,6 +494,7 @@ window.OpticLab.Lobby = (function () {
     session.classCode = "";
     session.pinHash = "";
     session.lastActivityAt = 0;
+    session.ackResetAt = "";
     session.activeTimeTotalSec = 0;
     session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
     session.visitLog = [];
@@ -832,6 +954,8 @@ window.OpticLab.Lobby = (function () {
 
           const newId = loginRes.studentId || fallbackId;
           const existingLocal = loginRes.student || localStudents[newId];
+          const serverResetAt = (existingLocal && existingLocal.progressResetAt) || "";
+          const ackMap = getAckResetsMap();
 
           session.studentId = newId;
           session.name = name;
@@ -840,15 +964,25 @@ window.OpticLab.Lobby = (function () {
           session.loggedIn = true;
           session.lastActivityAt = Date.now();
 
-          if (existingLocal) {
-            if (existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
-              session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
-              if (existingLocal.activeTimeByTab) {
-                session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+          if (serverResetAt && (!ackMap[newId] || ackMap[newId] < serverResetAt)) {
+            clearLocalProgressForStudentId(newId);
+            recordAckReset(newId, serverResetAt);
+            session.ackResetAt = serverResetAt;
+            session.activeTimeTotalSec = 0;
+            session.activeTimeByTab = { lobby: 0, explore: 0, labs: 0, experiments: 0, quiz: 0, escape: 0, finaltest: 0, arcade: 0, study: 0 };
+            session.visitLog = [];
+          } else {
+            session.ackResetAt = serverResetAt || ackMap[newId] || "";
+            if (existingLocal) {
+              if (existingLocal.activeTimeTotalSec > session.activeTimeTotalSec) {
+                session.activeTimeTotalSec = existingLocal.activeTimeTotalSec;
+                if (existingLocal.activeTimeByTab) {
+                  session.activeTimeByTab = Object.assign({}, session.activeTimeByTab, existingLocal.activeTimeByTab);
+                }
               }
-            }
-            if (Array.isArray(existingLocal.visitLog)) {
-              session.visitLog = mergeVisitLogsClient(existingLocal.visitLog, session.visitLog);
+              if (Array.isArray(existingLocal.visitLog)) {
+                session.visitLog = mergeVisitLogsClient(existingLocal.visitLog, session.visitLog);
+              }
             }
           }
 
@@ -1294,6 +1428,7 @@ window.OpticLab.Lobby = (function () {
                   <div class="teacher-row-actions no-print">
                     <button class="btn btn-ghost btn-sm" data-toggle-detail="${escapeHtml(s.studentId)}" type="button">${isExpanded ? "▲ Weniger" : "📊 Details"}</button>
                     <button class="btn btn-secondary btn-sm" data-open-pin-reset="${escapeHtml(s.studentId)}" type="button">🔑 PIN-Reset</button>
+                    <button class="btn btn-ghost btn-sm teacher-danger-btn" data-reset-student-progress="${escapeHtml(s.studentId)}" type="button" title="Fortschritt dieses Schülers auf 0 % zurücksetzen">🔄 Reset</button>
                   </div>
                 </div>
               </td>
@@ -1356,6 +1491,7 @@ window.OpticLab.Lobby = (function () {
           <button class="btn btn-secondary btn-sm" id="teacher-refresh-btn" type="button">🔄 Aktualisieren</button>
           <button class="btn btn-primary btn-sm" id="teacher-csv-btn" type="button">📥 CSV-Export</button>
           <button class="btn btn-secondary btn-sm" id="teacher-print-btn" type="button">🖨️ Drucken</button>
+          <button class="btn btn-ghost btn-sm teacher-danger-btn" id="teacher-reset-all-btn" type="button"${students.length === 0 ? " disabled" : ""}>🗑️ Alle zurücksetzen</button>
           <button class="btn btn-ghost btn-sm" id="teacher-change-pin-btn" type="button">🔑 PIN ändern</button>
           <button class="btn btn-ghost btn-sm" id="teacher-lock-btn" type="button">🔒 Sperren</button>
         </div>
@@ -1584,6 +1720,130 @@ window.OpticLab.Lobby = (function () {
       cancelPinBtn.addEventListener("click", function () {
         pinResetOpenForId = null;
         renderTeacherView();
+      });
+    }
+
+    document.querySelectorAll("[data-reset-student-progress]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const targetId = btn.getAttribute("data-reset-student-progress");
+        const targetStudent = students.find(function (st) { return st.studentId === targetId; });
+        const targetName = targetStudent ? targetStudent.name : "Schülerkonto";
+        const confirmed = window.confirm(
+          "Möchten Sie den gesamten Fortschritt (Lernstand %, EP, Abzeichen, Wissenstest, Escape Room, Abschlusstest & aktive Zeit) für „" +
+            targetName +
+            "“ auf 0 zurücksetzen?\n\nDas Konto und die Schüler-PIN bleiben dabei erhalten."
+        );
+        if (!confirmed) return;
+
+        const nowIso = new Date().toISOString();
+        if (localStudents[targetId]) {
+          localStudents[targetId] = zeroStudentRecord(localStudents[targetId], nowIso);
+          saveLocalStudents();
+        } else if (targetStudent) {
+          localStudents[targetId] = zeroStudentRecord(targetStudent, nowIso);
+          saveLocalStudents();
+        }
+        if (Array.isArray(serverStudents)) {
+          serverStudents = serverStudents.map(function (st) {
+            return st.studentId === targetId ? zeroStudentRecord(st, nowIso) : st;
+          });
+        }
+        clearLocalProgressForStudentId(targetId);
+        recordAckReset(targetId, nowIso);
+
+        if (session.loggedIn && session.studentId === targetId) {
+          session.ackResetAt = nowIso;
+          saveSession();
+          if (window.OpticLab.resetCurrentUserProgress) {
+            window.OpticLab.resetCurrentUserProgress(true);
+          }
+        }
+
+        renderTeacherView();
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound("tick");
+          window.OpticLab.Game.showToast(
+            "🔄",
+            "Schülerfortschritt zurückgesetzt",
+            `${targetName} steht wieder auf 0 %.`
+          );
+        }
+
+        if (window.location.protocol.startsWith("http")) {
+          fetch("/api/stats", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "resetProgress", studentId: targetId })
+          }).catch(function () {
+            // Lokal bereits zurückgesetzt
+          });
+        }
+      });
+    });
+
+    const resetAllBtn = document.getElementById("teacher-reset-all-btn");
+    if (resetAllBtn) {
+      resetAllBtn.addEventListener("click", function () {
+        const allIdsMap = {};
+        Object.keys(localStudents).forEach(function (id) { allIdsMap[id] = localStudents[id]; });
+        if (Array.isArray(serverStudents)) {
+          serverStudents.forEach(function (st) {
+            if (st && st.studentId && !allIdsMap[st.studentId]) {
+              allIdsMap[st.studentId] = st;
+            }
+          });
+        }
+        const allIds = Object.keys(allIdsMap);
+        if (allIds.length === 0) return;
+
+        const confirmed = window.confirm(
+          "ACHTUNG: Möchten Sie wirklich den gesamten Fortschritt (Lernstand %, EP, Abzeichen, Tests, Escape Room & aktive Zeit) ALLER " +
+            allIds.length +
+            " erfassten Schülerinnen und Schüler auf 0 zurücksetzen?\n\nAlle Konten und Schüler-PINs bleiben erhalten."
+        );
+        if (!confirmed) return;
+
+        const nowIso = new Date().toISOString();
+        allIds.forEach(function (id) {
+          localStudents[id] = zeroStudentRecord(allIdsMap[id], nowIso);
+          clearLocalProgressForStudentId(id);
+          recordAckReset(id, nowIso);
+        });
+        saveLocalStudents();
+
+        if (Array.isArray(serverStudents)) {
+          serverStudents = serverStudents.map(function (st) {
+            return zeroStudentRecord(st, nowIso);
+          });
+        }
+
+        if (session.loggedIn) {
+          session.ackResetAt = nowIso;
+          saveSession();
+          if (window.OpticLab.resetCurrentUserProgress) {
+            window.OpticLab.resetCurrentUserProgress(true);
+          }
+        }
+
+        renderTeacherView();
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound("tick");
+          window.OpticLab.Game.showToast(
+            "🗑️",
+            "Alle Fortschritte zurückgesetzt",
+            `Alle ${allIds.length} Schülerkonten wurden auf 0 % zurückgesetzt.`
+          );
+        }
+
+        if (window.location.protocol.startsWith("http")) {
+          fetch("/api/stats", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "resetAllProgress" })
+          }).catch(function () {
+            // Lokal bereits zurückgesetzt
+          });
+        }
       });
     }
   }

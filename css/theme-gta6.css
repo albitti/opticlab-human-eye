@@ -1085,6 +1085,17 @@ body.theme-gta6 .pin-reset-pill {
   border-color: rgba(255, 209, 102, 0.5);
 }
 
+body.theme-gta6 .teacher-danger-btn {
+  border-color: rgba(255, 77, 109, 0.45);
+  color: #ff8fa3;
+}
+
+body.theme-gta6 .teacher-danger-btn:hover:not(:disabled) {
+  background: rgba(255, 77, 109, 0.22);
+  border-color: #ff4d6d;
+  color: #ffffff;
+}
+
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
 @media print {
   body.theme-gta6,

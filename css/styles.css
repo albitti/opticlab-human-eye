@@ -3518,6 +3518,22 @@ input[type="range"]::-moz-range-thumb {
   min-height: 44px;
 }
 
+.teacher-danger-btn {
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+}
+
+.teacher-danger-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.teacher-danger-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .teacher-detail-row td {
   background: #f8fafc;
   padding: 12px 14px;

@@ -917,65 +917,99 @@ body.theme-fallout .footer-teacher-row {
 }
 
 /* ==========================================================================
-   Pip-Boy CRT Radar-Wisch Animation beim Bereichswechsel
+   Pip-Boy Optik-Übergänge (CRT-Lidschlag, V.A.T.S.-Scharfstellen & Iris-Blende)
    ========================================================================== */
 
-body.theme-fallout .tab-panel.is-active.enter-forward {
-  animation: falloutEnterForward 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+body.theme-fallout .tab-panel.is-active,
+body.theme-fallout .tab-panel.is-active.panel-fx-blink {
+  animation: falloutEyeBlinkReveal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-body.theme-fallout .tab-panel.is-active.enter-backward {
-  animation: falloutEnterBackward 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+body.theme-fallout .tab-panel.is-active.panel-fx-focus {
+  animation: falloutEyeFocusPull 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes falloutEnterForward {
+body.theme-fallout .tab-panel.is-active.panel-fx-aperture {
+  animation: falloutEyeApertureFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes falloutEyeBlinkReveal {
   0% {
     opacity: 0;
-    transform: translate3d(34px, 0, 0) scale(0.985);
-    filter: brightness(1.35) contrast(1.15);
+    transform: scale(0.985);
+    filter: blur(3px) brightness(1.2) contrast(1.1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: brightness(1) contrast(1);
+    transform: scale(1);
+    filter: blur(0px) brightness(1) contrast(1);
   }
 }
 
-@keyframes falloutEnterBackward {
+@keyframes falloutEyeFocusPull {
   0% {
-    opacity: 0;
-    transform: translate3d(-34px, 0, 0) scale(0.985);
-    filter: brightness(1.35) contrast(1.15);
+    opacity: 0.12;
+    transform: scale(1.018);
+    filter: blur(7px) brightness(1.3) contrast(1.12);
+  }
+  55% {
+    opacity: 0.88;
+    transform: scale(1.004);
+    filter: blur(1.6px) brightness(1.12);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: brightness(1) contrast(1);
+    transform: scale(1);
+    filter: blur(0px) brightness(1) contrast(1);
   }
 }
 
-body.theme-fallout .tab-transition-fx .tab-fx-wipe {
-  top: 0;
-  left: -30%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(57, 255, 132, 0.38) 55%,
-    rgba(244, 196, 48, 0.35) 78%,
-    transparent 100%
+@keyframes falloutEyeApertureFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.982);
+    filter: brightness(0.6) contrast(1.2) blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) contrast(1) blur(0px);
+  }
+}
+
+body.theme-fallout .tab-fx-lid {
+  background: linear-gradient(180deg, rgba(4, 14, 7, 0.97), rgba(9, 30, 14, 0.92));
+}
+
+body.theme-fallout .tab-fx-lid-top {
+  border-bottom: 2px solid #39ff84;
+  box-shadow: 0 3px 18px rgba(57, 255, 132, 0.45);
+}
+
+body.theme-fallout .tab-fx-lid-bottom {
+  border-top: 2px solid #f4c430;
+  box-shadow: 0 -3px 18px rgba(244, 196, 48, 0.38);
+}
+
+body.theme-fallout .tab-fx-aperture {
+  background: radial-gradient(
+    circle at 50% 48%,
+    transparent 12%,
+    rgba(57, 255, 132, 0.18) 38%,
+    rgba(3, 12, 5, 0.86) 78%
   );
-  filter: blur(4px);
-  transform: translateX(-140%);
 }
 
-body.theme-fallout .tab-transition-fx.is-running.dir-forward .tab-fx-wipe {
-  animation: falloutWipeForward 0.42s ease-out both;
+body.theme-fallout .tab-fx-iris {
+  border-color: #39ff84;
+  box-shadow:
+    0 0 0 10px rgba(57, 255, 132, 0.14),
+    0 0 28px rgba(57, 255, 132, 0.5),
+    inset 0 0 22px rgba(244, 196, 48, 0.2);
 }
 
-body.theme-fallout .tab-transition-fx.is-running.dir-backward .tab-fx-wipe {
-  animation: falloutWipeBackward 0.42s ease-out both;
+body.theme-fallout .tab-fx-iris::after {
+  border-color: #f4c430;
 }
 
 body.theme-fallout .tab-fx-stamp {
@@ -998,16 +1032,6 @@ body.theme-fallout .tab-fx-stamp {
 
 body.theme-fallout .tab-transition-fx.is-running .tab-fx-stamp {
   animation: falloutStampPop 0.44s ease-out both;
-}
-
-@keyframes falloutWipeForward {
-  0% { transform: translateX(-140%); opacity: 0.95; }
-  100% { transform: translateX(260%); opacity: 0; }
-}
-
-@keyframes falloutWipeBackward {
-  0% { transform: translateX(260%); opacity: 0.95; }
-  100% { transform: translateX(-140%); opacity: 0; }
 }
 
 @keyframes falloutStampPop {
@@ -1108,6 +1132,18 @@ body.theme-fallout .teacher-danger-btn:hover:not(:disabled) {
   background: rgba(255, 92, 77, 0.2);
   border-color: #ff5c4d;
   color: #ffffff;
+}
+
+body.theme-fallout .teacher-delete-btn {
+  border-color: rgba(255, 92, 77, 0.72);
+  background: rgba(255, 92, 77, 0.16);
+  color: #ff9c91;
+}
+
+body.theme-fallout .teacher-delete-btn:hover:not(:disabled) {
+  background: #ff5c4d;
+  border-color: #ff5c4d;
+  color: #071409;
 }
 
 @media print {

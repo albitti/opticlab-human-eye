@@ -938,67 +938,104 @@ body.theme-gta6 .footer-teacher-row {
 }
 
 /* ==========================================================================
-   GTA 6 Vice-City Bereichswechsel-Animationen (Camera-Swoosh + HUD Stamp)
+   GTA 6 Vice-City Optik-Übergänge (Blinzeln, Neon-Fokus & Iris-Blende + Stamp)
    ========================================================================== */
 
-body.theme-gta6 .tab-panel.is-active.enter-forward {
-  animation: gtaTabEnterForward 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+body.theme-gta6 .tab-panel.is-active,
+body.theme-gta6 .tab-panel.is-active.panel-fx-blink {
+  animation: gtaEyeBlinkReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-body.theme-gta6 .tab-panel.is-active.enter-backward {
-  animation: gtaTabEnterBackward 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+body.theme-gta6 .tab-panel.is-active.panel-fx-focus {
+  animation: gtaEyeFocusPull 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes gtaTabEnterForward {
+body.theme-gta6 .tab-panel.is-active.panel-fx-aperture {
+  animation: gtaEyeApertureFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gtaEyeBlinkReveal {
   0% {
     opacity: 0;
-    transform: perspective(1200px) translate3d(52px, 12px, 0) scale(0.96) rotateY(-2.5deg);
-    filter: saturate(1.4) brightness(1.12);
+    transform: scale(0.975);
+    filter: blur(4px) saturate(1.35) brightness(0.88);
+  }
+  45% {
+    opacity: 0.78;
+    transform: scale(0.994);
+    filter: blur(1.2px) saturate(1.18);
   }
   100% {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotateY(0deg);
-    filter: saturate(1) brightness(1);
+    transform: scale(1);
+    filter: blur(0px) saturate(1) brightness(1);
   }
 }
 
-@keyframes gtaTabEnterBackward {
+@keyframes gtaEyeFocusPull {
   0% {
-    opacity: 0;
-    transform: perspective(1200px) translate3d(-52px, 12px, 0) scale(0.96) rotateY(2.5deg);
-    filter: saturate(1.4) brightness(1.12);
+    opacity: 0.08;
+    transform: scale(1.022);
+    filter: blur(8px) saturate(1.35) brightness(1.08);
+  }
+  58% {
+    opacity: 0.88;
+    transform: scale(1.004);
+    filter: blur(1.8px) saturate(1.12);
   }
   100% {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotateY(0deg);
-    filter: saturate(1) brightness(1);
+    transform: scale(1);
+    filter: blur(0px) saturate(1) brightness(1);
   }
 }
 
-body.theme-gta6 .tab-transition-fx .tab-fx-wipe {
-  top: -10%;
-  left: -30%;
-  width: 65%;
-  height: 120%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 46, 151, 0.52) 32%,
-    rgba(255, 123, 84, 0.58) 52%,
-    rgba(255, 209, 102, 0.45) 66%,
-    rgba(0, 245, 212, 0.5) 82%,
-    transparent 100%
+@keyframes gtaEyeApertureFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.978);
+    filter: brightness(0.65) saturate(1.45) blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) saturate(1) blur(0px);
+  }
+}
+
+body.theme-gta6 .tab-fx-lid {
+  background: linear-gradient(180deg, rgba(11, 8, 28, 0.96), rgba(32, 12, 54, 0.92));
+}
+
+body.theme-gta6 .tab-fx-lid-top {
+  border-bottom: 2px solid #ff2e97;
+  box-shadow: 0 4px 22px rgba(255, 46, 151, 0.55);
+}
+
+body.theme-gta6 .tab-fx-lid-bottom {
+  border-top: 2px solid #00f5d4;
+  box-shadow: 0 -4px 22px rgba(0, 245, 212, 0.5);
+}
+
+body.theme-gta6 .tab-fx-aperture {
+  background: radial-gradient(
+    circle at 50% 48%,
+    transparent 12%,
+    rgba(255, 46, 151, 0.22) 38%,
+    rgba(11, 8, 28, 0.85) 78%
   );
-  filter: blur(8px);
-  transform: translateX(-140%) skewX(-18deg);
 }
 
-body.theme-gta6 .tab-transition-fx.is-running.dir-forward .tab-fx-wipe {
-  animation: gtaWipeForward 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+body.theme-gta6 .tab-fx-iris {
+  border-color: #00f5d4;
+  box-shadow:
+    0 0 0 10px rgba(255, 46, 151, 0.16),
+    0 0 34px rgba(0, 245, 212, 0.55),
+    inset 0 0 26px rgba(255, 46, 151, 0.25);
 }
 
-body.theme-gta6 .tab-transition-fx.is-running.dir-backward .tab-fx-wipe {
-  animation: gtaWipeBackward 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+body.theme-gta6 .tab-fx-iris::after {
+  border-color: #ff2e97;
 }
 
 body.theme-gta6 .tab-fx-stamp {
@@ -1021,16 +1058,6 @@ body.theme-gta6 .tab-fx-stamp {
 
 body.theme-gta6 .tab-transition-fx.is-running .tab-fx-stamp {
   animation: gtaStampFlash 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes gtaWipeForward {
-  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0.95; }
-  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
-}
-
-@keyframes gtaWipeBackward {
-  0% { transform: translateX(260%) skewX(-18deg); opacity: 0.95; }
-  100% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
 }
 
 @keyframes gtaStampFlash {
@@ -1093,6 +1120,18 @@ body.theme-gta6 .teacher-danger-btn {
 body.theme-gta6 .teacher-danger-btn:hover:not(:disabled) {
   background: rgba(255, 77, 109, 0.22);
   border-color: #ff4d6d;
+  color: #ffffff;
+}
+
+body.theme-gta6 .teacher-delete-btn {
+  border-color: rgba(255, 46, 151, 0.55);
+  background: rgba(255, 46, 151, 0.16);
+  color: #ffb3d9;
+}
+
+body.theme-gta6 .teacher-delete-btn:hover:not(:disabled) {
+  background: #ff2e97;
+  border-color: #ff2e97;
   color: #ffffff;
 }
 

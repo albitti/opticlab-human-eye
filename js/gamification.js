@@ -700,9 +700,14 @@ window.OpticLab.Game = (function () {
 
     // Server-Synchronisation im Hintergrund (Vercel Function + Blob)
     if (window.location.protocol.startsWith("http")) {
+      const hsHeaders = { "Content-Type": "application/json" };
+      if (window.OpticLab.Lobby && window.OpticLab.Lobby.getStudentToken) {
+        const sTok = window.OpticLab.Lobby.getStudentToken();
+        if (sTok) hsHeaders["x-student-token"] = sTok;
+      }
       fetch("/api/highscores", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: hsHeaders,
         body: JSON.stringify({
           board: boardKey,
           name: entry.name,

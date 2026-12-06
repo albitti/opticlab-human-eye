@@ -1,5 +1,6 @@
 import { get, put } from '@vercel/blob';
 import { metric } from '@vercel/functions';
+import { decryptBlobPayload, encryptBlobPayload, verifySessionToken } from '../lib/crypto.js';
 
 const BOARDS = ['escape', 'clinic', 'lightpath', 'anatomy', 'quiz'];
 const MAX_ENTRIES = 25;
@@ -37,7 +38,8 @@ async function readBoard(board) {
       return [];
     }
     const parsed = await new Response(result.stream).json();
-    return Array.isArray(parsed) ? parsed : [];
+    const { data } = decryptBlobPayload(parsed);
+    return Array.isArray(data) ? data : [];
   } catch (error) {
     if (error && (error.name === 'BlobNotFoundError' || error.status === 404)) {
       return [];
@@ -47,7 +49,8 @@ async function readBoard(board) {
 }
 
 async function writeBoard(board, entries) {
-  await put(boardPath(board), JSON.stringify(entries), {
+  const encryptedPayload = encryptBlobPayload(entries);
+  await put(boardPath(board), encryptedPayload, {
     access: 'private',
     contentType: 'application/json',
     addRandomSuffix: false,
@@ -80,7 +83,8 @@ export async function GET(request) {
     return Response.json(
       {
         mode: 'online',
-        storage: 'vercel-blob',
+        storage: 'vercel-blob-encrypted',
+        encrypted: true,
         boards,
       },
       {
@@ -118,6 +122,11 @@ export async function POST(request) {
     }
     boardForMetric = board;
 
+    const studentTokenHeader = request.headers.get('x-student-token') || '';
+    const tokenPayload = studentTokenHeader
+      ? verifySessionToken(studentTokenHeader, 'student')
+      : null;
+
     const rawPoints = Number(body?.points);
     const points = Number.isFinite(rawPoints)
       ? Math.max(0, Math.min(5000, Math.round(rawPoints)))
@@ -140,6 +149,7 @@ export async function POST(request) {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       name: sanitizeText(body?.name, 22, 'Spieler/in'),
       classCode: sanitizeClassCode(body?.classCode),
+      verified: Boolean(tokenPayload),
       points,
       detail: sanitizeText(body?.detail, 64, ''),
       timeSec,

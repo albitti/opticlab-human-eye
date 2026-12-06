@@ -222,6 +222,19 @@ window.OpticLab.Progress = (function () {
     teacher: "📊 LEHRER-STATISTIK"
   };
 
+  const TAB_FX_MODE = {
+    lobby: "fx-blink",
+    explore: "fx-blink",
+    labs: "fx-focus",
+    experiments: "fx-focus",
+    quiz: "fx-focus",
+    escape: "fx-aperture",
+    finaltest: "fx-focus",
+    arcade: "fx-aperture",
+    study: "fx-blink",
+    teacher: "fx-blink"
+  };
+
   let currentActiveTab = "lobby";
   let fxTimeoutId = null;
 
@@ -232,26 +245,36 @@ window.OpticLab.Progress = (function () {
     el.id = "tab-transition-fx";
     el.className = "tab-transition-fx no-print";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="tab-fx-wipe"></div><div class="tab-fx-stamp" id="tab-fx-stamp"></div>';
+    el.innerHTML =
+      '<div class="tab-fx-lid tab-fx-lid-top"></div>' +
+      '<div class="tab-fx-lid tab-fx-lid-bottom"></div>' +
+      '<div class="tab-fx-aperture"></div>' +
+      '<div class="tab-fx-iris"></div>' +
+      '<div class="tab-fx-stamp" id="tab-fx-stamp"></div>';
     document.body.appendChild(el);
     return el;
+  }
+
+  function getFxModeForTab(target) {
+    return TAB_FX_MODE[target] || "fx-blink";
   }
 
   function triggerTabTransitionFx(target, isForward) {
     const fxEl = ensureTransitionOverlay();
     const stampEl = document.getElementById("tab-fx-stamp");
+    const mode = getFxModeForTab(target);
     if (stampEl) {
       stampEl.textContent = TAB_TITLES[target] || target.toUpperCase();
     }
-    fxEl.classList.remove("is-running", "dir-forward", "dir-backward");
+    fxEl.classList.remove("is-running", "dir-forward", "dir-backward", "fx-blink", "fx-focus", "fx-aperture");
     void fxEl.offsetWidth;
-    fxEl.classList.add("is-running", isForward ? "dir-forward" : "dir-backward");
+    fxEl.classList.add("is-running", mode, isForward ? "dir-forward" : "dir-backward");
 
     if (fxTimeoutId !== null) clearTimeout(fxTimeoutId);
     fxTimeoutId = setTimeout(function () {
-      fxEl.classList.remove("is-running", "dir-forward", "dir-backward");
+      fxEl.classList.remove("is-running", "dir-forward", "dir-backward", "fx-blink", "fx-focus", "fx-aperture");
       fxTimeoutId = null;
-    }, 460);
+    }, 480);
   }
 
   function updateProgressUI() {
@@ -278,6 +301,8 @@ window.OpticLab.Progress = (function () {
     const oldIdx = TAB_ORDER.indexOf(prevTab);
     const newIdx = TAB_ORDER.indexOf(target);
     const isForward = newIdx === -1 || oldIdx === -1 ? true : newIdx >= oldIdx;
+    const fxMode = getFxModeForTab(target);
+    const panelModeClass = "panel-" + fxMode;
     currentActiveTab = target;
 
     navBtns.forEach(function (b) {
@@ -289,11 +314,11 @@ window.OpticLab.Progress = (function () {
 
     panels.forEach(function (panel) {
       const isTarget = panel.id === "tab-" + target;
-      panel.classList.remove("enter-forward", "enter-backward");
+      panel.classList.remove("enter-forward", "enter-backward", "panel-fx-blink", "panel-fx-focus", "panel-fx-aperture");
       if (isTarget) {
         panel.classList.remove("is-active");
         void panel.offsetWidth;
-        panel.classList.add("is-active", isForward ? "enter-forward" : "enter-backward");
+        panel.classList.add("is-active", panelModeClass, isForward ? "enter-forward" : "enter-backward");
       } else {
         panel.classList.remove("is-active");
       }

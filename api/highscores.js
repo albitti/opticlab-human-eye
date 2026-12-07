@@ -1,18 +1,14 @@
-import { get, put } from '@vercel/blob';
 import { metric } from '@vercel/functions';
-import { decryptBlobPayload, encryptBlobPayload, verifySessionToken } from '../lib/crypto.js';
+import { verifySessionToken } from '../lib/crypto.js';
+import { decryptFromRedis, encryptForRedis, getRedis } from '../lib/redis.js';
 
 const BOARDS = ['escape', 'clinic', 'lightpath', 'jumpnrun', 'anatomy', 'quiz'];
 const MAX_ENTRIES = 25;
-const ALL_BOARDS_PATH = 'highscores/all-boards-v1.json';
+const HIGHSCORES_HASH_KEY = 'sehlabor:highscores:v1';
 const CACHE_TTL_MS = 15000;
 
 let boardsCache = null;
 let boardsCacheAt = 0;
-
-function legacyBoardPath(board) {
-  return `highscores/board-${board}.json`;
-}
 
 function createEmptyBoards() {
   const out = {};
@@ -34,11 +30,10 @@ function sanitizeText(value, maxLen, fallback = '') {
 
 function sanitizeClassCode(value) {
   if (typeof value !== 'string') return '';
-  const cleaned = value
+  return value
     .replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, '')
     .trim()
     .slice(0, 10);
-  return cleaned;
 }
 
 function compareEntries(a, b) {
@@ -87,84 +82,44 @@ function toPublicEntry(entry) {
   return rest;
 }
 
-async function readLegacyBoard(board) {
-  try {
-    const result = await get(legacyBoardPath(board), {
-      access: 'private',
-      useCache: false,
-    });
-    if (!result || result.statusCode !== 200 || !result.stream) {
-      return [];
-    }
-    const parsed = await new Response(result.stream).json();
-    const { data } = decryptBlobPayload(parsed);
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    if (error && (error.name === 'BlobNotFoundError' || error.status === 404)) {
-      return [];
-    }
-    throw error;
-  }
-}
-
 async function readAllBoards(bypassCache = false) {
   if (!bypassCache && boardsCache && Date.now() - boardsCacheAt < CACHE_TTL_MS) {
-    return { boards: boardsCache, fromLegacy: false, hadDuplicates: false };
+    return boardsCache;
   }
 
-  try {
-    const result = await get(ALL_BOARDS_PATH, {
-      access: 'private',
-      useCache: false,
-    });
-    if (result && result.statusCode === 200 && result.stream) {
-      const parsed = await new Response(result.stream).json();
-      const { data } = decryptBlobPayload(parsed);
-      const boards = createEmptyBoards();
-      let hadDuplicates = false;
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        for (const board of BOARDS) {
-          const raw = Array.isArray(data[board]) ? data[board] : [];
-          const deduped = deduplicateEntries(raw).slice(0, MAX_ENTRIES);
-          if (deduped.length !== raw.length) hadDuplicates = true;
-          boards[board] = deduped;
-        }
-      }
-      boardsCache = boards;
-      boardsCacheAt = Date.now();
-      return { boards, fromLegacy: false, hadDuplicates };
-    }
-  } catch (error) {
-    if (!(error && (error.name === 'BlobNotFoundError' || error.status === 404))) {
-      throw error;
-    }
-  }
-
-  // Fallback & Einmal-Migration von den alten Einzel-Dateien (board-*.json)
-  const legacyResults = await Promise.all(BOARDS.map((board) => readLegacyBoard(board)));
+  const rawMap = await getRedis().hgetall(HIGHSCORES_HASH_KEY);
   const boards = createEmptyBoards();
-  let hasAnyData = false;
-  BOARDS.forEach((board, idx) => {
-    const deduped = deduplicateEntries(legacyResults[idx]).slice(0, MAX_ENTRIES);
-    if (deduped.length > 0) hasAnyData = true;
-    boards[board] = deduped;
-  });
+  if (rawMap && typeof rawMap === 'object') {
+    for (const board of BOARDS) {
+      const rawArr = decryptFromRedis(rawMap[board], []);
+      boards[board] = deduplicateEntries(Array.isArray(rawArr) ? rawArr : []).slice(0, MAX_ENTRIES);
+    }
+  }
 
   boardsCache = boards;
   boardsCacheAt = Date.now();
-  return { boards, fromLegacy: true, hasAnyLegacyData: hasAnyData, hadDuplicates: false };
+  return boards;
 }
 
-async function writeAllBoards(boards) {
-  const encryptedPayload = encryptBlobPayload(boards);
-  await put(ALL_BOARDS_PATH, encryptedPayload, {
-    access: 'private',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
+async function readSingleBoard(board) {
+  const raw = await getRedis().hget(HIGHSCORES_HASH_KEY, board);
+  const arr = decryptFromRedis(raw, []);
+  const rawList = Array.isArray(arr) ? arr : [];
+  const entries = deduplicateEntries(rawList).slice(0, MAX_ENTRIES);
+  return {
+    entries,
+    hadDuplicates: entries.length !== rawList.length,
+  };
+}
+
+async function writeSingleBoard(board, entries) {
+  await getRedis().hset(HIGHSCORES_HASH_KEY, {
+    [board]: encryptForRedis(entries),
   });
-  boardsCache = boards;
-  boardsCacheAt = Date.now();
+  if (boardsCache) {
+    boardsCache[board] = entries;
+    boardsCacheAt = Date.now();
+  }
 }
 
 function filterByClass(entries, classFilter) {
@@ -182,12 +137,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const classCode = searchParams.get('classCode') || '';
 
-    const { boards: allBoards, fromLegacy, hasAnyLegacyData } = await readAllBoards(false);
-    if (fromLegacy && hasAnyLegacyData) {
-      // Einmalig in die gebündelte Datei migrieren, damit künftige Reads nur 1 Blob-Abruf kosten
-      await writeAllBoards(allBoards).catch(() => {});
-    }
-
+    const allBoards = await readAllBoards(false);
     const boards = {};
     BOARDS.forEach((board) => {
       boards[board] = filterByClass(allBoards[board], classCode)
@@ -199,7 +149,7 @@ export async function GET(request) {
     return Response.json(
       {
         mode: 'online',
-        storage: 'vercel-blob-encrypted',
+        storage: 'upstash-redis-encrypted',
         encrypted: true,
         boards,
       },
@@ -273,8 +223,7 @@ export async function POST(request) {
       date: berlinParts,
     };
 
-    const { boards: allBoards, fromLegacy, hadDuplicates } = await readAllBoards(true);
-    const current = allBoards[board] || [];
+    const { entries: current, hadDuplicates } = await readSingleBoard(board);
     const prevBest = current.length > 0 ? Number(current[0].points) || 0 : -1;
 
     const updated = deduplicateEntries(current.concat([entry]));
@@ -289,9 +238,8 @@ export async function POST(request) {
         normalizeUserKey(item) === userKey
     );
 
-    if (improvedPersonalBest || hadDuplicates || fromLegacy) {
-      allBoards[board] = trimmed;
-      await writeAllBoards(allBoards);
+    if (improvedPersonalBest || hadDuplicates) {
+      await writeSingleBoard(board, trimmed);
     }
 
     const rank = rankIdx >= 0 ? rankIdx + 1 : null;

@@ -1,9 +1,6 @@
-import { get, put } from '@vercel/blob';
 import { metric } from '@vercel/functions';
 import {
   authFailDelay,
-  decryptBlobPayload,
-  encryptBlobPayload,
   hashPin,
   legacyFnv1a,
   randomStudentId,
@@ -11,9 +8,10 @@ import {
   verifyPin,
   verifySessionToken,
 } from '../lib/crypto.js';
+import { decryptFromRedis, encryptForRedis, getRedis } from '../lib/redis.js';
 
-const STATS_PATH = 'stats/students-v1.json';
-const TEACHER_AUTH_PATH = 'stats/teacher-auth-v1.json';
+const STUDENTS_HASH_KEY = 'sehlabor:students:v1';
+const TEACHER_AUTH_KEY = 'sehlabor:teacher-auth:v1';
 const DEFAULT_TEACHER_PIN = '8888';
 const MAX_STUDENTS = 250;
 const TOKEN_TTL_SEC = 4 * 3600;
@@ -314,47 +312,68 @@ function sanitizeStudentForClient(s) {
   };
 }
 
-async function readEncryptedJson(blobPath, fallbackValue) {
-  try {
-    const result = await get(blobPath, {
-      access: 'private',
-      useCache: false,
-    });
-    if (!result || result.statusCode !== 200 || !result.stream) {
-      return fallbackValue;
-    }
-    const parsed = await new Response(result.stream).json();
-    const { data } = decryptBlobPayload(parsed);
-    return data ?? fallbackValue;
-  } catch (error) {
-    if (error && (error.name === 'BlobNotFoundError' || error.status === 404)) {
-      return fallbackValue;
-    }
-    throw error;
-  }
+async function readStudentById(studentId) {
+  if (!studentId) return null;
+  const raw = await getRedis().hget(STUDENTS_HASH_KEY, studentId);
+  const parsed = decryptFromRedis(raw, null);
+  return parsed && typeof parsed === 'object' && parsed.studentId ? parsed : null;
 }
 
-async function writeEncryptedJson(blobPath, data) {
-  const encryptedPayload = encryptBlobPayload(data);
-  await put(blobPath, encryptedPayload, {
-    access: 'private',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
+async function writeStudent(student) {
+  if (!student || !student.studentId) return;
+  await getRedis().hset(STUDENTS_HASH_KEY, {
+    [student.studentId]: encryptForRedis(student),
   });
 }
 
-async function readStudents() {
-  const data = await readEncryptedJson(STATS_PATH, []);
-  return Array.isArray(data) ? data : [];
+async function deleteStudentById(studentId) {
+  if (!studentId) return 0;
+  return await getRedis().hdel(STUDENTS_HASH_KEY, studentId);
 }
 
-async function writeStudents(students) {
-  await writeEncryptedJson(STATS_PATH, students);
+async function readAllStudents() {
+  const map = await getRedis().hgetall(STUDENTS_HASH_KEY);
+  if (!map || typeof map !== 'object') return [];
+  const list = [];
+  for (const raw of Object.values(map)) {
+    const stu = decryptFromRedis(raw, null);
+    if (stu && typeof stu === 'object' && stu.studentId) {
+      list.push(stu);
+    }
+  }
+  return list;
+}
+
+async function writeAllStudentsBatch(students) {
+  if (!Array.isArray(students) || students.length === 0) return;
+  const batch = {};
+  for (const stu of students) {
+    if (stu && stu.studentId) {
+      batch[stu.studentId] = encryptForRedis(stu);
+    }
+  }
+  if (Object.keys(batch).length > 0) {
+    await getRedis().hset(STUDENTS_HASH_KEY, batch);
+  }
+}
+
+async function trimExcessStudents(students) {
+  if (!Array.isArray(students) || students.length <= MAX_STUDENTS) return;
+  const sorted = students
+    .slice()
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  const excessIds = sorted
+    .slice(MAX_STUDENTS)
+    .map((s) => s.studentId)
+    .filter(Boolean);
+  if (excessIds.length > 0) {
+    await getRedis().hdel(STUDENTS_HASH_KEY, ...excessIds);
+  }
 }
 
 async function readTeacherAuth() {
-  const data = await readEncryptedJson(TEACHER_AUTH_PATH, null);
+  const raw = await getRedis().get(TEACHER_AUTH_KEY);
+  const data = decryptFromRedis(raw, null);
   if (!data || typeof data !== 'object' || !data.pinSalt || !data.pinScrypt) {
     return null;
   }
@@ -362,7 +381,7 @@ async function readTeacherAuth() {
 }
 
 async function writeTeacherAuth(authObj) {
-  await writeEncryptedJson(TEACHER_AUTH_PATH, authObj);
+  await getRedis().set(TEACHER_AUTH_KEY, encryptForRedis(authObj));
 }
 
 async function requireTeacherAuth(request) {
@@ -401,7 +420,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const classFilter = sanitizeClassCode(searchParams.get('classCode') || '').toLowerCase();
 
-    let students = await readStudents();
+    let students = await readAllStudents();
     if (classFilter && classFilter !== 'alle') {
       students = students.filter(
         (s) => typeof s.classCode === 'string' && s.classCode.toLowerCase() === classFilter
@@ -420,7 +439,7 @@ export async function GET(request) {
     return Response.json(
       {
         mode: 'online',
-        storage: 'vercel-blob-encrypted',
+        storage: 'upstash-redis-encrypted',
         encrypted: true,
         students: sanitized,
       },
@@ -554,9 +573,8 @@ export async function POST(request) {
         );
       }
 
-      const students = await readStudents();
-      const idx = students.findIndex((s) => s.studentId === targetId);
-      if (idx < 0) {
+      const existing = await readStudentById(targetId);
+      if (!existing) {
         return Response.json(
           { error: 'Schülerkonto nicht gefunden.' },
           { status: 404, headers: NO_STORE_HEADERS }
@@ -565,8 +583,8 @@ export async function POST(request) {
 
       const nowIso = new Date().toISOString();
       const hashed = pinResetPending ? { salt: '', hash: '' } : hashPin(newPinDigits);
-      students[idx] = {
-        ...students[idx],
+      const updatedStudent = {
+        ...existing,
         pinSalt: hashed.salt,
         pinScrypt: hashed.hash,
         pinHash: '',
@@ -574,11 +592,11 @@ export async function POST(request) {
         pinUpdatedAt: nowIso,
         updatedAt: nowIso,
       };
-      await writeStudents(students);
+      await writeStudent(updatedStudent);
 
       metric('stats.pin_reset', 1, { mode: pinResetPending ? 'clear' : 'set' });
       return Response.json(
-        { ok: true, student: sanitizeStudentForTeacher(students[idx]) },
+        { ok: true, student: sanitizeStudentForTeacher(updatedStudent) },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
@@ -600,9 +618,8 @@ export async function POST(request) {
         );
       }
 
-      const students = await readStudents();
-      const idx = students.findIndex((s) => s.studentId === targetId);
-      if (idx < 0) {
+      const existing = await readStudentById(targetId);
+      if (!existing) {
         return Response.json(
           { ok: true, skipped: true },
           { status: 200, headers: NO_STORE_HEADERS }
@@ -610,12 +627,12 @@ export async function POST(request) {
       }
 
       const nowIso = new Date().toISOString();
-      students[idx] = createZeroedStudentProgress(students[idx], nowIso);
-      await writeStudents(students);
+      const zeroedStudent = createZeroedStudentProgress(existing, nowIso);
+      await writeStudent(zeroedStudent);
 
       metric('stats.progress_reset', 1, { scope: 'single' });
       return Response.json(
-        { ok: true, student: sanitizeStudentForTeacher(students[idx]) },
+        { ok: true, student: sanitizeStudentForTeacher(zeroedStudent) },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
@@ -629,10 +646,10 @@ export async function POST(request) {
         );
       }
 
-      const students = await readStudents();
+      const students = await readAllStudents();
       const nowIso = new Date().toISOString();
       const resetStudents = students.map((s) => createZeroedStudentProgress(s, nowIso));
-      await writeStudents(resetStudents);
+      await writeAllStudentsBatch(resetStudents);
 
       metric('stats.progress_reset', 1, { scope: 'all' });
       return Response.json(
@@ -662,21 +679,18 @@ export async function POST(request) {
         );
       }
 
-      const students = await readStudents();
-      const idx = students.findIndex((s) => s.studentId === targetId);
-      if (idx < 0) {
+      const deletedCount = await deleteStudentById(targetId);
+      if (!deletedCount) {
         return Response.json(
           { error: 'Schülerkonto nicht gefunden.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
       }
-
-      const remaining = students.filter((s) => s.studentId !== targetId);
-      await writeStudents(remaining);
+      const remainingCount = await getRedis().hlen(STUDENTS_HASH_KEY);
 
       metric('stats.student_delete', 1, { outcome: 'success' });
       return Response.json(
-        { ok: true, deletedStudentId: targetId, remainingCount: remaining.length },
+        { ok: true, deletedStudentId: targetId, remainingCount },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
@@ -694,7 +708,7 @@ export async function POST(request) {
         );
       }
 
-      const students = await readStudents();
+      const students = await readAllStudents();
       const targetKey = normNameClassKey(name, classCode);
       const nowIso = new Date().toISOString();
 
@@ -703,7 +717,7 @@ export async function POST(request) {
       );
       if (pendingIdx >= 0) {
         const hashed = hashPin(pinDigits);
-        students[pendingIdx] = {
+        const updatedStu = {
           ...students[pendingIdx],
           pinSalt: hashed.salt,
           pinScrypt: hashed.hash,
@@ -712,12 +726,12 @@ export async function POST(request) {
           pinUpdatedAt: nowIso,
           updatedAt: nowIso,
         };
-        await writeStudents(students);
+        await writeStudent(updatedStu);
         const studentToken = signSessionToken(
           {
             role: 'student',
-            sid: students[pendingIdx].studentId,
-            pinVer: students[pendingIdx].pinUpdatedAt || '',
+            sid: updatedStu.studentId,
+            pinVer: updatedStu.pinUpdatedAt || '',
           },
           TOKEN_TTL_SEC
         );
@@ -726,7 +740,7 @@ export async function POST(request) {
           {
             ok: true,
             status: 'pin_reset_completed',
-            student: sanitizeStudentForClient(students[pendingIdx]),
+            student: sanitizeStudentForClient(updatedStu),
             studentToken,
           },
           { status: 200, headers: NO_STORE_HEADERS }
@@ -759,8 +773,7 @@ export async function POST(request) {
             pinHash: '',
             pinUpdatedAt: stu.pinUpdatedAt || nowIso,
           };
-          students[matchedIdx] = stu;
-          await writeStudents(students);
+          await writeStudent(stu);
         }
         const studentToken = signSessionToken(
           {
@@ -796,8 +809,7 @@ export async function POST(request) {
               pinHash: '',
               pinUpdatedAt: stu.pinUpdatedAt || nowIso,
             };
-            students[fallbackIdx] = stu;
-            await writeStudents(students);
+            await writeStudent(stu);
           }
           const studentToken = signSessionToken(
             {
@@ -858,8 +870,8 @@ export async function POST(request) {
       );
       created.progressResetAt = '';
 
-      const updatedStudents = [created, ...students].slice(0, MAX_STUDENTS);
-      await writeStudents(updatedStudents);
+      await writeStudent(created);
+      await trimExcessStudents([created, ...students]);
 
       const studentToken = signSessionToken(
         { role: 'student', sid: created.studentId, pinVer: created.pinUpdatedAt },
@@ -903,9 +915,8 @@ export async function POST(request) {
       );
     }
 
-    const students = await readStudents();
-    const idx = students.findIndex((s) => s.studentId === studentId);
-    if (idx < 0) {
+    const prev = await readStudentById(studentId);
+    if (!prev) {
       metric('stats.sync', 1, { outcome: 'account_deleted' });
       return Response.json(
         {
@@ -916,8 +927,6 @@ export async function POST(request) {
         { status: 401, headers: NO_STORE_HEADERS }
       );
     }
-
-    const prev = students[idx];
     if (prev.pinResetPending || (prev.pinUpdatedAt || '') !== (tokenPayload.pinVer || '')) {
       metric('stats.sync', 1, { outcome: 'pin_changed' });
       return Response.json(
@@ -1051,9 +1060,7 @@ export async function POST(request) {
         });
 
     if (!unchanged) {
-      students[idx] = savedStudent;
-      students.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-      await writeStudents(students.slice(0, MAX_STUDENTS));
+      await writeStudent(savedStudent);
     }
 
     metric('stats.sync', 1, { outcome: unchanged ? 'unchanged' : 'success' });

@@ -181,7 +181,7 @@ function recomputeBreakdownAndScore(rawBreakdown, finalTest) {
   const exploredCount = clampInt(b.exploredCount, 0, 13);
   const challengeCompleted = Boolean(b.challengeCompleted);
   const labsCount = clampInt(b.labsCount, 0, 3);
-  const expCount = clampInt(b.expCount, 0, 3);
+  const expCount = clampInt(b.expCount, 0, 4);
   const bestQuizScore =
     b.bestQuizScore === null || b.bestQuizScore === undefined
       ? null
@@ -195,7 +195,7 @@ function recomputeBreakdownAndScore(rawBreakdown, finalTest) {
     Math.min(1, exploredCount / 13) * 75 + (challengeCompleted ? 25 : 0)
   );
   const labsExpPct = Math.round(
-    Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 3) * 40
+    Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 4) * 40
   );
   const quizPct =
     bestQuizScore !== null ? Math.round(Math.min(1, bestQuizScore / 12) * 100) : 0;

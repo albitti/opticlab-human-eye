@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de32" />
-  <link rel="stylesheet" href="css/theme-fallout.css?v=de32" />
+  <link rel="stylesheet" href="css/styles.css?v=de33" />
+  <link rel="stylesheet" href="css/theme-fallout.css?v=de33" />
 </head>
 
 <body class="theme-fallout">
@@ -159,6 +159,7 @@
         </div>
         <div class="mode-switcher" role="tablist" aria-label="Darstellungsmodus">
           <button class="mode-btn is-active" id="mode-explore-btn" data-anatomy-mode="explore">Erkunden</button>
+          <button class="mode-btn" id="mode-3d-btn" data-anatomy-mode="explore3d">🧊 3D-Augapfel</button>
           <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Zuordnungs-Übung</button>
         </div>
       </div>
@@ -209,6 +210,7 @@
             </label>
           </div>
           <div class="svg-stage" id="eye-svg-stage"></div>
+          <div class="eye3d-stage is-hidden" id="eye-3d-stage"></div>
           <div class="diagram-legend">
             <span><i class="dot dot-optics"></i> Lichtbrechende Medien</span>
             <span><i class="dot dot-coats"></i> Augenhäute &amp; Glaskörper</span>
@@ -657,6 +659,27 @@
             <strong>Biologische Auswertung &amp; Hinweis:</strong> Normale Sehschärfe (<strong>Visus 1,00 = 100 %</strong>) bedeutet, dass ein Detail unter einem <strong>Sehwinkel von 1 Bogenminute (1&prime;)</strong> – bei 1 m Abstand entspricht ein ganzes Normzeichen genau <strong>1,45 mm</strong> Höhe – noch getrennt aufgelöst wird. Möglich ist das nur im <strong>Gelben Fleck (Fovea centralis)</strong>, wo die Zapfen extrem dicht sitzen. <em>Hinweis: Dieser Schulversuch ersetzt keine ärztliche oder optometrische Augenprüfung.</em>
           </div>
         </article>
+
+        <!-- SELBSTVERSUCH 4: RÄTSEL-BEREICH OPTISCHE TÄUSCHUNGEN -->
+        <article class="card experiment-card" id="exp-illusions-card">
+          <div class="exp-header">
+            <div>
+              <span class="exp-badge">Selbstversuch 4 · Wahrnehmung &amp; Gehirn</span>
+              <h2>Rätsel-Labor: Optische Täuschungen</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exp-illusions-done-btn" type="button">Als durchgeführt markieren ✓</button>
+          </div>
+
+          <p class="section-lead" style="margin-bottom: 12px;">
+            Unsere Augen nehmen nur Helligkeit und Farben wahr – erst das <strong>Gehirn</strong> deutet Abstände, Kanten und Größen. Löse alle <strong>5 optischen Rätsel</strong> und prüfe jedes Motiv mit dem <strong>Live-Beweis</strong>!
+          </p>
+
+          <div id="illusions-root"></div>
+
+          <div class="callout callout-science">
+            <strong>Biologische Auswertung:</strong> Optische Täuschungen zeigen keinen ‚Fehler‘ des Auges, sondern wie schlau und blitzschnell unsere <strong>Sehrinde</strong> Reize nach Erfahrungsmustern interpretiert (z. B. räumliche Tiefe bei Müller-Lyer, Größenkontrast bei Ebbinghaus oder laterale Hemmung im Hermann-Gitter).
+          </div>
+        </article>
       </div>
 
       <figure class="topic-figure-card">
@@ -896,19 +919,20 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de32"></script>
-  <script src="js/gamification.js?v=de32"></script>
-  <script src="js/anatomy.js?v=de32"></script>
-  <script src="js/labs.js?v=de32"></script>
-  <script src="js/experiments.js?v=de32"></script>
-  <script src="js/quiz.js?v=de32"></script>
-  <script src="js/escaperoom.js?v=de32"></script>
-  <script src="js/lobby.js?v=de32"></script>
-  <script src="js/finaltest.js?v=de32"></script>
-  <script src="js/jumpnrun.js?v=de32"></script>
-  <script src="js/easteregg.js?v=de32"></script>
-  <script src="js/media.js?v=de32"></script>
-  <script src="js/app.js?v=de32"></script>
+  <script src="js/data.js?v=de33"></script>
+  <script src="js/gamification.js?v=de33"></script>
+  <script src="js/eye3d.js?v=de33"></script>
+  <script src="js/anatomy.js?v=de33"></script>
+  <script src="js/labs.js?v=de33"></script>
+  <script src="js/experiments.js?v=de33"></script>
+  <script src="js/quiz.js?v=de33"></script>
+  <script src="js/escaperoom.js?v=de33"></script>
+  <script src="js/lobby.js?v=de33"></script>
+  <script src="js/finaltest.js?v=de33"></script>
+  <script src="js/jumpnrun.js?v=de33"></script>
+  <script src="js/easteregg.js?v=de33"></script>
+  <script src="js/media.js?v=de33"></script>
+  <script src="js/app.js?v=de33"></script>
 </body>
 
 </html>

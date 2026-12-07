@@ -50,6 +50,14 @@ window.OpticLab.Anatomy = (function () {
     onProgressUpdate = callbacks && callbacks.onProgressUpdate ? callbacks.onProgressUpdate : function () {};
 
     buildSVG();
+    const stage3d = document.getElementById("eye-3d-stage");
+    if (stage3d && window.OpticLab.Eye3D) {
+      window.OpticLab.Eye3D.mount(stage3d, {
+        onSelectPart: function (partId, markExplored) {
+          selectPart(partId, markExplored);
+        }
+      });
+    }
     bindEvents();
     selectPart("cornea", false);
     renderPartPills();
@@ -311,14 +319,41 @@ window.OpticLab.Anatomy = (function () {
     const exploreToolbar = document.getElementById("explore-toolbar");
     const challengeBanner = document.getElementById("challenge-banner");
     const labelsWrap = document.getElementById("labels-toggle-wrap");
+    const svgStage = document.getElementById("eye-svg-stage");
+    const stage3d = document.getElementById("eye-3d-stage");
+    const captionEl = document.querySelector("#tab-explore .diagram-caption");
 
     if (mode === "challenge") {
+      if (window.OpticLab.Eye3D) window.OpticLab.Eye3D.stopLoop();
+      if (svgStage) svgStage.classList.remove("is-hidden");
+      if (stage3d) stage3d.classList.add("is-hidden");
+      if (captionEl) captionEl.textContent = "Waagerechter Längsschnitt durch das menschliche Auge (links = Vorderseite, rechts = Richtung Gehirn)";
       exploreToolbar.classList.add("is-hidden");
       challengeBanner.classList.remove("is-hidden");
       labelsWrap.classList.add("is-hidden");
       state.filter = "all";
       startChallenge();
+    } else if (mode === "explore3d") {
+      stopChallengeTimer();
+      exploreToolbar.classList.remove("is-hidden");
+      challengeBanner.classList.add("is-hidden");
+      labelsWrap.classList.remove("is-hidden");
+      clearChallengePinMarks();
+      if (svgStage) svgStage.classList.add("is-hidden");
+      if (stage3d) stage3d.classList.remove("is-hidden");
+      if (captionEl) captionEl.textContent = "Dreh- & befahrbares 3D-Modell des Augapfels (links = Hornhaut, rechts = Sehnerv)";
+      if (window.OpticLab.Eye3D) {
+        window.OpticLab.Eye3D.setSelectedPart(state.selectedId);
+        window.OpticLab.Eye3D.setShowLabels(state.showLabels);
+        window.OpticLab.Eye3D.setFilter(state.filter);
+        window.OpticLab.Eye3D.startLoop();
+      }
+      selectPart(state.selectedId, false);
     } else {
+      if (window.OpticLab.Eye3D) window.OpticLab.Eye3D.stopLoop();
+      if (svgStage) svgStage.classList.remove("is-hidden");
+      if (stage3d) stage3d.classList.add("is-hidden");
+      if (captionEl) captionEl.textContent = "Waagerechter Längsschnitt durch das menschliche Auge (links = Vorderseite, rechts = Richtung Gehirn)";
       stopChallengeTimer();
       exploreToolbar.classList.remove("is-hidden");
       challengeBanner.classList.add("is-hidden");
@@ -330,7 +365,7 @@ window.OpticLab.Anatomy = (function () {
   }
 
   function handlePartInteraction(partId) {
-    if (state.mode === "explore") {
+    if (state.mode === "explore" || state.mode === "explore3d") {
       selectPart(partId, true);
     } else {
       handleChallengeGuess(partId);
@@ -357,20 +392,28 @@ window.OpticLab.Anatomy = (function () {
   }
 
   function applyVisualHighlights() {
+    if (window.OpticLab.Eye3D) {
+      window.OpticLab.Eye3D.setSelectedPart(state.selectedId);
+      window.OpticLab.Eye3D.setFilter(state.filter);
+    }
     const svg = document.getElementById("eye-anatomy-svg");
     if (!svg) return;
+    const isExploreLike = state.mode === "explore" || state.mode === "explore3d";
 
     svg.querySelectorAll(".eye-part, .pin-group").forEach(function (el) {
       const id = el.getAttribute("data-part");
       const cat = el.getAttribute("data-category");
       const matchesFilter = state.filter === "all" || cat === state.filter;
 
-      el.classList.toggle("is-dimmed", state.mode === "explore" && !matchesFilter);
-      el.classList.toggle("is-selected", state.mode === "explore" && id === state.selectedId);
+      el.classList.toggle("is-dimmed", isExploreLike && !matchesFilter);
+      el.classList.toggle("is-selected", isExploreLike && id === state.selectedId);
     });
   }
 
   function updateLabelVisibility() {
+    if (window.OpticLab.Eye3D) {
+      window.OpticLab.Eye3D.setShowLabels(state.showLabels);
+    }
     const svg = document.getElementById("eye-anatomy-svg");
     if (!svg) return;
     const hide = state.mode === "challenge" || !state.showLabels;
@@ -441,7 +484,8 @@ window.OpticLab.Anatomy = (function () {
 
     parts.forEach(function (part) {
       const btn = document.createElement("button");
-      btn.className = "part-pill" + (state.mode === "explore" && part.id === state.selectedId ? " is-active" : "");
+      const isExploreLike = state.mode === "explore" || state.mode === "explore3d";
+      btn.className = "part-pill" + (isExploreLike && part.id === state.selectedId ? " is-active" : "");
       const isDone = explored.has(part.id);
       btn.innerHTML = `${isDone ? '<span class="check-mark" aria-hidden="true">✓</span>' : ""}<span>${part.name}</span>`;
       btn.addEventListener("click", function () {
@@ -689,7 +733,10 @@ window.OpticLab.Anatomy = (function () {
   }
 
   function markActivePartViewed() {
-    if (state.mode === "explore" && state.selectedId && partsById[state.selectedId]) {
+    if (state.mode === "explore3d" && window.OpticLab.Eye3D) {
+      window.OpticLab.Eye3D.startLoop();
+    }
+    if ((state.mode === "explore" || state.mode === "explore3d") && state.selectedId && partsById[state.selectedId]) {
       selectPart(state.selectedId, true);
     }
   }

@@ -6634,6 +6634,199 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* ==========================================================================
+   3D-Augapfel (#eye-3d-stage) & Optische Täuschungen (#exp-illusions-card)
+   ========================================================================== */
+.eye3d-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eye3d-viewport {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: #06111e;
+}
+
+.eye3d-canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.eye3d-canvas:active {
+  cursor: grabbing;
+}
+
+.eye3d-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.eye3d-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eye3d-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eye3d-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.eye3d-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.eye3d-slider-item input[type="range"] {
+  width: 100%;
+}
+
+.eye3d-flybar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.eye3d-waypoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#exp-illusions-card {
+  grid-column: 1 / -1;
+}
+
+.illusion-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.illusion-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.illusion-title {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.illusion-q {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  max-width: 660px;
+}
+
+.illusion-svg-box {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.illusion-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.illusion-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 780px;
+}
+
+.illusion-opt-btn {
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.illusion-opt-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.illusion-opt-btn.is-correct {
+  border-color: var(--accent-emerald);
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.illusion-opt-btn.is-wrong {
+  border-color: var(--accent-rose);
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.illusion-summary-box {
+  width: 100%;
+  max-width: 640px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 700px) {
+  .eye3d-canvas {
+    height: 290px;
+  }
+  .eye3d-sliders-grid,
+  .illusion-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

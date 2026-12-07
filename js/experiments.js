@@ -319,6 +319,7 @@ window.OpticLab.Experiments = (function () {
     initBlindSpot();
     initAfterimage();
     initEyeTest();
+    initIllusions();
     syncDoneButtons();
   }
 
@@ -337,7 +338,8 @@ window.OpticLab.Experiments = (function () {
     const pairs = [
       { id: "exp-blindspot-done-btn", key: "blindspot" },
       { id: "exp-afterimage-done-btn", key: "afterimage" },
-      { id: "exp-eyetest-done-btn", key: "eyetest" }
+      { id: "exp-eyetest-done-btn", key: "eyetest" },
+      { id: "exp-illusions-done-btn", key: "illusions" }
     ];
     pairs.forEach(function (pair) {
       const btn = document.getElementById(pair.id);
@@ -1067,6 +1069,425 @@ window.OpticLab.Experiments = (function () {
       });
     }
     renderEyeTest();
+  }
+
+  /* ========================================================================
+     SELBSTVERSUCH 4: RÄTSEL-BEREICH OPTISCHE TÄUSCHUNGEN
+     ======================================================================== */
+  const ILLUSION_PUZZLES = [
+    {
+      id: "muller-lyer",
+      badge: "Rätsel 1 · Längenwahrnehmung",
+      title: "Müller-Lyer-Täuschung: Welche blaue Mittelstrecke ist länger?",
+      question: "Betrachte beide waagerechten blauen Linien zwischen den Pfeilspitzen genau. Was trifft tatsächlich zu?",
+      options: [
+        { id: "top", text: "Die obere blaue Linie ist länger" },
+        { id: "equal", text: "Beide blauen Linien sind exakt gleich lang" },
+        { id: "bottom", text: "Die untere blaue Linie ist länger" }
+      ],
+      correct: "equal",
+      explain: "Beide blauen Strecken messen exakt 160 Einheiten! Nach außen gerichtete Flügel (>---<) erinnern unser Gehirn an weit entfernte Raumecken und lassen die Linie deshalb größer wirken.",
+      proofLabel: "📏 Messlinien einblenden (Live-Beweis)"
+    },
+    {
+      id: "ebbinghaus",
+      badge: "Rätsel 2 · Größenkontrast",
+      title: "Ebbinghaus-Täuschung: Welcher orange Kreis ist größer?",
+      question: "Vergleiche den linken orangen Kreis (mit großen Nachbarn) und den rechten orangen Kreis (mit kleinen Nachbarn):",
+      options: [
+        { id: "left", text: "Der linke orange Kreis ist größer" },
+        { id: "right", text: "Der rechte orange Kreis ist größer" },
+        { id: "equal", text: "Beide orangen Kreise haben genau denselben Durchmesser" }
+      ],
+      correct: "equal",
+      explain: "Unsere Großhirnrinde bewertet Größen immer im Vergleich zur Umgebung: Neben winzigen Kreisen wirkt ein mittelgroßer Kreis riesig, neben großen Kreisen dagegen winzig!",
+      proofLabel: "📏 Vergleichslinien zeigen (Live-Beweis)"
+    },
+    {
+      id: "hermann",
+      badge: "Rätsel 3 · Hemmung in der Netzhaut",
+      title: "Hermann-Gitter: Warum siehst du graue Geisterpunkte?",
+      question: "An den weißen Kreuzungen abseits deines direkten Blickpunkts flimmern graue Flecken. Warum verschwinden sie genau dort, wo du direkt hinschaust?",
+      options: [
+        { id: "fovea", text: "Seitliche Schaltzellen (laterale Hemmung) dämpfen die Umgebung – nur im Gelben Fleck arbeitet die Netzhaut punktgenau" },
+        { id: "blindspot", text: "Weil alle grauen Flecken exakt auf dem Blinden Fleck liegen" },
+        { id: "screen", text: "Das entsteht nur durch alte Bildschirme mit niedriger Bildwiederholrate" }
+      ],
+      correct: "fovea",
+      explain: "Laterale Hemmung zwischen Nachbarzellen verstärkt Hell-Dunkel-Kanten, erzeugt an breiten Kreuzungen aber weniger Erregung. Direkt im Gelben Fleck (Fovea) sind die rezeptiven Felder so klein, dass kein grauer Punkt entsteht!",
+      proofLabel: "🔍 Eine Kreuzung isolieren (Geisterpunkt verschwindet)"
+    },
+    {
+      id: "cafewall",
+      badge: "Rätsel 4 · Kanten- und Orientierungsfilter",
+      title: "Café-Wall-Täuschung: Sind die grauen Trennlinien schief?",
+      question: "Schau dir die grauen waagerechten Fugen zwischen den versetzten Schwarz-Weiß-Reihen an. Wie verlaufen sie geometrisch wirklich?",
+      options: [
+        { id: "tilted", text: "Sie kippen abwechselnd nach links und rechts" },
+        { id: "parallel", text: "Alle Trennlinien sind perfekt waagerecht und parallel zueinander" },
+        { id: "curved", text: "Sie biegen sich zur Mitte hin" }
+      ],
+      correct: "parallel",
+      explain: "Versetzte helle und dunkle Kästchen entlang einer mittelgrauen Fuge täuschen die Kanten-Detektoren in der Sehrinde – alle grauen Linien liegen mathematisch zu 100 % waagerecht parallel!",
+      proofLabel: "📐 Parallele Hilfslinien zeigen (Live-Beweis)"
+    },
+    {
+      id: "rubin",
+      badge: "Rätsel 5 · Figur-Grund-Trennung im Gehirn",
+      title: "Rubin-Vase (Kippbild): Was erkennst du zuerst?",
+      question: "Man sieht entweder eine weiße Vase oder zwei sich anschauende Gesichter – warum niemals beides exakt gleichzeitig als Vordergrund?",
+      options: [
+        { id: "brain", text: "Das Gehirn muss aktiv entscheiden, was ‚Figur‘ (vorne) und was ‚Grund‘ (hinten) ist" },
+        { id: "pupil", text: "Weil die Pupille zu klein ist, um links und rechts zugleich zu sehen" },
+        { id: "rods", text: "Weil Stäbchen nur Gesichter und Zapfen nur Vasen erkennen" }
+      ],
+      correct: "brain",
+      explain: "Die Information auf deiner Netzhaut bleibt völlig gleich – dein Gehirn schaltet bei der Auswertung aktiv zwischen zwei möglichen Bedeutungen um (Multistabilität)!",
+      proofLabel: "🎭 Figur / Grund umschalten"
+    }
+  ];
+
+  let illusionState = {
+    idx: 0,
+    answers: {},
+    proofMode: false,
+    rubinFocus: "vase",
+    finished: false
+  };
+
+  function buildIllusionSvg(puzzle, proof, rubinFocus) {
+    if (puzzle.id === "muller-lyer") {
+      const fadeOp = proof ? "0.18" : "1";
+      return `
+        <svg viewBox="0 0 360 190" class="illusion-svg" role="img" aria-label="Müller-Lyer-Täuschung">
+          <rect x="0" y="0" width="360" height="190" fill="#ffffff" />
+          <g stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="${fadeOp}">
+            <polyline points="82,42 100,60 82,78" />
+            <polyline points="278,42 260,60 278,78" />
+            <polyline points="118,112 100,130 118,148" />
+            <polyline points="242,112 260,130 242,148" />
+          </g>
+          <line x1="100" y1="60" x2="260" y2="60" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
+          <line x1="100" y1="130" x2="260" y2="130" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
+          ${proof ? `
+            <g stroke="#10b981" stroke-width="2.2" stroke-dasharray="5 4">
+              <line x1="100" y1="24" x2="100" y2="166" />
+              <line x1="260" y1="24" x2="260" y2="166" />
+            </g>
+            <text x="180" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">Beide Linien exakt 160 Einheiten lang!</text>
+          ` : ""}
+        </svg>
+      `;
+    }
+
+    if (puzzle.id === "ebbinghaus") {
+      const fadeOp = proof ? "0.14" : "1";
+      let bigRing = "";
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        bigRing += `<circle cx="${(105 + Math.cos(a) * 60).toFixed(1)}" cy="${(105 + Math.sin(a) * 60).toFixed(1)}" r="26" fill="#64748b" opacity="${fadeOp}" />`;
+      }
+      let smallRing = "";
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        smallRing += `<circle cx="${(270 + Math.cos(a) * 34).toFixed(1)}" cy="${(105 + Math.sin(a) * 34).toFixed(1)}" r="8" fill="#64748b" opacity="${fadeOp}" />`;
+      }
+      return `
+        <svg viewBox="0 0 360 210" class="illusion-svg" role="img" aria-label="Ebbinghaus-Täuschung">
+          <rect x="0" y="0" width="360" height="210" fill="#ffffff" />
+          ${bigRing}
+          ${smallRing}
+          <circle cx="105" cy="105" r="19" fill="#f97316" stroke="#c2410c" stroke-width="1.5" />
+          <circle cx="270" cy="105" r="19" fill="#f97316" stroke="#c2410c" stroke-width="1.5" />
+          ${proof ? `
+            <g stroke="#10b981" stroke-width="2" stroke-dasharray="5 4">
+              <line x1="75" y1="86" x2="300" y2="86" />
+              <line x1="75" y1="124" x2="300" y2="124" />
+            </g>
+            <text x="188" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">Exakt gleicher Kreis-Durchmesser!</text>
+          ` : ""}
+        </svg>
+      `;
+    }
+
+    if (puzzle.id === "hermann") {
+      let squares = "";
+      const size = 34;
+      const gap = 12;
+      const startX = 62;
+      const startY = 14;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 5; c++) {
+          const x = startX + c * (size + gap);
+          const y = startY + r * (size + gap);
+          squares += `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#0f172a" />`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 360 205" class="illusion-svg" role="img" aria-label="Hermann-Gitter">
+          <rect x="0" y="0" width="360" height="205" fill="#ffffff" />
+          ${squares}
+          ${proof ? `
+            <rect x="0" y="0" width="360" height="205" fill="#ffffff" fill-opacity="0.88" />
+            <circle cx="194" cy="99" r="32" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5 3" />
+            <rect x="154" y="60" width="34" height="34" fill="#0f172a" />
+            <rect x="200" y="60" width="34" height="34" fill="#0f172a" />
+            <rect x="154" y="106" width="34" height="34" fill="#0f172a" />
+            <rect x="200" y="106" width="34" height="34" fill="#0f172a" />
+            <text x="180" y="192" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">Im direkten Blickfeld verschwindet der graue Fleck!</text>
+          ` : ""}
+        </svg>
+      `;
+    }
+
+    if (puzzle.id === "cafewall") {
+      const shifts = [0, 12, 24, 12, 0];
+      let tiles = "";
+      const rowH = 34;
+      const tileW = 36;
+      const tileOp = proof ? "0.24" : "1";
+      for (let r = 0; r < 5; r++) {
+        const y = 14 + r * rowH;
+        const off = shifts[r];
+        for (let c = -1; c < 11; c++) {
+          if (c % 2 === 0) {
+            tiles += `<rect x="${c * tileW + off}" y="${y}" width="${tileW}" height="${rowH - 2}" fill="#0f172a" opacity="${tileOp}" />`;
+          }
+        }
+      }
+      let mortar = "";
+      for (let r = 1; r < 5; r++) {
+        const y = 14 + r * rowH - 1;
+        mortar += `<line x1="0" y1="${y}" x2="360" y2="${y}" stroke="${proof ? "#10b981" : "#94a3b8"}" stroke-width="${proof ? "3" : "2"}" />`;
+      }
+      return `
+        <svg viewBox="0 0 360 198" class="illusion-svg" role="img" aria-label="Café-Wall-Täuschung">
+          <rect x="0" y="0" width="360" height="198" fill="#ffffff" />
+          ${tiles}
+          ${mortar}
+          ${proof ? `<text x="180" y="191" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">Alle grünen Fugen sind exakt waagerecht parallel!</text>` : ""}
+        </svg>
+      `;
+    }
+
+    // Rubin-Vase / Gesichter
+    const showVaseHi = proof && rubinFocus === "vase";
+    const showFaceHi = proof && rubinFocus === "faces";
+    return `
+      <svg viewBox="0 0 360 205" class="illusion-svg" role="img" aria-label="Rubin-Vase Kippbild">
+        <rect x="40" y="12" width="280" height="176" rx="10" fill="${showFaceHi ? "#0284c7" : "#0f172a"}" />
+        <path d="M 118,16
+                 L 242,16
+                 L 242,26
+                 C 226,38 220,52 224,62
+                 L 204,70
+                 L 220,82
+                 L 208,92
+                 L 222,102
+                 C 222,114 208,126 198,136
+                 C 192,146 208,168 232,176
+                 L 232,184
+                 L 128,184
+                 L 128,176
+                 C 152,168 168,146 162,136
+                 C 152,126 138,114 138,102
+                 L 152,92
+                 L 140,82
+                 L 156,70
+                 L 136,62
+                 C 140,52 134,38 118,26 Z"
+              fill="${showVaseHi ? "#fbbf24" : "#ffffff"}"
+              stroke="${proof ? "#10b981" : "none"}"
+              stroke-width="${proof ? "2.5" : "0"}" />
+        ${proof ? `
+          <text x="180" y="198" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">
+            ${showVaseHi ? "Fokus: Gelbe Vase als Figur (Vordergrund)" : "Fokus: Blaue Gesichter als Figur (Vordergrund)"}
+          </text>
+        ` : ""}
+      </svg>
+    `;
+  }
+
+  function getIllusionStats() {
+    let solved = 0;
+    let answered = 0;
+    ILLUSION_PUZZLES.forEach(function (p) {
+      const a = illusionState.answers[p.id];
+      if (!a) return;
+      answered += 1;
+      if (a === p.correct) solved += 1;
+    });
+    return { solved: solved, answered: answered, total: ILLUSION_PUZZLES.length };
+  }
+
+  function renderIllusions() {
+    const root = document.getElementById("illusions-root");
+    if (!root) return;
+
+    const stats = getIllusionStats();
+    const navHtml = ILLUSION_PUZZLES.map(function (p, i) {
+      const ans = illusionState.answers[p.id];
+      const ok = ans === p.correct;
+      const cls = ans ? (ok ? "is-correct-plate" : "is-wrong-plate") : "";
+      const act = !illusionState.finished && illusionState.idx === i ? "is-active-plate" : "";
+      return `<button type="button" class="colorplate-step-btn ${cls} ${act}" data-ill-jump="${i}">Rätsel ${i + 1} ${ans ? (ok ? "✓" : "✗") : ""}</button>`;
+    }).join("");
+
+    if (illusionState.finished) {
+      root.innerHTML = `
+        <div class="illusion-stage">
+          <div class="colorplate-nav">${navHtml}</div>
+          <div class="illusion-summary-box">
+            <span class="status-pill status-good">${stats.solved} / ${stats.total} Rätsel richtig gelöst</span>
+            <h3>🧠 Fazit: Sehen entsteht erst im Gehirn!</h3>
+            <p>
+              Deine Augen liefern wie eine Kamera reine Hell-Dunkel- und Farbpunkte an die Netzhaut. Erst deine <strong>Sehrinde im Gehirn</strong> deutet Perspektive, Größenvergleiche, Kanten und Figur-Grund-Unterschiede – genau diese klugen Abkürzungen lassen sich durch optische Täuschungen austricksen!
+            </p>
+            <div class="inline-actions" style="justify-content:center; margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="ill-restart-btn">↻ Täuschungs-Rätsel neu starten</button>
+              <button type="button" class="btn btn-secondary" id="ill-review-btn">🔍 Einzelne Täuschungen ansehen</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const puz = ILLUSION_PUZZLES[illusionState.idx] || ILLUSION_PUZZLES[0];
+      const chosen = illusionState.answers[puz.id];
+      const isOk = chosen === puz.correct;
+
+      const optsHtml = puz.options.map(function (o) {
+        let cls = "";
+        if (chosen) {
+          if (o.id === puz.correct) cls = "is-correct";
+          else if (chosen === o.id) cls = "is-wrong";
+        }
+        return `<button type="button" class="illusion-opt-btn ${cls}" data-ill-opt="${o.id}" ${chosen ? "disabled" : ""}>${o.text}</button>`;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="illusion-stage">
+          <div class="colorplate-nav">${navHtml}</div>
+          <div class="illusion-head-row">
+            <span class="exp-badge">${puz.badge} (${illusionState.idx + 1} / ${ILLUSION_PUZZLES.length})</span>
+            ${chosen ? `<button type="button" class="btn btn-secondary btn-sm" id="ill-proof-btn">${illusionState.proofMode && puz.id !== "rubin" ? "👁️ Originalbild zeigen" : puz.proofLabel}</button>` : ""}
+          </div>
+          <h3 class="illusion-title">${puz.title}</h3>
+          <p class="illusion-q">${puz.question}</p>
+
+          <div class="illusion-svg-box">
+            ${buildIllusionSvg(puz, illusionState.proofMode, illusionState.rubinFocus)}
+          </div>
+
+          <div class="illusion-options">${optsHtml}</div>
+
+          ${chosen ? `
+            <div class="quiz-feedback ${isOk ? "correct" : "wrong"}" style="width:100%; max-width:660px; text-align:left;">
+              <strong>${isOk ? "✓ Richtig erklärt!" : "✗ Aufgepasst:"}</strong> ${puz.explain}
+            </div>
+            <div class="inline-actions" style="justify-content:center;">
+              ${illusionState.idx < ILLUSION_PUZZLES.length - 1
+                ? `<button type="button" class="btn btn-primary" id="ill-next-btn">Nächstes Täuschungs-Rätsel →</button>`
+                : `<button type="button" class="btn btn-primary" id="ill-finish-btn">🧠 Auswertung anzeigen</button>`}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    bindIllusionEvents();
+  }
+
+  function bindIllusionEvents() {
+    document.querySelectorAll("[data-ill-jump]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        illusionState.idx = Number(btn.getAttribute("data-ill-jump")) || 0;
+        illusionState.finished = false;
+        illusionState.proofMode = false;
+        renderIllusions();
+      });
+    });
+
+    document.querySelectorAll("[data-ill-opt]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const optId = btn.getAttribute("data-ill-opt");
+        const puz = ILLUSION_PUZZLES[illusionState.idx];
+        if (!puz) return;
+        illusionState.answers[puz.id] = optId;
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound(optId === puz.correct ? "correct" : "tick");
+        }
+        if (ILLUSION_PUZZLES.every(function (p) { return !!illusionState.answers[p.id]; })) {
+          recordExpProgress("illusions");
+        }
+        renderIllusions();
+      });
+    });
+
+    const proofBtn = document.getElementById("ill-proof-btn");
+    if (proofBtn) {
+      proofBtn.addEventListener("click", function () {
+        const puz = ILLUSION_PUZZLES[illusionState.idx];
+        if (puz && puz.id === "rubin") {
+          if (!illusionState.proofMode) {
+            illusionState.proofMode = true;
+            illusionState.rubinFocus = "vase";
+          } else {
+            illusionState.rubinFocus = illusionState.rubinFocus === "vase" ? "faces" : "vase";
+          }
+        } else {
+          illusionState.proofMode = !illusionState.proofMode;
+        }
+        renderIllusions();
+      });
+    }
+
+    const nextBtn = document.getElementById("ill-next-btn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        if (illusionState.idx < ILLUSION_PUZZLES.length - 1) {
+          illusionState.idx += 1;
+          illusionState.proofMode = false;
+          renderIllusions();
+        }
+      });
+    }
+
+    const finishBtn = document.getElementById("ill-finish-btn");
+    if (finishBtn) {
+      finishBtn.addEventListener("click", function () {
+        illusionState.finished = true;
+        recordExpProgress("illusions");
+        renderIllusions();
+      });
+    }
+
+    const restartBtn = document.getElementById("ill-restart-btn");
+    if (restartBtn) {
+      restartBtn.addEventListener("click", function () {
+        illusionState = { idx: 0, answers: {}, proofMode: false, rubinFocus: "vase", finished: false };
+        renderIllusions();
+      });
+    }
+
+    const reviewBtn = document.getElementById("ill-review-btn");
+    if (reviewBtn) {
+      reviewBtn.addEventListener("click", function () {
+        illusionState.finished = false;
+        illusionState.idx = 0;
+        illusionState.proofMode = false;
+        renderIllusions();
+      });
+    }
+  }
+
+  function initIllusions() {
+    const doneBtn = document.getElementById("exp-illusions-done-btn");
+    if (doneBtn) {
+      doneBtn.addEventListener("click", function () {
+        recordExpProgress("illusions");
+      });
+    }
+    renderIllusions();
   }
 
   return { init: init, refreshUI: syncDoneButtons };

@@ -739,3 +739,10 @@ body.theme-kpop .dossier-link-chip:hover {
   background: rgba(236, 42, 150, 0.12);
   border-color: #ec2a96;
 }
+
+body.theme-kpop .eye3d-controls,
+body.theme-kpop .illusion-summary-box,
+body.theme-kpop .illusion-opt-btn {
+  border-radius: 18px 5px 18px 5px;
+  border-color: rgba(168, 85, 247, 0.28);
+}

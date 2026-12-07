@@ -128,7 +128,7 @@ window.OpticLab.Progress = (function () {
       Math.min(1, exploredCount / totalParts) * 75 + (challengeCompleted ? 25 : 0)
     );
     const labsExpPct = Math.round(
-      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 3) * 40
+      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 4) * 40
     );
     const quizPct = bestQuizScore !== null
       ? Math.round(Math.min(1, bestQuizScore / totalQuiz) * 100)
@@ -368,6 +368,10 @@ window.OpticLab.Progress = (function () {
 
     if (target !== "arcade" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
       window.OpticLab.JumpNRun.pauseIfRunning();
+    }
+
+    if (target !== "explore" && window.OpticLab.Eye3D && window.OpticLab.Eye3D.stopLoop) {
+      window.OpticLab.Eye3D.stopLoop();
     }
 
     if (window.OpticLab.Media && window.OpticLab.Media.setActiveTab) {

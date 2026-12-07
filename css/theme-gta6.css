@@ -1177,6 +1177,35 @@ body.theme-gta6 .colorplate-stage .btn-secondary {
   border-color: #94a3b8;
 }
 
+body.theme-gta6 .eye3d-controls,
+body.theme-gta6 .illusion-summary-box {
+  background: rgba(20, 10, 42, 0.92);
+  border-color: rgba(0, 245, 212, 0.35);
+}
+
+body.theme-gta6 .illusion-opt-btn {
+  background: rgba(24, 13, 50, 0.92);
+  border-color: rgba(255, 46, 151, 0.32);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .illusion-opt-btn:hover:not(:disabled) {
+  border-color: #00f5d4;
+  background: rgba(0, 245, 212, 0.16);
+}
+
+body.theme-gta6 .illusion-opt-btn.is-correct {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: #00f5d4;
+  color: #99f6e4;
+}
+
+body.theme-gta6 .illusion-opt-btn.is-wrong {
+  background: rgba(255, 77, 109, 0.2);
+  border-color: #ff4d6d;
+  color: #ffe4eb;
+}
+
 /* Escape Room Multimedia-Komponenten (GTA 6 Neon Dusk) */
 body.theme-gta6 .room-node {
   background: rgba(20, 10, 44, 0.92);

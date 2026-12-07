@@ -1180,6 +1180,35 @@ body.theme-fallout .colorplate-stage .btn-secondary {
   border-color: #94a3b8;
 }
 
+body.theme-fallout .eye3d-controls,
+body.theme-fallout .illusion-summary-box {
+  background: rgba(7, 24, 12, 0.94);
+  border-color: rgba(57, 255, 132, 0.42);
+}
+
+body.theme-fallout .illusion-opt-btn {
+  background: rgba(8, 28, 14, 0.94);
+  border-color: rgba(57, 255, 132, 0.4);
+  color: #dcffe8;
+}
+
+body.theme-fallout .illusion-opt-btn:hover:not(:disabled) {
+  border-color: #f4c430;
+  background: rgba(244, 196, 48, 0.18);
+}
+
+body.theme-fallout .illusion-opt-btn.is-correct {
+  background: rgba(57, 255, 132, 0.2);
+  border-color: #39ff84;
+  color: #ecfff2;
+}
+
+body.theme-fallout .illusion-opt-btn.is-wrong {
+  background: rgba(255, 92, 77, 0.22);
+  border-color: #ff5c4d;
+  color: #ffece9;
+}
+
 /* Escape Room Multimedia-Komponenten (Vault-Tec Pip-Boy) */
 body.theme-fallout .room-node {
   background: rgba(7, 24, 12, 0.94);

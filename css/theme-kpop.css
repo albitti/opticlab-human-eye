@@ -1,0 +1,675 @@
+/* ==========================================================================
+   SehLabor V4 — K-Pop Prism Edition (Holografisches Perlmutt & kreative Formen)
+   Vollständig gekapselt unter body.theme-kpop, damit V1–V3 unangetastet bleiben.
+   ========================================================================== */
+
+body.theme-kpop {
+  --bg: #fdf2f8;
+  --surface: rgba(255, 255, 255, 0.91);
+  --surface-soft: rgba(252, 238, 255, 0.88);
+  --border: rgba(217, 70, 239, 0.24);
+  --border-strong: rgba(236, 72, 153, 0.48);
+
+  --ink: #1d0f36;
+  --ink-secondary: #43286e;
+  --ink-muted: #72549e;
+
+  --primary: #ec2a96;
+  --primary-hover: #db1b84;
+  --primary-soft: rgba(236, 42, 150, 0.14);
+  --primary-ring: rgba(236, 42, 150, 0.28);
+
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.16);
+  --accent-emerald: #00b8a9;
+  --accent-emerald-soft: rgba(0, 184, 169, 0.16);
+  --accent-rose: #e11d74;
+  --accent-rose-soft: rgba(225, 29, 116, 0.16);
+  --accent-indigo: #7c3aed;
+  --accent-indigo-soft: rgba(124, 58, 237, 0.15);
+
+  --shadow-sm: 0 4px 16px rgba(124, 58, 237, 0.10);
+  --shadow-md: 0 14px 36px rgba(190, 24, 93, 0.14), 0 0 24px rgba(124, 58, 237, 0.10);
+
+  --font-display: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 79, 179, 0.28), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(0, 210, 195, 0.24), transparent 38%),
+    radial-gradient(circle at 78% 84%, rgba(167, 139, 250, 0.26), transparent 44%),
+    radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.20), transparent 42%),
+    linear-gradient(155deg, #fff1f9 0%, #f5edff 52%, #ecfeff 100%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Subtiles K-Pop Sparkle-Sternenraster im Hintergrund */
+body.theme-kpop::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(circle at 20px 20px, rgba(236, 42, 150, 0.14) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 60px 60px, rgba(0, 184, 169, 0.14) 1.5px, transparent 1.5px);
+  background-size: 80px 80px;
+}
+
+body.theme-kpop > .main-container,
+body.theme-kpop > .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Typografie & Holografischer K-Pop Stage Header
+   ========================================================================== */
+body.theme-kpop h1,
+body.theme-kpop h2,
+body.theme-kpop .brand-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+body.theme-kpop h1 {
+  background: linear-gradient(90deg, #db1b84 0%, #7c3aed 52%, #00a89d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.theme-kpop .brand-name {
+  font-size: 1.32rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #ec2a96, #7c3aed, #00b8a9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 1. Brand-Mark als Sechseck-Kristall */
+body.theme-kpop .brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  background: linear-gradient(135deg, #ff4db2, #8b5cf6, #2dd4bf);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(236, 42, 150, 0.35);
+}
+
+body.theme-kpop .brand-mark svg {
+  filter: drop-shadow(0 2px 6px rgba(29, 15, 54, 0.35));
+}
+
+body.theme-kpop .v4-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 14px 3px 14px 3px;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ec2a96, #7c3aed, #00b8a9);
+  box-shadow: 0 3px 12px rgba(236, 42, 150, 0.35);
+}
+
+body.theme-kpop .site-header {
+  background: linear-gradient(180deg, rgba(255, 245, 252, 0.94), rgba(247, 238, 255, 0.90));
+  backdrop-filter: blur(18px);
+  border-bottom: 2px solid rgba(236, 42, 150, 0.25);
+  box-shadow: 0 8px 30px rgba(124, 58, 237, 0.10);
+}
+
+/* 2. Header-Chips & Bibelvers-Karte als organische Blatt-/Ticket-Bänder */
+body.theme-kpop .player-chip,
+body.theme-kpop .xp-pill,
+body.theme-kpop .progress-pill,
+body.theme-kpop .bible-verse-card {
+  border-radius: 22px 5px 22px 5px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(253, 234, 248, 0.92));
+  border: 1.5px solid rgba(217, 70, 239, 0.32);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.10);
+  transition: border-radius 0.24s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.theme-kpop .player-chip:hover,
+body.theme-kpop .xp-pill:hover {
+  border-radius: 5px 22px 5px 22px;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(236, 42, 150, 0.22);
+}
+
+body.theme-kpop .player-chip.is-signed-in {
+  background: linear-gradient(135deg, rgba(0, 184, 169, 0.16), rgba(236, 42, 150, 0.14));
+  border-color: rgba(0, 184, 169, 0.55);
+  color: #0f524c;
+}
+
+body.theme-kpop .progress-ring-bg {
+  stroke: rgba(124, 58, 237, 0.18);
+}
+
+body.theme-kpop .progress-ring-arc {
+  stroke: #ec2a96;
+}
+
+/* 3. Navigation als schräge Stage-Pass-Bänder */
+body.theme-kpop .nav-btn {
+  border-radius: 16px 4px 16px 4px;
+  border: 1.5px solid rgba(217, 70, 239, 0.2);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-secondary);
+  font-weight: 700;
+  transition: transform 0.2s ease, border-radius 0.22s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.theme-kpop .nav-btn:hover {
+  border-radius: 4px 16px 4px 16px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #db1b84;
+  border-color: rgba(236, 42, 150, 0.45);
+  transform: translateY(-1px);
+}
+
+body.theme-kpop .nav-btn.is-active {
+  border-radius: 18px 4px 18px 4px;
+  background: linear-gradient(135deg, #ec2a96 0%, #8b5cf6 58%, #00b8a9 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(236, 42, 150, 0.34), 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+body.theme-kpop .nav-btn.is-active::before {
+  content: "✦ ";
+  font-size: 0.78em;
+}
+
+/* ==========================================================================
+   4. Kreative Kartenformen (Diagonale Wellen & abgeschrägte Prismen)
+   ========================================================================== */
+body.theme-kpop .card,
+body.theme-kpop .lobby-hero,
+body.theme-kpop .arcade-hero,
+body.theme-kpop .quiz-card,
+body.theme-kpop .escape-stage-card {
+  border-radius: 30px 8px 30px 8px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(253, 242, 252, 0.90));
+  border: 1.5px solid rgba(217, 70, 239, 0.26);
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+body.theme-kpop .lobby-hero::before,
+body.theme-kpop .arcade-hero::before,
+body.theme-kpop .quiz-card::before,
+body.theme-kpop .escape-stage-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff4db2, #a855f7, #00d2c3, #fbbf24);
+}
+
+/* Lobby Auth-Karte als geschwungenes Bühnen-Panel */
+body.theme-kpop .lobby-auth-card {
+  border-radius: 26px 6px 26px 6px;
+  background: linear-gradient(135deg, rgba(253, 242, 248, 0.92), rgba(236, 254, 255, 0.88));
+  border: 1.5px dashed rgba(236, 42, 150, 0.38);
+}
+
+body.theme-kpop .lobby-emblem {
+  border-radius: 42% 58% 64% 36% / 38% 44% 56% 62%;
+  background: linear-gradient(135deg, #ff4db2 0%, #8b5cf6 52%, #00d2c3 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(236, 42, 150, 0.28);
+  animation: kpopBlobFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes kpopBlobFloat {
+  0%, 100% { border-radius: 42% 58% 64% 36% / 38% 44% 56% 62%; transform: translateY(0); }
+  50% { border-radius: 60% 40% 38% 62% / 56% 36% 64% 44%; transform: translateY(-3px); }
+}
+
+/* 5. Lobby-Missionskarten als abgeschrägte Diamant-/Photocard-Polygone */
+body.theme-kpop .lobby-mission-card {
+  border-radius: 0;
+  border: none;
+  padding: 20px 22px;
+  background: linear-gradient(145deg, #ffffff 0%, #fdf2f8 58%, #f3e8ff 100%);
+  clip-path: polygon(20px 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%, 0% 20px);
+  filter: drop-shadow(0 8px 18px rgba(190, 24, 93, 0.14));
+  box-shadow: inset 0 0 0 2px rgba(236, 42, 150, 0.24);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+body.theme-kpop .lobby-mission-card:nth-child(even) {
+  clip-path: polygon(0% 0%, calc(100% - 20px) 0%, 100% 20px, 100% 100%, 20px 100%, 0% calc(100% - 20px));
+  background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 55%, #ecfeff 100%);
+  box-shadow: inset 0 0 0 2px rgba(124, 58, 237, 0.24);
+}
+
+body.theme-kpop .lobby-mission-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  filter: drop-shadow(0 14px 26px rgba(236, 42, 150, 0.26));
+}
+
+/* 6. Mission-Icons als Sechseck-Medaillons */
+body.theme-kpop .mission-icon {
+  border-radius: 0;
+  width: 48px;
+  height: 44px;
+  clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
+  background: linear-gradient(135deg, rgba(255, 77, 178, 0.22), rgba(139, 92, 246, 0.24), rgba(45, 212, 191, 0.24));
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   7. Buttons als schräge Stage-Parallelogramme & Blüten-Pills
+   ========================================================================== */
+body.theme-kpop .btn-primary {
+  border-radius: 0;
+  border: none;
+  padding-inline: 22px;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  background: linear-gradient(135deg, #ec2a96 0%, #8b5cf6 62%, #00b8a9 100%);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(236, 42, 150, 0.28);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+body.theme-kpop .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+body.theme-kpop .btn-secondary,
+body.theme-kpop .btn-ghost {
+  border-radius: 18px 5px 18px 5px;
+  border-color: rgba(217, 70, 239, 0.34);
+  transition: border-radius 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+body.theme-kpop .btn-secondary {
+  background: linear-gradient(135deg, rgba(253, 242, 248, 0.96), rgba(243, 232, 255, 0.96));
+  color: #7c3aed;
+}
+
+body.theme-kpop .btn-secondary:hover:not(:disabled),
+body.theme-kpop .btn-ghost:hover:not(:disabled) {
+  border-radius: 5px 18px 5px 18px;
+  background: rgba(236, 42, 150, 0.12);
+  color: #db1b84;
+  border-color: rgba(236, 42, 150, 0.5);
+}
+
+/* 8. Eyebrows & Status-Pills als angeschrägte Bänder */
+body.theme-kpop .eyebrow,
+body.theme-kpop .badge-pill,
+body.theme-kpop .exp-badge,
+body.theme-kpop .status-pill,
+body.theme-kpop .class-pill,
+body.theme-kpop .quiz-topic-tag {
+  border-radius: 14px 3px 14px 3px;
+}
+
+body.theme-kpop .eyebrow,
+body.theme-kpop .badge-pill,
+body.theme-kpop .exp-badge {
+  background: linear-gradient(135deg, rgba(236, 42, 150, 0.14), rgba(124, 58, 237, 0.14));
+  color: #be185d;
+  border: 1px solid rgba(236, 42, 150, 0.28);
+}
+
+/* ==========================================================================
+   9. Wissenstest, Abschlusstest & Escape-Room: Hexagon-Buchstaben & Ticket-Antworten
+   ========================================================================== */
+body.theme-kpop .quiz-option-btn,
+body.theme-kpop .part-chip,
+body.theme-kpop .station-pill {
+  border-radius: 22px 6px 22px 6px;
+  border: 1.5px solid rgba(168, 85, 247, 0.26);
+  background: rgba(255, 255, 255, 0.92);
+  transition: transform 0.18s ease, border-radius 0.2s ease, border-color 0.2s ease;
+}
+
+body.theme-kpop .quiz-option-btn:hover:not(:disabled),
+body.theme-kpop .part-chip:hover,
+body.theme-kpop .station-pill:hover {
+  border-radius: 6px 22px 6px 22px;
+  border-color: #ec2a96;
+  transform: translateY(-1px);
+}
+
+body.theme-kpop .part-chip.is-selected,
+body.theme-kpop .station-pill.is-active {
+  background: linear-gradient(135deg, rgba(236, 42, 150, 0.16), rgba(124, 58, 237, 0.16));
+  border-color: #ec2a96;
+  color: #be185d;
+}
+
+body.theme-kpop .opt-letter {
+  border-radius: 0;
+  width: 34px;
+  height: 36px;
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+  color: #7c3aed;
+  font-weight: 800;
+}
+
+body.theme-kpop .quiz-option-btn.is-correct .opt-letter {
+  background: linear-gradient(135deg, #10b981, #00b8a9);
+  color: #ffffff;
+}
+
+body.theme-kpop .quiz-option-btn.is-wrong .opt-letter {
+  background: linear-gradient(135deg, #e11d74, #f43f5e);
+  color: #ffffff;
+}
+
+body.theme-kpop .quiz-progress-fill,
+body.theme-kpop .xp-bar-fill,
+body.theme-kpop .analytics-bar-fill,
+body.theme-kpop .time-chip-bar-fill {
+  background: linear-gradient(90deg, #ff4db2, #8b5cf6, #00d2c3);
+}
+
+/* ==========================================================================
+   10. KPI-Juwelen (Achtecke), Topic-Tiles, Abzeichen-Sterne & Bestenlisten-Bögen
+   ========================================================================== */
+body.theme-kpop .kpi-card {
+  border-radius: 0;
+  border: none;
+  padding: 18px 20px;
+  clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+  background: linear-gradient(145deg, #ffffff 0%, #fdf2f8 55%, #f5f3ff 100%);
+  box-shadow: inset 0 0 0 2px rgba(217, 70, 239, 0.25);
+}
+
+body.theme-kpop .topic-tile,
+body.theme-kpop .time-chip,
+body.theme-kpop .rule-pill,
+body.theme-kpop .finaltest-order-box,
+body.theme-kpop .finaltest-review-item {
+  border-radius: 20px 5px 20px 5px;
+  border-color: rgba(168, 85, 247, 0.24);
+}
+
+/* 12-zackiges Popstar-Sternsiegel für Abzeichen */
+body.theme-kpop .badge-icon-circle {
+  border-radius: 0;
+  width: 58px;
+  height: 58px;
+  clip-path: polygon(
+    50% 0%, 61% 14%, 79% 9%, 82% 27%, 98% 35%, 91% 52%,
+    98% 69%, 82% 77%, 79% 95%, 61% 90%, 50% 100%, 39% 90%,
+    21% 95%, 18% 77%, 2% 69%, 9% 52%, 2% 35%, 18% 27%, 21% 9%, 39% 14%
+  );
+  background: linear-gradient(135deg, #fce7f3, #ede9fe);
+}
+
+body.theme-kpop .badge-card.is-unlocked .badge-icon-circle {
+  background: linear-gradient(135deg, #ff4db2, #a855f7, #2dd4bf);
+  color: #ffffff;
+}
+
+body.theme-kpop .badge-card {
+  border-radius: 24px 6px 24px 6px;
+}
+
+/* Bestenlisten: Gesamt-Bestenliste als Bühnenbogen, Disziplinen als Photocards */
+body.theme-kpop .hs-card {
+  border-radius: 28px 6px 28px 6px;
+}
+
+body.theme-kpop .hs-card.is-total-board {
+  border-radius: 38px 38px 10px 10px;
+  border: 2px solid rgba(236, 42, 150, 0.52);
+  background: linear-gradient(135deg, rgba(255, 232, 246, 0.92), rgba(243, 232, 255, 0.94), rgba(224, 254, 250, 0.9));
+  box-shadow: 0 12px 32px rgba(236, 42, 150, 0.16), 0 0 24px rgba(0, 184, 169, 0.12);
+}
+
+body.theme-kpop .hs-card.is-total-board .hs-card-head h3 {
+  background: linear-gradient(90deg, #db1b84, #7c3aed, #009c91);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 11. Themen-Illustrationen als geschwungene Blüten-Fenster */
+body.theme-kpop .topic-figure-card {
+  border-radius: 34px 8px 34px 8px;
+  border-color: rgba(236, 42, 150, 0.28);
+}
+
+body.theme-kpop .topic-figure-btn,
+body.theme-kpop .topic-figure-btn img {
+  border-radius: 28px 8px 28px 8px;
+}
+
+body.theme-kpop .topic-zoom-pill {
+  border-radius: 16px 4px 16px 4px;
+  background: linear-gradient(135deg, rgba(236, 42, 150, 0.92), rgba(124, 58, 237, 0.92));
+  color: #ffffff;
+}
+
+/* 12. Lehrer-Aktionen & Danger/Delete-Buttons */
+body.theme-kpop .teacher-danger-btn {
+  border-color: rgba(225, 29, 116, 0.4);
+  color: #be185d;
+}
+
+body.theme-kpop .teacher-danger-btn:hover:not(:disabled) {
+  background: rgba(225, 29, 116, 0.14);
+  border-color: #e11d74;
+  color: #9d174d;
+}
+
+body.theme-kpop .teacher-delete-btn {
+  border-color: rgba(225, 29, 116, 0.55);
+  background: rgba(255, 228, 240, 0.85);
+  color: #9d174d;
+}
+
+body.theme-kpop .teacher-delete-btn:hover:not(:disabled) {
+  background: #e11d74;
+  border-color: #e11d74;
+  color: #ffffff;
+}
+
+body.theme-kpop .site-footer {
+  background: linear-gradient(180deg, rgba(255, 245, 252, 0.94), rgba(243, 232, 255, 0.94));
+  border-top: 2px solid rgba(236, 42, 150, 0.22);
+}
+
+/* ==========================================================================
+   13. Halb so schnelle K-Pop Optik-Übergänge (Blinzeln, Kristall-Fokus & Spotlight-Blende)
+   ========================================================================== */
+body.theme-kpop .tab-panel.is-active,
+body.theme-kpop .tab-panel.is-active.panel-fx-blink {
+  animation: kpopEyeBlinkReveal 0.84s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.theme-kpop .tab-panel.is-active.panel-fx-focus {
+  animation: kpopEyeFocusPull 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body.theme-kpop .tab-panel.is-active.panel-fx-aperture {
+  animation: kpopEyeApertureFade 0.88s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kpopEyeBlinkReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+    filter: blur(3.5px) saturate(1.25) brightness(0.94);
+  }
+  46% {
+    opacity: 0.78;
+    transform: scale(0.995);
+    filter: blur(1px) saturate(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px) saturate(1) brightness(1);
+  }
+}
+
+@keyframes kpopEyeFocusPull {
+  0% {
+    opacity: 0.1;
+    transform: scale(1.018);
+    filter: blur(8px) saturate(1.2);
+  }
+  56% {
+    opacity: 0.86;
+    transform: scale(1.003);
+    filter: blur(1.6px) saturate(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px) saturate(1);
+  }
+}
+
+@keyframes kpopEyeApertureFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.982);
+    filter: brightness(0.75) saturate(1.25) blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) saturate(1) blur(0px);
+  }
+}
+
+body.theme-kpop .tab-fx-lid {
+  background: linear-gradient(180deg, rgba(88, 28, 135, 0.92), rgba(219, 39, 119, 0.86));
+}
+
+body.theme-kpop .tab-fx-lid-top {
+  border-bottom: 2.5px solid #2dd4bf;
+  box-shadow: 0 4px 22px rgba(236, 42, 150, 0.45);
+}
+
+body.theme-kpop .tab-fx-lid-bottom {
+  border-top: 2.5px solid #f472b6;
+  box-shadow: 0 -4px 22px rgba(45, 212, 191, 0.42);
+}
+
+body.theme-kpop .tab-fx-aperture {
+  background: radial-gradient(
+    circle at 50% 48%,
+    transparent 14%,
+    rgba(236, 42, 150, 0.20) 40%,
+    rgba(76, 29, 149, 0.72) 80%
+  );
+}
+
+body.theme-kpop .tab-fx-iris {
+  border-radius: 0;
+  clip-path: polygon(22% 0%, 78% 0%, 100% 22%, 100% 78%, 78% 100%, 22% 100%, 0% 78%, 0% 22%);
+  border: 2.5px solid #ec2a96;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 28px rgba(236, 42, 150, 0.45),
+    inset 0 0 22px rgba(45, 212, 191, 0.35);
+}
+
+body.theme-kpop .tab-fx-iris::after {
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  border-color: #00d2c3;
+}
+
+body.theme-kpop .tab-fx-stamp {
+  display: inline-block;
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  padding: 9px 20px;
+  border-radius: 20px 4px 20px 4px;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(236, 42, 150, 0.94), rgba(124, 58, 237, 0.94), rgba(0, 184, 169, 0.94));
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 26px rgba(236, 42, 150, 0.45);
+  opacity: 0;
+}
+
+body.theme-kpop .tab-transition-fx.is-running .tab-fx-stamp {
+  animation: kpopStampPop 0.88s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kpopStampPop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.88); }
+  25% { opacity: 1; transform: translateY(0) scale(1.03); }
+  75% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+/* ==========================================================================
+   14. iPad, Smartphone & Druck-Responsivität
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1260px) {
+  body.theme-kpop .nav-btn {
+    font-size: clamp(0.7rem, 0.82vw, 0.84rem);
+    padding: 8px clamp(7px, 0.85vw, 12px);
+  }
+}
+
+@media (max-width: 640px) {
+  body.theme-kpop .lobby-mission-card,
+  body.theme-kpop .lobby-mission-card:nth-child(even) {
+    padding: 18px 18px;
+  }
+  body.theme-kpop .kpi-card {
+    padding: 16px 18px;
+  }
+  body.theme-kpop .tab-fx-stamp {
+    right: 16px;
+    bottom: 16px;
+    font-size: 0.96rem;
+    padding: 7px 14px;
+  }
+}
+
+@media print {
+  body.theme-kpop {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body.theme-kpop::before {
+    display: none !important;
+  }
+  body.theme-kpop .card,
+  body.theme-kpop .kpi-card,
+  body.theme-kpop .lobby-mission-card {
+    clip-path: none !important;
+    border-radius: 12px !important;
+    filter: none !important;
+    background: #ffffff !important;
+  }
+}

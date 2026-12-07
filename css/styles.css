@@ -434,9 +434,12 @@ body {
 
 .version-switcher-group {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 4px;
   padding: 3px;
+  max-width: 100%;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-soft);

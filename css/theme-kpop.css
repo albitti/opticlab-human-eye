@@ -694,3 +694,41 @@ body.theme-kpop .tab-transition-fx.is-running .tab-fx-stamp {
     background: #ffffff !important;
   }
 }
+
+/* Escape Room Multimedia-Komponenten (K-Pop Prism) */
+body.theme-kpop .room-node {
+  border-radius: 18px 5px 18px 5px;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+body.theme-kpop .room-node.is-active {
+  background: linear-gradient(135deg, rgba(236, 42, 150, 0.16), rgba(124, 58, 237, 0.16));
+  border-color: #ec2a96;
+  color: #be185d;
+}
+
+body.theme-kpop .escape-search-scene,
+body.theme-kpop .bluelight-sim,
+body.theme-kpop .traffic-audio-box,
+body.theme-kpop .dossier-card {
+  border-radius: 22px 6px 22px 6px;
+  border-color: rgba(217, 70, 239, 0.28);
+  background: linear-gradient(145deg, #ffffff 0%, #fdf2f8 65%, #f5f3ff 100%);
+}
+
+body.theme-kpop .morse-console {
+  border-radius: 22px 6px 22px 6px;
+  background: linear-gradient(135deg, #2e1065 0%, #701a75 100%);
+  border-color: #f472b6;
+}
+
+body.theme-kpop .dossier-link-chip {
+  border-radius: 14px 4px 14px 4px;
+  border-color: rgba(236, 42, 150, 0.35);
+  color: #be185d;
+}
+
+body.theme-kpop .dossier-link-chip:hover {
+  background: rgba(236, 42, 150, 0.12);
+  border-color: #ec2a96;
+}

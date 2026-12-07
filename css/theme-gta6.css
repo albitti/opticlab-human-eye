@@ -1157,6 +1157,85 @@ body.theme-gta6 .eyetest-board {
   box-shadow: 0 0 26px rgba(0, 245, 212, 0.22);
 }
 
+/* Escape Room Multimedia-Komponenten (GTA 6 Neon Dusk) */
+body.theme-gta6 .room-node {
+  background: rgba(20, 10, 44, 0.92);
+  border-color: rgba(255, 46, 151, 0.34);
+  color: #e9d5ff;
+}
+
+body.theme-gta6 .room-node.is-active {
+  background: linear-gradient(135deg, rgba(255, 46, 151, 0.28), rgba(0, 245, 212, 0.18));
+  border-color: #00f5d4;
+  color: #ffffff;
+}
+
+body.theme-gta6 .room-node.is-solved {
+  background: rgba(0, 245, 212, 0.16);
+  border-color: #00f5d4;
+  color: #99f6e4;
+}
+
+body.theme-gta6 .escape-search-scene,
+body.theme-gta6 .bluelight-sim,
+body.theme-gta6 .traffic-audio-box,
+body.theme-gta6 .science-dossier,
+body.theme-gta6 .dossier-card {
+  background: rgba(20, 10, 42, 0.9);
+  border-color: rgba(0, 245, 212, 0.35);
+  color: #faf5ff;
+}
+
+body.theme-gta6 .morse-console {
+  background: linear-gradient(135deg, #0b051c 0%, #1d0c3a 100%);
+  border-color: #ff2e97;
+  box-shadow: 0 0 24px rgba(255, 46, 151, 0.24);
+}
+
+body.theme-gta6 .escape-clue-pill {
+  background: rgba(28, 15, 56, 0.94);
+  border-color: rgba(0, 245, 212, 0.38);
+  color: #e9d5ff;
+}
+
+body.theme-gta6 .escape-clue-pill.is-found {
+  background: rgba(0, 245, 212, 0.2);
+  border-color: #00f5d4;
+  color: #a7f3d0;
+}
+
+body.theme-gta6 .mini-stat-strip {
+  background: rgba(15, 32, 62, 0.88);
+  border-color: rgba(0, 245, 212, 0.45);
+  color: #e0f2fe;
+}
+
+body.theme-gta6 .spotted-tag {
+  background: rgba(0, 245, 212, 0.22);
+  color: #5eead4;
+}
+
+body.theme-gta6 .spotted-tag.is-pending {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+body.theme-gta6 .stat-bar-track {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body.theme-gta6 .dossier-link-chip {
+  background: rgba(34, 17, 66, 0.94);
+  border-color: rgba(255, 46, 151, 0.45);
+  color: #67e8f9;
+}
+
+body.theme-gta6 .dossier-link-chip:hover {
+  border-color: #00f5d4;
+  background: rgba(0, 245, 212, 0.18);
+  color: #ffffff;
+}
+
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
 @media print {
   body.theme-gta6,

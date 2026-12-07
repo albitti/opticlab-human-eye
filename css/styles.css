@@ -5710,6 +5710,655 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-secondary);
 }
 
+/* ==========================================================================
+   Escape Room Multimedia-Upgrade: Lab Map, Suchbilder, Morse, Blaulicht, Dossier
+   ========================================================================== */
+.escape-shell,
+.escape-station-card,
+.escape-search-scene,
+.bluelight-sim,
+.morse-console,
+.traffic-audio-box,
+.science-dossier,
+.dossier-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.escape-room-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.room-node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.room-node:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+
+.room-node.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+}
+
+.room-node.is-solved {
+  border-color: var(--accent-emerald);
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.room-node.is-locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.escape-search-scene {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.escape-scene-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.escape-scene-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  background: #0f172a;
+}
+
+.escape-scene-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  user-select: none;
+}
+
+.escape-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}
+
+.hotspot-ping {
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  border: 2px solid rgba(56, 189, 248, 0.95);
+  background: rgba(14, 165, 233, 0.22);
+  animation: escapeSpotPulse 2s ease-in-out infinite;
+}
+
+.hotspot-core {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.escape-hotspot.is-found .hotspot-ping {
+  border-color: rgba(16, 185, 129, 0.9);
+  background: rgba(16, 185, 129, 0.28);
+  animation: none;
+}
+
+.escape-hotspot.is-found .hotspot-core {
+  background: #10b981;
+  border-color: #ecfdf5;
+}
+
+.escape-hotspot.is-hint-pulse .hotspot-ping {
+  inset: -6px;
+  border-color: #fbbf24;
+  border-width: 3px;
+  background: rgba(251, 191, 36, 0.35);
+}
+
+@keyframes escapeSpotPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.9; }
+  50% { transform: scale(1.18); opacity: 0.4; }
+}
+
+.escape-clue-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.escape-clue-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.escape-clue-pill.is-found {
+  border-color: var(--accent-emerald);
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.escape-clue-callout {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+/* Blaulichtfilter-Simulator */
+.bluelight-sim {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.bluelight-sim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bluelight-mode-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bluelight-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.bluelight-phone-screen {
+  border-radius: 20px;
+  padding: 14px;
+  min-height: 132px;
+  border: 4px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+
+.bluelight-phone-notch {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.35);
+  margin: 0 auto 8px;
+}
+
+.bluelight-phone-body strong {
+  display: block;
+  font-size: 0.86rem;
+  margin-bottom: 4px;
+}
+
+.bluelight-phone-body p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.bluelight-phone-screen.is-blue-harsh {
+  background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%);
+  color: #0f172a;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
+}
+
+.bluelight-phone-screen.is-warm-filter {
+  background: linear-gradient(135deg, #ffedd5 0%, #fdba74 100%);
+  color: #431407;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+}
+
+.bluelight-phone-screen.is-screen-off {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #cbd5e1;
+  box-shadow: inset 0 0 16px rgba(16, 185, 129, 0.22);
+}
+
+.bluelight-phone-screen.is-screen-off .bluelight-phone-notch {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.bluelight-explain {
+  margin: 10px 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.mini-stat-strip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 0.86rem;
+  color: #0c4a6e;
+  line-height: 1.45;
+}
+
+/* Morse-Konsole */
+.morse-console {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #38bdf8;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.morse-console-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.morse-led-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.morse-led {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 35%, #475569, #1e293b);
+  border: 2px solid #64748b;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+}
+
+.morse-led.is-lit {
+  background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 55%, #dc2626 100%);
+  border-color: #fde047;
+  box-shadow: 0 0 24px #fbbf24, 0 0 42px rgba(245, 158, 11, 0.85);
+  transform: scale(1.1);
+}
+
+.morse-status-text {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.morse-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.morse-controls .btn-ghost {
+  color: #bae6fd;
+}
+
+.morse-controls .btn-secondary.is-active-toggle {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+
+.morse-visual-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.morse-visual-row .btn-ghost {
+  color: #bae6fd;
+}
+
+.morse-symbols-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.morse-char-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.morse-char-sep {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.morse-symbol-chip {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 1rem;
+  font-weight: 800;
+  transition: all 0.08s ease;
+}
+
+.morse-symbol-chip.is-active-sym {
+  background: #fbbf24;
+  color: #0f172a;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+  transform: scale(1.1);
+}
+
+.morse-table-wrap {
+  margin-top: 8px;
+}
+
+.morse-table-wrap .btn-ghost {
+  color: #bae6fd;
+}
+
+.morse-table-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.morse-table-cell {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.morse-table-digit {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #38bdf8;
+  font-size: 0.95rem;
+}
+
+.morse-table-code {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+}
+
+/* Mythen-Scanner Extras & Verkehrs-Hörtest */
+.myth-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.spotted-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.spotted-tag.is-pending {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.traffic-audio-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.traffic-audio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.traffic-audio-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.traffic-audio-btn {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Fakten-Check & Quellen-Dossier */
+.science-dossier {
+  padding: 22px;
+}
+
+.dossier-header h3 {
+  margin: 4px 0 6px;
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.dossier-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dossier-card-head h4 {
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+
+.dossier-fact {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.dossier-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.stat-bar-meta strong {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stat-bar-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.stat-bar-fill.tone-emerald { background: #10b981; }
+.stat-bar-fill.tone-amber { background: #f59e0b; }
+.stat-bar-fill.tone-rose { background: #f43f5e; }
+.stat-bar-fill.tone-danger { background: #dc2626; }
+
+.dossier-links {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.dossier-source-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  margin-bottom: 6px;
+}
+
+.dossier-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dossier-link-chip {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--primary-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.dossier-link-chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+@media (max-width: 760px) {
+  .escape-room-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bluelight-preview-grid {
+    grid-template-columns: 1fr;
+  }
+  .traffic-audio-btns {
+    grid-template-columns: 1fr;
+  }
+  .morse-table-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .escape-hotspot {
+    width: 36px;
+    height: 36px;
+  }
+  .hotspot-core {
+    width: 24px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+  .dossier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

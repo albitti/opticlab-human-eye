@@ -1168,6 +1168,89 @@ body.theme-fallout .eyetest-board {
   box-shadow: 0 0 22px rgba(57, 255, 132, 0.25);
 }
 
+/* Escape Room Multimedia-Komponenten (Vault-Tec Pip-Boy) */
+body.theme-fallout .room-node {
+  background: rgba(7, 24, 12, 0.94);
+  border-color: rgba(57, 255, 132, 0.42);
+  color: #a7f3d0;
+}
+
+body.theme-fallout .room-node.is-active {
+  background: rgba(244, 196, 48, 0.22);
+  border-color: #f4c430;
+  color: #fef08a;
+}
+
+body.theme-fallout .room-node.is-solved {
+  background: rgba(57, 255, 132, 0.2);
+  border-color: #39ff84;
+  color: #dcffe8;
+}
+
+body.theme-fallout .escape-search-scene,
+body.theme-fallout .bluelight-sim,
+body.theme-fallout .traffic-audio-box,
+body.theme-fallout .science-dossier,
+body.theme-fallout .dossier-card {
+  background: rgba(7, 24, 12, 0.94);
+  border-color: rgba(57, 255, 132, 0.45);
+  color: #dcffe8;
+}
+
+body.theme-fallout .morse-console {
+  background: #031207;
+  border-color: #f4c430;
+  box-shadow: 0 0 18px rgba(57, 255, 132, 0.22);
+}
+
+body.theme-fallout .morse-table-digit {
+  color: #f4c430;
+}
+
+body.theme-fallout .escape-clue-pill {
+  background: rgba(9, 32, 16, 0.95);
+  border-color: rgba(57, 255, 132, 0.45);
+  color: #b4f5cb;
+}
+
+body.theme-fallout .escape-clue-pill.is-found {
+  background: rgba(57, 255, 132, 0.22);
+  border-color: #39ff84;
+  color: #ecfff2;
+}
+
+body.theme-fallout .mini-stat-strip {
+  background: rgba(11, 38, 18, 0.92);
+  border-color: #f4c430;
+  color: #fef08a;
+}
+
+body.theme-fallout .spotted-tag {
+  background: rgba(57, 255, 132, 0.24);
+  color: #86efac;
+}
+
+body.theme-fallout .spotted-tag.is-pending {
+  background: rgba(244, 196, 48, 0.16);
+  color: #fde68a;
+}
+
+body.theme-fallout .stat-bar-track {
+  background: rgba(57, 255, 132, 0.16);
+}
+
+body.theme-fallout .dossier-link-chip {
+  background: rgba(4, 18, 8, 0.95);
+  border-color: rgba(57, 255, 132, 0.5);
+  color: #39ff84;
+}
+
+body.theme-fallout .dossier-link-chip:hover {
+  border-color: #f4c430;
+  background: rgba(244, 196, 48, 0.18);
+  color: #fef08a;
+}
+
 @media print {
   body.theme-fallout,
   body.theme-fallout .card,

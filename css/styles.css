@@ -1899,12 +1899,100 @@ input[type="range"] {
   padding-top: 10px;
   border-top: 1px dashed var(--border);
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  gap: 10px;
 }
 
 .footer-teacher-btn {
   font-size: 0.82rem;
+}
+
+.footer-privacy-link {
+  text-decoration: none;
+  font-size: 0.82rem;
+}
+
+.footer-privacy-link.is-current {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--border-strong);
+  pointer-events: none;
+}
+
+/* Datenschutz-Seite */
+.privacy-page-main {
+  max-width: 960px;
+  padding-top: 24px;
+  padding-bottom: 36px;
+}
+
+.privacy-card {
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.privacy-head {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.privacy-head h1 {
+  margin: 8px 0 8px;
+}
+
+.privacy-section {
+  margin-bottom: 22px;
+}
+
+.privacy-section h2 {
+  font-size: 1.08rem;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.privacy-section p,
+.privacy-section li {
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  font-size: 0.94rem;
+}
+
+.privacy-section ul {
+  margin: 8px 0 10px;
+  padding-left: 20px;
+}
+
+.privacy-section li + li {
+  margin-top: 4px;
+}
+
+.privacy-section a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.privacy-placeholder-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface-soft);
+}
+
+.privacy-placeholder-box p {
+  margin-top: 0;
+}
+
+.privacy-footer-actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 /* ==========================================================================

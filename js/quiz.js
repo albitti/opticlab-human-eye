@@ -20,10 +20,25 @@ window.OpticLab.Quiz = (function () {
     startQuiz(questions);
   }
 
+  function randomInt(maxExclusive) {
+    if (maxExclusive <= 1) return 0;
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(4294967296 / maxExclusive) * maxExclusive;
+      let val = 0;
+      do {
+        window.crypto.getRandomValues(buf);
+        val = buf[0];
+      } while (val >= limit);
+      return val % maxExclusive;
+    }
+    return Math.floor(Math.random() * maxExclusive);
+  }
+
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = randomInt(i + 1);
       const tmp = copy[i];
       copy[i] = copy[j];
       copy[j] = tmp;
@@ -31,11 +46,20 @@ window.OpticLab.Quiz = (function () {
     return copy;
   }
 
-  function randomizeQuestionOptions(q) {
+  function randomizeQuestionOptions(q, avoidSameOrder) {
     const indexed = q.options.map(function (text, idx) {
       return { text: text, isCorrect: idx === q.correct };
     });
-    const mixed = shuffleArray(indexed);
+    let mixed = shuffleArray(indexed);
+    if (avoidSameOrder && indexed.length > 1) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const same = mixed.every(function (opt, i) {
+          return opt.text === q.options[i];
+        });
+        if (!same) break;
+        mixed = shuffleArray(indexed);
+      }
+    }
     let correctIdx = 0;
     mixed.forEach(function (opt, i) {
       if (opt.isCorrect) correctIdx = i;
@@ -51,7 +75,9 @@ window.OpticLab.Quiz = (function () {
   }
 
   function startQuiz(questionList) {
-    activeSet = shuffleArray(questionList).map(randomizeQuestionOptions);
+    activeSet = shuffleArray(questionList).map(function (q) {
+      return randomizeQuestionOptions(q, false);
+    });
     currentIdx = 0;
     answered = false;
     answers = [];
@@ -59,6 +85,21 @@ window.OpticLab.Quiz = (function () {
     quizStreak = 0;
     updateQuizHeaderBadges();
     renderQuestion();
+  }
+
+  function onTabVisit() {
+    if (!questions || questions.length === 0) return;
+    if (answers.length === 0 || answers.length >= activeSet.length) {
+      startQuiz(questions);
+      return;
+    }
+    const startIdx = answered ? currentIdx + 1 : currentIdx;
+    for (let i = startIdx; i < activeSet.length; i++) {
+      activeSet[i] = randomizeQuestionOptions(activeSet[i], true);
+    }
+    if (!answered) {
+      renderQuestion();
+    }
   }
 
   function updateQuizHeaderBadges() {
@@ -269,5 +310,5 @@ window.OpticLab.Quiz = (function () {
     }
   }
 
-  return { init: init, refreshBestBadge: updateBestScoreBadge };
+  return { init: init, refreshBestBadge: updateBestScoreBadge, onTabVisit: onTabVisit };
 })();

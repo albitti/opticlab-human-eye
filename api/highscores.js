@@ -130,6 +130,79 @@ function filterByClass(entries, classFilter) {
   );
 }
 
+function computeTotalBoard(boardsMap) {
+  const byPlayer = new Map();
+  const keyByUserNorm = new Map();
+
+  for (const board of BOARDS) {
+    const entries = Array.isArray(boardsMap?.[board]) ? boardsMap[board] : [];
+    const seenInBoard = new Set();
+
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object') continue;
+      const pts = Math.max(0, Math.round(Number(entry.points) || 0));
+      if (pts <= 0) continue;
+
+      const sid = typeof entry.studentId === 'string' ? entry.studentId.trim() : '';
+      const userNorm = normalizeUserKey(entry);
+      let canonKey = '';
+      if (sid && byPlayer.has('sid:' + sid)) {
+        canonKey = 'sid:' + sid;
+      } else if (keyByUserNorm.has(userNorm)) {
+        canonKey = keyByUserNorm.get(userNorm);
+      } else {
+        canonKey = sid ? 'sid:' + sid : 'usr:' + userNorm;
+      }
+
+      if (seenInBoard.has(canonKey)) continue;
+      seenInBoard.add(canonKey);
+      keyByUserNorm.set(userNorm, canonKey);
+
+      const cur = byPlayer.get(canonKey) || {
+        id: 'total-' + canonKey,
+        studentId: sid,
+        name: sanitizeText(entry.name, 22, 'Spieler/in'),
+        classCode: sanitizeClassCode(entry.classCode || ''),
+        verified: Boolean(entry.verified),
+        points: 0,
+        boardsPlayed: 0,
+        timeSec: null,
+        date: entry.date || '',
+      };
+
+      cur.points += pts;
+      cur.boardsPlayed += 1;
+      if (entry.verified) cur.verified = true;
+      if (entry.classCode && !cur.classCode) cur.classCode = sanitizeClassCode(entry.classCode);
+      if (entry.date && (!cur.date || String(entry.date) > String(cur.date))) {
+        cur.date = entry.date;
+      }
+      byPlayer.set(canonKey, cur);
+    }
+  }
+
+  return Array.from(byPlayer.values())
+    .sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.boardsPlayed !== a.boardsPlayed) return b.boardsPlayed - a.boardsPlayed;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'de');
+    })
+    .slice(0, MAX_ENTRIES)
+    .map((item) =>
+      toPublicEntry({
+        id: item.id,
+        studentId: item.studentId,
+        name: item.name,
+        classCode: item.classCode,
+        verified: item.verified,
+        points: item.points,
+        detail: `${item.boardsPlayed}/${BOARDS.length} Disziplin${item.boardsPlayed === 1 ? '' : 'en'}`,
+        timeSec: null,
+        date: item.date,
+      })
+    );
+}
+
 export async function GET(request) {
   const startedAt = performance.now();
 
@@ -138,12 +211,14 @@ export async function GET(request) {
     const classCode = searchParams.get('classCode') || '';
 
     const allBoards = await readAllBoards(false);
+    const filteredRawBoards = {};
     const boards = {};
     BOARDS.forEach((board) => {
-      boards[board] = filterByClass(allBoards[board], classCode)
-        .slice(0, MAX_ENTRIES)
-        .map(toPublicEntry);
+      const filtered = filterByClass(allBoards[board], classCode).slice(0, MAX_ENTRIES);
+      filteredRawBoards[board] = filtered;
+      boards[board] = filtered.map(toPublicEntry);
     });
+    boards.total = computeTotalBoard(filteredRawBoards);
 
     metric('leaderboard.read', 1, { outcome: 'success' });
     return Response.json(

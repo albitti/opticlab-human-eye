@@ -943,15 +943,15 @@ body.theme-gta6 .footer-teacher-row {
 
 body.theme-gta6 .tab-panel.is-active,
 body.theme-gta6 .tab-panel.is-active.panel-fx-blink {
-  animation: gtaEyeBlinkReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gtaEyeBlinkReveal 0.88s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 body.theme-gta6 .tab-panel.is-active.panel-fx-focus {
-  animation: gtaEyeFocusPull 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gtaEyeFocusPull 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 body.theme-gta6 .tab-panel.is-active.panel-fx-aperture {
-  animation: gtaEyeApertureFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gtaEyeApertureFade 0.88s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes gtaEyeBlinkReveal {
@@ -1057,7 +1057,13 @@ body.theme-gta6 .tab-fx-stamp {
 }
 
 body.theme-gta6 .tab-transition-fx.is-running .tab-fx-stamp {
-  animation: gtaStampFlash 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gtaStampFlash 0.88s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body.theme-gta6 .hs-card.is-total-board {
+  border-color: rgba(255, 209, 102, 0.72);
+  background: linear-gradient(135deg, rgba(255, 46, 151, 0.14), rgba(0, 245, 212, 0.08));
+  box-shadow: 0 0 26px rgba(255, 209, 102, 0.18);
 }
 
 @keyframes gtaStampFlash {

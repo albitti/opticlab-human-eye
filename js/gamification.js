@@ -231,7 +231,10 @@ window.OpticLab.Game = (function () {
     { id: "brain",    name: "Gehirn (Sehzentrum)",   hint: "Bewusstes & aufrechtes Bild" }
   ];
 
+  const DISCIPLINE_BOARDS = ["escape", "clinic", "lightpath", "jumpnrun", "anatomy", "quiz"];
+
   const BOARD_META = [
+    { key: "total",     title: "🏆 Gesamtpunktzahl (Alle Bereiche)", isTotal: true },
     { key: "escape",    title: "🔐 Escape Room (Auge & Ohr)" },
     { key: "clinic",    title: "👓 Brillen-Doktor (60 s)" },
     { key: "lightpath", title: "💡 Lichtweg-Sprint" },
@@ -968,6 +971,53 @@ window.OpticLab.Game = (function () {
     renderBadgesGrid();
   }
 
+  function computeClientTotalBoard(sourceBoards, normFilter) {
+    const byPlayer = Object.create(null);
+    DISCIPLINE_BOARDS.forEach(function (boardKey) {
+      let entries = deduplicateHighscores((sourceBoards && sourceBoards[boardKey]) || []);
+      if (normFilter && normFilter !== "alle") {
+        entries = entries.filter(function (e) {
+          return typeof e.classCode === "string" && e.classCode.toLowerCase() === normFilter;
+        });
+      }
+      entries.forEach(function (e) {
+        const pts = Math.max(0, Math.round(Number(e.points) || 0));
+        if (pts <= 0) return;
+        const userKey = normalizeHighscoreUserKey(e);
+        if (!byPlayer[userKey]) {
+          byPlayer[userKey] = {
+            name: e.name || "Spieler/in",
+            classCode: e.classCode || "",
+            points: 0,
+            boardsPlayed: 0
+          };
+        }
+        byPlayer[userKey].points += pts;
+        byPlayer[userKey].boardsPlayed += 1;
+        if (e.classCode && !byPlayer[userKey].classCode) {
+          byPlayer[userKey].classCode = e.classCode;
+        }
+      });
+    });
+
+    return Object.keys(byPlayer)
+      .map(function (k) {
+        const p = byPlayer[k];
+        return {
+          name: p.name,
+          classCode: p.classCode,
+          points: p.points,
+          detail: `${p.boardsPlayed}/${DISCIPLINE_BOARDS.length} Disziplin${p.boardsPlayed === 1 ? "" : "en"}`,
+          boardsPlayed: p.boardsPlayed
+        };
+      })
+      .sort(function (a, b) {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.boardsPlayed !== a.boardsPlayed) return b.boardsPlayed - a.boardsPlayed;
+        return String(a.name || "").localeCompare(String(b.name || ""), "de");
+      });
+  }
+
   function renderLeaderboards() {
     const container = document.getElementById("leaderboards-grid");
     if (!container) return;
@@ -978,11 +1028,25 @@ window.OpticLab.Game = (function () {
     const normFilter = activeClassFilter.toLowerCase();
 
     container.innerHTML = BOARD_META.map(function (board) {
-      let entries = deduplicateHighscores(sourceBoards[board.key] || []);
-      if (normFilter && normFilter !== "alle") {
-        entries = entries.filter(function (e) {
-          return typeof e.classCode === "string" && e.classCode.toLowerCase() === normFilter;
-        });
+      let entries;
+      if (board.isTotal) {
+        if (serverOnline && serverBoards && Array.isArray(serverBoards.total)) {
+          entries = serverBoards.total.slice();
+          if (normFilter && normFilter !== "alle") {
+            entries = entries.filter(function (e) {
+              return typeof e.classCode === "string" && e.classCode.toLowerCase() === normFilter;
+            });
+          }
+        } else {
+          entries = computeClientTotalBoard(sourceBoards, normFilter);
+        }
+      } else {
+        entries = deduplicateHighscores(sourceBoards[board.key] || []);
+        if (normFilter && normFilter !== "alle") {
+          entries = entries.filter(function (e) {
+            return typeof e.classCode === "string" && e.classCode.toLowerCase() === normFilter;
+          });
+        }
       }
       entries = entries.slice(0, serverOnline ? 8 : 5);
 
@@ -1003,11 +1067,12 @@ window.OpticLab.Game = (function () {
         }).join("")}</ol>`;
       }
 
+      const subHint = board.isTotal ? `Summe aller ${DISCIPLINE_BOARDS.length} Disziplinen · ` : "";
       return `
-        <article class="card hs-card">
+        <article class="card hs-card ${board.isTotal ? "is-total-board" : ""}">
           <div class="hs-card-head">
             <h3>${board.title}</h3>
-            <span class="muted-note">${serverOnline ? "Online Top 8" : "Lokal Top 5"}</span>
+            <span class="muted-note">${subHint}${serverOnline ? "Online Top 8" : "Lokal Top 5"}</span>
           </div>
           ${rowsHtml}
         </article>

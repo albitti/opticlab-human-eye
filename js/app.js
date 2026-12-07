@@ -274,7 +274,7 @@ window.OpticLab.Progress = (function () {
     fxTimeoutId = setTimeout(function () {
       fxEl.classList.remove("is-running", "dir-forward", "dir-backward", "fx-blink", "fx-focus", "fx-aperture");
       fxTimeoutId = null;
-    }, 480);
+    }, 960);
   }
 
   function updateProgressUI() {
@@ -360,6 +360,8 @@ window.OpticLab.Progress = (function () {
     } else if (target === "arcade" && window.OpticLab.Game) {
       window.OpticLab.Game.renderArcadeHub();
       window.OpticLab.Game.fetchServerHighscores(true);
+    } else if (target === "quiz" && prevTab !== "quiz" && window.OpticLab.Quiz && window.OpticLab.Quiz.onTabVisit) {
+      window.OpticLab.Quiz.onTabVisit();
     } else if (target === "finaltest" && window.OpticLab.FinalTest) {
       window.OpticLab.FinalTest.render();
     }

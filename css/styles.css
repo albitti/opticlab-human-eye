@@ -246,19 +246,19 @@ body {
 
 .tab-panel.is-active {
   display: block;
-  animation: panelBlinkReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: panelBlinkReveal 0.84s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-panel.is-active.panel-fx-blink {
-  animation: panelBlinkReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: panelBlinkReveal 0.84s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-panel.is-active.panel-fx-focus {
-  animation: panelFocusPull 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panelFocusPull 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tab-panel.is-active.panel-fx-aperture {
-  animation: panelApertureFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: panelApertureFade 0.88s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes panelBlinkReveal {
@@ -352,11 +352,11 @@ body {
 }
 
 .tab-transition-fx.is-running.fx-blink .tab-fx-lid-top {
-  animation: eyeBlinkTop 0.44s cubic-bezier(0.32, 0.04, 0.24, 1) both;
+  animation: eyeBlinkTop 0.88s cubic-bezier(0.32, 0.04, 0.24, 1) both;
 }
 
 .tab-transition-fx.is-running.fx-blink .tab-fx-lid-bottom {
-  animation: eyeBlinkBottom 0.44s cubic-bezier(0.32, 0.04, 0.24, 1) both;
+  animation: eyeBlinkBottom 0.88s cubic-bezier(0.32, 0.04, 0.24, 1) both;
 }
 
 .tab-fx-aperture {
@@ -373,7 +373,7 @@ body {
 }
 
 .tab-transition-fx.is-running.fx-aperture .tab-fx-aperture {
-  animation: pupilDilateFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pupilDilateFade 0.88s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-fx-iris {
@@ -401,7 +401,7 @@ body {
 }
 
 .tab-transition-fx.is-running.fx-focus .tab-fx-iris {
-  animation: lensFocusRing 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lensFocusRing 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tab-fx-stamp {
@@ -2573,10 +2573,18 @@ input[type="range"]::-moz-range-thumb {
   padding: 18px;
 }
 
+.hs-card.is-total-board {
+  grid-column: 1 / -1;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.42), rgba(255, 255, 255, 0.96));
+}
+
 .hs-card-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
 }
 

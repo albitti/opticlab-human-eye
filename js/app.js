@@ -128,7 +128,7 @@ window.OpticLab.Progress = (function () {
       Math.min(1, exploredCount / totalParts) * 75 + (challengeCompleted ? 25 : 0)
     );
     const labsExpPct = Math.round(
-      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 2) * 40
+      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 3) * 40
     );
     const quizPct = bestQuizScore !== null
       ? Math.round(Math.min(1, bestQuizScore / totalQuiz) * 100)

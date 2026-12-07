@@ -502,6 +502,17 @@ body.theme-kpop .quota-bar-fill.is-ok {
   background: linear-gradient(90deg, #ff4db2, #8b5cf6, #00d2c3);
 }
 
+body.theme-kpop .eyetest-board {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 26px 8px 26px 8px;
+  border: 2px solid rgba(236, 42, 150, 0.42);
+}
+
+body.theme-kpop .eyetest-result-tile {
+  border-radius: 20px 5px 20px 5px;
+}
+
 body.theme-kpop .site-footer {
   background: linear-gradient(180deg, rgba(255, 245, 252, 0.94), rgba(243, 232, 255, 0.94));
   border-top: 2px solid rgba(236, 42, 150, 0.22);

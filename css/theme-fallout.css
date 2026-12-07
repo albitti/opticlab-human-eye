@@ -1161,6 +1161,13 @@ body.theme-fallout .quota-bar-fill.is-ok {
   background: linear-gradient(90deg, #39ff84, #f4c430);
 }
 
+body.theme-fallout .eyetest-board {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #39ff84;
+  box-shadow: 0 0 22px rgba(57, 255, 132, 0.25);
+}
+
 @media print {
   body.theme-fallout,
   body.theme-fallout .card,

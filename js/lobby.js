@@ -884,7 +884,7 @@ window.OpticLab.Lobby = (function () {
         ? `${snap.breakdown.exploredCount}/13 · Übung ✓`
         : `${snap.breakdown.exploredCount} / 13 erkundet`,
       labs: `${snap.breakdown.labsCount} / 3 Modelle`,
-      experiments: `${snap.breakdown.expCount} / 2 Versuche`,
+      experiments: `${snap.breakdown.expCount} / 3 Versuche`,
       quiz: snap.breakdown.bestQuizScore !== null ? `Bestwert: ${snap.breakdown.bestQuizScore}/12` : "Noch offen",
       escape: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `${snap.breakdown.escapeStations} / 5 Stationen`,
       finaltest: snap.finalTest && snap.finalTest.completed
@@ -935,7 +935,7 @@ window.OpticLab.Lobby = (function () {
         tab: "experiments",
         icon: "⚡",
         title: "Selbstversuche",
-        desc: "Blinden Fleck nachweisen & Farb-Nachbild (Zapfen-Ermüdung)",
+        desc: "Blinder Fleck, Farb-Nachbild & klassischer Sehtest (Standard-iPad 1 m)",
         stat: statMap.experiments
       },
       {
@@ -1730,7 +1730,7 @@ window.OpticLab.Lobby = (function () {
                 </div>
               </td>
               <td data-label="Aufbau"><div><strong>${b.anatomyPct || 0} %</strong><div class="muted-note">${b.exploredCount || 0}/13 Teile</div></div></td>
-              <td data-label="Optik &amp; Labor"><div><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/5 Labor</div></div></td>
+              <td data-label="Optik &amp; Labor"><div><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/6 Labor</div></div></td>
               <td data-label="Wissenstest"><div><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></div></td>
               <td data-label="Escape Room"><div><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></div></td>
               <td data-label="Abschlusstest"><div>${ftCellHtml}</div></td>

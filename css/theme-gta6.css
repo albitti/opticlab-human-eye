@@ -1150,6 +1150,13 @@ body.theme-gta6 .quota-bar-fill.is-ok {
   background: linear-gradient(90deg, #00f5d4, #ff2e97);
 }
 
+body.theme-gta6 .eyetest-board {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #00f5d4;
+  box-shadow: 0 0 26px rgba(0, 245, 212, 0.22);
+}
+
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
 @media print {
   body.theme-gta6,

@@ -1236,6 +1236,22 @@ body.theme-gta6 .dossier-link-chip:hover {
   color: #ffffff;
 }
 
+/* GTA Comic-Artwork Rahmen für Themen-Illustrationen */
+body.theme-gta6 .topic-figure-card {
+  background: rgba(16, 8, 34, 0.94);
+  border: 2.5px solid #090414;
+  box-shadow: 5px 5px 0 #ff2e97, -2px -2px 0 #00f5d4;
+  border-radius: 14px;
+}
+
+body.theme-gta6 .topic-figure-btn {
+  border-bottom: 2.5px solid #090414;
+}
+
+body.theme-gta6 .topic-figure-btn img {
+  filter: contrast(1.04) saturate(1.06);
+}
+
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
 @media print {
   body.theme-gta6,

@@ -1157,6 +1157,12 @@ body.theme-gta6 .eyetest-board {
   box-shadow: 0 0 26px rgba(0, 245, 212, 0.22);
 }
 
+body.theme-gta6 .colorplate-stage .btn-secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
 /* Escape Room Multimedia-Komponenten (GTA 6 Neon Dusk) */
 body.theme-gta6 .room-node {
   background: rgba(20, 10, 44, 0.92);

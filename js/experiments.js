@@ -68,8 +68,249 @@ window.OpticLab.Experiments = (function () {
       misses: 0,
       bestIdx: -1,
       currentItem: null
+    },
+    color: {
+      plateIdx: 0,
+      answers: {},
+      reveal: false,
+      finished: false
     }
   };
+
+  /* ---------------- FARBSEHTEST: PSEUDOISOCHROMATISCHE BILDKARTEN ---------------- */
+  const COLOR_PLATES = [
+    {
+      id: "p1",
+      seed: 104729,
+      digit: "12",
+      type: "control",
+      badge: "Tafel 1 · Kontrolltafel (für alle sichtbar)",
+      options: ["12", "72", "17", "none"],
+      fgColors: ["#ef6c2f", "#f48c42", "#e25a24", "#f9a45b"],
+      bgColors: ["#4b8ea5", "#63a3b7", "#3c7b91", "#79b4c5"],
+      explain: "Die Kontrolltafel 12 erkennen sowohl Menschen mit normalem Farbsehen als auch mit Farbfehlsichtigkeit – sie bestätigt das Testprinzip."
+    },
+    {
+      id: "p2",
+      seed: 221953,
+      digit: "8",
+      type: "rg",
+      badge: "Tafel 2 · Rot-Grün-Prüftafel",
+      options: ["8", "3", "6", "none"],
+      fgColors: ["#d96b43", "#e2835c", "#c95d3b", "#e8966e"],
+      bgColors: ["#7e994e", "#93a95f", "#6b8844", "#a4b36c"],
+      explain: "Mit intakten Rot- (L) und Grün-Zapfen (M) liest man klar eine 8. Bei einer Rot-Grün-Schwäche verschmelzen die Töne oder erinnern an eine 3."
+    },
+    {
+      id: "p3",
+      seed: 334871,
+      digit: "74",
+      type: "rg",
+      badge: "Tafel 3 · Rot-Grün-Verwechslungstafel",
+      options: ["74", "21", "71", "none"],
+      fgColors: ["#6ba352", "#82b562", "#568f44", "#96c070"],
+      bgColors: ["#d97a4b", "#e4945a", "#c76a43", "#dfa665"],
+      explain: "Normales Farbsehen erkennt deutlich 74. Bei Rot-Grün-Schwäche wird häufig 21 gelesen oder die Ziffern lösen sich im Punktmuster auf."
+    },
+    {
+      id: "p4",
+      seed: 448127,
+      digit: "29",
+      type: "rg",
+      badge: "Tafel 4 · Rot-Grün-Prüftafel",
+      options: ["29", "70", "20", "none"],
+      fgColors: ["#d45b4b", "#e0765e", "#c44e43", "#ea8d72"],
+      bgColors: ["#749368", "#8ca87a", "#5f7e58", "#9cb588"],
+      explain: "Trichromaten (alle 3 Zapfentypen aktiv) lesen mühelos 29. Eingeschränkte M-/L-Zapfen verwechseln die Farben oft zu 70."
+    },
+    {
+      id: "p5",
+      seed: 559231,
+      digit: "5",
+      type: "protan",
+      badge: "Tafel 5 · Rot-Schwäche (L-Zapfen)",
+      options: ["5", "2", "6", "none"],
+      fgColors: ["#d45d79", "#e0778e", "#c04d69", "#eb8fa3"],
+      bgColors: ["#849483", "#98a396", "#728272", "#a9b2a7"],
+      explain: "Diese Tafel prüft besonders die Empfindlichkeit der Rot-Zapfen (L-Zapfen) gegenüber neutralen Grautönen."
+    },
+    {
+      id: "p6",
+      seed: 671009,
+      digit: "42",
+      type: "tritan",
+      badge: "Tafel 6 · Blau-Gelb-Prüfung (S-Zapfen)",
+      options: ["42", "47", "12", "none"],
+      fgColors: ["#647ec9", "#7b92d6", "#536cb8", "#8ea2de"],
+      bgColors: ["#b8c25a", "#c9ce6b", "#a3b04f", "#d6d97e"],
+      explain: "Diese Karte testet die seltene Blau-Gelb-Schwäche (S-Zapfen): Violettblau und Gelbgrün trennen sich nur bei funktionierenden Blau-Zapfen sauber als 42."
+    }
+  ];
+
+  const colorPlateCache = {};
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hexToRgbJitter(hex, delta) {
+    const clean = hex.replace("#", "");
+    const r = Math.max(0, Math.min(255, parseInt(clean.slice(0, 2), 16) + delta));
+    const g = Math.max(0, Math.min(255, parseInt(clean.slice(2, 4), 16) + delta));
+    const b = Math.max(0, Math.min(255, parseInt(clean.slice(4, 6), 16) + delta));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function buildPlateDots(plate) {
+    if (colorPlateCache[plate.id]) return colorPlateCache[plate.id];
+
+    const stencilSize = 200;
+    const off = document.createElement("canvas");
+    off.width = stencilSize;
+    off.height = stencilSize;
+    const octx = off.getContext("2d");
+    octx.clearRect(0, 0, stencilSize, stencilSize);
+    octx.fillStyle = "#000000";
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    const fontSize = plate.digit.length >= 2 ? 92 : 108;
+    octx.font = `900 ${fontSize}px Arial, Helvetica, sans-serif`;
+    octx.fillText(plate.digit, stencilSize / 2, stencilSize / 2 + 4);
+    const imgData = octx.getImageData(0, 0, stencilSize, stencilSize).data;
+
+    function isFgAt(x300, y300) {
+      const sx = Math.round((x300 / 300) * stencilSize);
+      const sy = Math.round((y300 / 300) * stencilSize);
+      if (sx < 0 || sx >= stencilSize || sy < 0 || sy >= stencilSize) return false;
+      return imgData[(sy * stencilSize + sx) * 4 + 3] > 110;
+    }
+
+    function classifyCircle(x, y, r) {
+      const c = isFgAt(x, y);
+      const step = r * 0.72;
+      if (isFgAt(x + step, y) !== c) return null;
+      if (isFgAt(x - step, y) !== c) return null;
+      if (isFgAt(x, y + step) !== c) return null;
+      if (isFgAt(x, y - step) !== c) return null;
+      return c;
+    }
+
+    const rng = mulberry32(plate.seed);
+    const circles = [];
+    const maxRadius = 144;
+    const tiers = [
+      { minR: 7.0, maxR: 9.4, tries: 850 },
+      { minR: 4.5, maxR: 6.9, tries: 2000 },
+      { minR: 2.5, maxR: 4.4, tries: 3600 }
+    ];
+
+    tiers.forEach(function (tier) {
+      for (let t = 0; t < tier.tries; t += 1) {
+        const angle = rng() * Math.PI * 2;
+        const dist = Math.sqrt(rng()) * (maxRadius - tier.maxR);
+        const cx = 150 + Math.cos(angle) * dist;
+        const cy = 150 + Math.sin(angle) * dist;
+        const rad = tier.minR + rng() * (tier.maxR - tier.minR);
+
+        if (Math.hypot(cx - 150, cy - 150) + rad > maxRadius) continue;
+
+        let overlaps = false;
+        for (let k = 0; k < circles.length; k += 1) {
+          const other = circles[k];
+          const dx = cx - other.x;
+          const dy = cy - other.y;
+          const minD = rad + other.r + 1.05;
+          if (dx * dx + dy * dy < minD * minD) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (overlaps) continue;
+
+        const fg = classifyCircle(cx, cy, rad);
+        if (fg === null) continue;
+
+        const pal = fg ? plate.fgColors : plate.bgColors;
+        const baseHex = pal[Math.floor(rng() * pal.length)];
+        const jitter = Math.round((rng() - 0.5) * 14);
+        circles.push({
+          x: cx,
+          y: cy,
+          r: rad,
+          fg: fg,
+          color: hexToRgbJitter(baseHex, jitter)
+        });
+      }
+    });
+
+    colorPlateCache[plate.id] = circles;
+    return circles;
+  }
+
+  function drawColorPlateCanvas(canvas, plate, revealMode) {
+    if (!canvas || !plate) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const scale = w / 300;
+    ctx.clearRect(0, 0, w, w);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const circles = buildPlateDots(plate);
+    for (let i = 0; i < circles.length; i += 1) {
+      const c = circles[i];
+      ctx.beginPath();
+      ctx.arc(c.x * scale, c.y * scale, c.r * scale, 0, Math.PI * 2);
+      ctx.fillStyle = revealMode ? (c.fg ? "#0f172a" : "#e2e8f0") : c.color;
+      ctx.fill();
+    }
+  }
+
+  function getColorStats() {
+    let answered = 0;
+    let totalCorrect = 0;
+    let controlCorrect = 0;
+    let rgCorrect = 0;
+    let tritanCorrect = 0;
+
+    COLOR_PLATES.forEach(function (pl) {
+      const ans = eyeState.color.answers[pl.id];
+      if (!ans) return;
+      answered += 1;
+      const ok = ans === pl.digit;
+      if (ok) {
+        totalCorrect += 1;
+        if (pl.type === "control") controlCorrect += 1;
+        else if (pl.type === "rg" || pl.type === "protan") rgCorrect += 1;
+        else if (pl.type === "tritan") tritanCorrect += 1;
+      }
+    });
+
+    return {
+      answered: answered,
+      totalCorrect: totalCorrect,
+      totalPlates: COLOR_PLATES.length,
+      controlCorrect: controlCorrect,
+      rgCorrect: rgCorrect,
+      tritanCorrect: tritanCorrect
+    };
+  }
+
+  function formatOptionLabel(optVal) {
+    return optVal === "none" ? "👁️ Keine Zahl erkannt" : optVal;
+  }
 
   function init(callbacks) {
     onProgressUpdate = callbacks && callbacks.onProgressUpdate ? callbacks.onProgressUpdate : function () {};
@@ -413,6 +654,121 @@ window.OpticLab.Experiments = (function () {
           <p class="eyetest-board-hint">Tippe unten auf die <strong>kleinste Zeile</strong>, die noch fehlerfrei gelesen werden konnte, um deinen Visus zu speichern.</p>
         </div>
       `;
+    } else if (eyeState.mode === "color") {
+      const stats = getColorStats();
+      const cs = eyeState.color;
+
+      const navHtml = COLOR_PLATES.map(function (pl, idx) {
+        const ans = cs.answers[pl.id];
+        const ok = ans === pl.digit;
+        const statusCls = ans ? (ok ? "is-correct-plate" : "is-wrong-plate") : "";
+        const activeCls = !cs.finished && cs.plateIdx === idx ? "is-active-plate" : "";
+        return `
+          <button type="button" class="colorplate-step-btn ${statusCls} ${activeCls}" data-color-jump="${idx}">
+            Tafel ${idx + 1} ${ans ? (ok ? "✓" : "✗") : ""}
+          </button>
+        `;
+      }).join("");
+
+      if (cs.finished) {
+        let diagTitle = "Unauffälliges Farbsehen erkannt";
+        let diagText = "Du hast alle 6 pseudoisochromatischen Farbtafeln sicher erkannt! Alle drei Zapfentypen (Rot-, Grün- und Blau-Zapfen) arbeiten gut zusammen.";
+        if (stats.totalCorrect < 6) {
+          if (stats.rgCorrect < 4) {
+            diagTitle = "Hinweis auf mögliche Rot-Grün-Sehschwäche";
+            diagText = `Bei den Rot-Grün-Tafeln wurden ${stats.rgCorrect} von 4 Zahlen erkannt. Etwa 8 % der Jungen und 0,4 % der Mädchen haben eine angeborene (X-chromosomal vererbte) Rot-Grün-Schwäche – im Alltag meist kaum einschränkend, beim Augenarzt aber genau testbar.`;
+          } else if (stats.tritanCorrect < 1) {
+            diagTitle = "Hinweis auf Blau-Gelb-Tafel (S-Zapfen)";
+            diagText = "Die Rot-Grün-Tafeln waren komplett sicher, nur die Blau-Gelb-Tafel wurde verwechselt. Falls Night Shift oder Blaulichtfilter aktiv waren, wiederhole Tafel 6 bitte mit deaktiviertem Filter!";
+          } else {
+            diagTitle = "Teilweise verwechselt — Bildschirmlicht prüfen";
+            diagText = `Du hast ${stats.totalCorrect} von 6 Tafeln erkannt. Prüfe, ob Blaulichtfilter aus ist und gutes Raumlicht herrscht.`;
+          }
+        }
+
+        stageHtml = `
+          <div class="eyetest-board colorplate-stage" role="region" aria-label="Auswertung Farbsehtest">
+            <div class="eyetest-board-head" style="width:100%;">
+              <span>🎨 Auswertung · Farbseh-Bildkarten</span>
+              <span class="status-pill ${stats.totalCorrect === 6 ? "status-good" : "status-warn"}">${stats.totalCorrect} / ${stats.totalPlates} erkannt</span>
+            </div>
+            <div class="colorplate-summary-box">
+              <h3>${diagTitle}</h3>
+              <p>${diagText}</p>
+              <div class="colorplate-summary-grid">
+                <div class="eyetest-result-tile">
+                  <span>Kontrolltafel</span>
+                  <strong>${stats.controlCorrect} / 1</strong>
+                </div>
+                <div class="eyetest-result-tile">
+                  <span>Rot-Grün-Tafeln</span>
+                  <strong>${stats.rgCorrect} / 4</strong>
+                </div>
+                <div class="eyetest-result-tile">
+                  <span>Blau-Gelb-Tafel</span>
+                  <strong>${stats.tritanCorrect} / 1</strong>
+                </div>
+              </div>
+              <p class="colorplate-disclaimer">
+                💡 Hinweis: Farbtemperatur des Displays (z. B. True Tone / Blaulichtfilter) kann das Ergebnis verfälschen. Dieser Schulversuch ersetzt keine augenärztliche Diagnose (Anomaloskop).
+              </p>
+              <div class="inline-actions" style="justify-content:center; margin-top:12px;">
+                <button type="button" class="btn btn-primary" id="colorplate-restart-btn">↻ Farbsehtest neu starten</button>
+                <button type="button" class="btn btn-secondary" id="colorplate-review-btn">🔍 Einzelne Tafeln ansehen</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const plate = COLOR_PLATES[cs.plateIdx] || COLOR_PLATES[0];
+        const chosen = cs.answers[plate.id];
+        const isCorrect = chosen === plate.digit;
+
+        const optsHtml = plate.options.map(function (optVal) {
+          let cls = "";
+          if (chosen) {
+            if (optVal === plate.digit) cls = "is-correct";
+            else if (chosen === optVal) cls = "is-wrong";
+          }
+          return `
+            <button type="button" class="colorplate-opt-btn ${cls}" data-color-opt="${optVal}" ${chosen ? "disabled" : ""}>
+              ${formatOptionLabel(optVal)}
+            </button>
+          `;
+        }).join("");
+
+        stageHtml = `
+          <div class="eyetest-board colorplate-stage" role="region" aria-label="Farbsehtest Bildkarte ${cs.plateIdx + 1}">
+            <div class="colorplate-notice">
+              💡 <strong>Tipp:</strong> Schalte vor dem Test kurz <em>Blaulichtfilter / Night Shift</em> am iPad/PC aus, damit die Farben exakt dargestellt werden.
+            </div>
+            <div class="colorplate-nav">${navHtml}</div>
+            <div class="eyetest-board-head" style="width:100%;">
+              <span><strong>${plate.badge}</strong> (${cs.plateIdx + 1} / ${COLOR_PLATES.length})</span>
+              ${chosen
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="colorplate-reveal-btn">${cs.reveal ? "🎨 Originalfarben" : "🔍 Kontrast-Auflösung"}</button>`
+                : `<span class="muted-note" style="color:#475569;">Welche Zahl erkennst du?</span>`}
+            </div>
+
+            <div class="colorplate-canvas-wrap">
+              <canvas id="eyetest-color-canvas" class="colorplate-canvas" width="600" height="600" aria-label="Pseudoisochromatische Farbtafel ${cs.plateIdx + 1}"></canvas>
+            </div>
+
+            <div class="colorplate-options">${optsHtml}</div>
+
+            ${chosen ? `
+              <div class="quiz-feedback ${isCorrect ? "correct" : "wrong"}" style="width:100%; max-width:600px; text-align:left;">
+                <strong>${isCorrect ? `✓ Richtig erkannt (${plate.digit})!` : `Zahl auf der Tafel: ${plate.digit}`}</strong> ${plate.explain}
+              </div>
+              <div class="inline-actions" style="justify-content:center;">
+                ${cs.plateIdx < COLOR_PLATES.length - 1
+                  ? `<button type="button" class="btn btn-primary" id="colorplate-next-btn">Nächste Bildkarte →</button>`
+                  : `<button type="button" class="btn btn-primary" id="colorplate-finish-btn">📊 Farbseh-Auswertung anzeigen</button>`}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
     } else {
       const p = eyeState.partner;
       if (!p.active) {
@@ -461,29 +817,32 @@ window.OpticLab.Experiments = (function () {
 
     root.innerHTML = `
       <div class="eyetest-toolbar">
-        <div class="eyetest-btn-group" role="group" aria-label="Geprüftes Auge wählen">
-          <button type="button" class="btn btn-sm ${eyeState.eye === "right" ? "btn-primary" : "btn-secondary"}" data-eye-pick="right">
-            👁️ Rechtes Auge ${rightRes ? `(${rightRes.label})` : ""}
-          </button>
-          <button type="button" class="btn btn-sm ${eyeState.eye === "left" ? "btn-primary" : "btn-secondary"}" data-eye-pick="left">
-            👁️ Linkes Auge ${leftRes ? `(${leftRes.label})` : ""}
-          </button>
-        </div>
+        ${eyeState.mode !== "color" ? `
+          <div class="eyetest-btn-group" role="group" aria-label="Geprüftes Auge wählen">
+            <button type="button" class="btn btn-sm ${eyeState.eye === "right" ? "btn-primary" : "btn-secondary"}" data-eye-pick="right">
+              👁️ Rechtes Auge ${rightRes ? `(${rightRes.label})` : ""}
+            </button>
+            <button type="button" class="btn btn-sm ${eyeState.eye === "left" ? "btn-primary" : "btn-secondary"}" data-eye-pick="left">
+              👁️ Linkes Auge ${leftRes ? `(${leftRes.label})` : ""}
+            </button>
+          </div>
 
-        <div class="eyetest-btn-group" role="group" aria-label="Sehzeichen wählen">
-          <button type="button" class="btn btn-sm ${eyeState.optotype === "letters" ? "btn-primary" : "btn-ghost"}" data-opto-pick="letters">🔠 Buchstaben</button>
-          <button type="button" class="btn btn-sm ${eyeState.optotype === "landolt" ? "btn-primary" : "btn-ghost"}" data-opto-pick="landolt">⭕ Landolt-Ringe</button>
-          <button type="button" class="btn btn-sm ${eyeState.optotype === "snellen-e" ? "btn-primary" : "btn-ghost"}" data-opto-pick="snellen-e">🇪 E-Haken</button>
-        </div>
+          <div class="eyetest-btn-group" role="group" aria-label="Sehzeichen wählen">
+            <button type="button" class="btn btn-sm ${eyeState.optotype === "letters" ? "btn-primary" : "btn-ghost"}" data-opto-pick="letters">🔠 Buchstaben</button>
+            <button type="button" class="btn btn-sm ${eyeState.optotype === "landolt" ? "btn-primary" : "btn-ghost"}" data-opto-pick="landolt">⭕ Landolt-Ringe</button>
+            <button type="button" class="btn btn-sm ${eyeState.optotype === "snellen-e" ? "btn-primary" : "btn-ghost"}" data-opto-pick="snellen-e">🇪 E-Haken</button>
+          </div>
+        ` : ""}
 
         <div class="eyetest-btn-group" role="group" aria-label="Testmodus wählen">
           <button type="button" class="btn btn-sm ${eyeState.mode === "chart" ? "btn-primary" : "btn-ghost"}" data-mode-pick="chart">📋 Sehtafel</button>
           <button type="button" class="btn btn-sm ${eyeState.mode === "partner" ? "btn-primary" : "btn-ghost"}" data-mode-pick="partner">🎯 Partner-Einzeltest</button>
-          <button type="button" class="btn btn-sm btn-ghost" id="eyetest-calib-toggle">📏 Kalibrierung (${isDefaultIpad ? "Standard-iPad" : eyeState.pxPerMm.toFixed(2).replace(".", ",") + " px/mm"})</button>
+          <button type="button" class="btn btn-sm ${eyeState.mode === "color" ? "btn-primary" : "btn-ghost"}" data-mode-pick="color">🎨 Farbsehtest (Bildkarten)</button>
+          ${eyeState.mode !== "color" ? `<button type="button" class="btn btn-sm btn-ghost" id="eyetest-calib-toggle">📏 Kalibrierung (${isDefaultIpad ? "Standard-iPad" : eyeState.pxPerMm.toFixed(2).replace(".", ",") + " px/mm"})</button>` : ""}
         </div>
       </div>
 
-      ${eyeState.calibOpen ? `
+      ${eyeState.calibOpen && eyeState.mode !== "color" ? `
         <div class="eyetest-calib-card">
           <div class="eyetest-calib-head">
             <strong>📏 Bildschirm-Kalibrierung (Standardwert: Standard-iPad 264 PPI = 5,20 CSS-px/mm)</strong>
@@ -518,8 +877,19 @@ window.OpticLab.Experiments = (function () {
           <strong>${leftRes ? `Visus ${leftRes.label} (${leftRes.pct} %)` : "noch offen"}</strong>
           <small class="muted-note">${interpretVisus(leftRes)}</small>
         </div>
+        <div class="eyetest-result-tile">
+          <span>🎨 Farbsehen (6 Tafeln)</span>
+          <strong>${getColorStats().answered > 0 ? `${getColorStats().totalCorrect} / ${getColorStats().totalPlates} erkannt` : "noch offen"}</strong>
+          <small class="muted-note">${getColorStats().answered === COLOR_PLATES.length ? "Vollständig geprüft (L/M/S-Zapfen)" : "Rot-Grün & Blau-Gelb Test"}</small>
+        </div>
       </div>
     `;
+
+    if (eyeState.mode === "color" && !eyeState.color.finished) {
+      const canvas = document.getElementById("eyetest-color-canvas");
+      const activePlate = COLOR_PLATES[eyeState.color.plateIdx] || COLOR_PLATES[0];
+      drawColorPlateCanvas(canvas, activePlate, eyeState.color.reveal);
+    }
 
     bindEyeTestEvents();
   }
@@ -611,6 +981,79 @@ window.OpticLab.Experiments = (function () {
     if (calibReset) {
       calibReset.addEventListener("click", function () {
         saveCalib(STANDARD_IPAD_PX_PER_MM);
+        renderEyeTest();
+      });
+    }
+
+    /* Farbsehtest Events */
+    document.querySelectorAll("[data-color-jump]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        eyeState.color.plateIdx = Number(btn.getAttribute("data-color-jump")) || 0;
+        eyeState.color.finished = false;
+        eyeState.color.reveal = false;
+        renderEyeTest();
+      });
+    });
+
+    document.querySelectorAll("[data-color-opt]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const val = btn.getAttribute("data-color-opt");
+        const plate = COLOR_PLATES[eyeState.color.plateIdx];
+        if (!plate) return;
+        eyeState.color.answers[plate.id] = val;
+        if (window.OpticLab.Game) {
+          window.OpticLab.Game.playSound(val === plate.digit ? "correct" : "tick");
+        }
+        const allDone = COLOR_PLATES.every(function (p) { return !!eyeState.color.answers[p.id]; });
+        if (allDone) {
+          recordExpProgress("eyetest");
+        }
+        renderEyeTest();
+      });
+    });
+
+    const revealBtn = document.getElementById("colorplate-reveal-btn");
+    if (revealBtn) {
+      revealBtn.addEventListener("click", function () {
+        eyeState.color.reveal = !eyeState.color.reveal;
+        renderEyeTest();
+      });
+    }
+
+    const nextPlateBtn = document.getElementById("colorplate-next-btn");
+    if (nextPlateBtn) {
+      nextPlateBtn.addEventListener("click", function () {
+        if (eyeState.color.plateIdx < COLOR_PLATES.length - 1) {
+          eyeState.color.plateIdx += 1;
+          eyeState.color.reveal = false;
+          renderEyeTest();
+        }
+      });
+    }
+
+    const finishPlateBtn = document.getElementById("colorplate-finish-btn");
+    if (finishPlateBtn) {
+      finishPlateBtn.addEventListener("click", function () {
+        eyeState.color.finished = true;
+        recordExpProgress("eyetest");
+        renderEyeTest();
+      });
+    }
+
+    const restartPlateBtn = document.getElementById("colorplate-restart-btn");
+    if (restartPlateBtn) {
+      restartPlateBtn.addEventListener("click", function () {
+        eyeState.color = { plateIdx: 0, answers: {}, reveal: false, finished: false };
+        renderEyeTest();
+      });
+    }
+
+    const reviewPlateBtn = document.getElementById("colorplate-review-btn");
+    if (reviewPlateBtn) {
+      reviewPlateBtn.addEventListener("click", function () {
+        eyeState.color.finished = false;
+        eyeState.color.plateIdx = 0;
+        eyeState.color.reveal = false;
         renderEyeTest();
       });
     }

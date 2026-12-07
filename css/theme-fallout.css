@@ -1051,11 +1051,17 @@ body.theme-fallout .hs-card.is-total-board {
    Standard-iPad & Smartphone Responsivität für V3 (Fallout Edition)
    ========================================================================== */
 @media (min-width: 1024px) and (max-width: 1260px) {
+  body.theme-fallout .main-nav {
+    gap: 2px;
+    justify-content: space-between;
+  }
   body.theme-fallout .nav-btn {
-    font-size: clamp(0.68rem, 0.76vw, 0.8rem);
+    flex: 0 1 auto;
+    font-size: 0.71rem;
     letter-spacing: 0;
-    padding: 6px 4px;
+    padding: 6px 6px;
     gap: 3px;
+    min-height: 38px;
   }
 }
 

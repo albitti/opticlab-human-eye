@@ -655,9 +655,16 @@ body.theme-kpop .tab-transition-fx.is-running .tab-fx-stamp {
    14. iPad, Smartphone & Druck-Responsivität
    ========================================================================== */
 @media (min-width: 1024px) and (max-width: 1260px) {
+  body.theme-kpop .main-nav {
+    gap: 3px;
+    justify-content: space-between;
+  }
   body.theme-kpop .nav-btn {
-    font-size: clamp(0.7rem, 0.82vw, 0.84rem);
-    padding: 8px clamp(7px, 0.85vw, 12px);
+    flex: 0 1 auto;
+    font-size: 0.74rem;
+    padding: 6px 7px;
+    gap: 3px;
+    min-height: 38px;
   }
 }
 

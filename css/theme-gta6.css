@@ -1076,6 +1076,20 @@ body.theme-gta6 .hs-card.is-total-board {
 /* ==========================================================================
    Smartphone & iPad Responsivität für V2 (GTA 6 Edition)
    ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1240px) {
+  body.theme-gta6 .main-nav {
+    gap: 3px;
+    justify-content: space-between;
+  }
+  body.theme-gta6 .nav-btn {
+    flex: 0 1 auto;
+    font-size: 0.74rem;
+    padding: 6px 6px;
+    gap: 3px;
+    min-height: 38px;
+  }
+}
+
 @media (max-width: 640px) {
   body.theme-gta6 .brand-name {
     font-size: 1.12rem;

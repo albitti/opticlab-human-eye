@@ -109,6 +109,34 @@ window.OpticLab.EscapeRoom = (function () {
     { id: "brain",    name: "Gehirn (Hörzentrum)",        hint: "Bewusste Wahrnehmung von Schall" }
   ];
 
+  const S2_Q1_OPTIONS = [
+    { id: "rods", text: "Stäbchen und Zapfen", correct: false },
+    { id: "hair", text: "Haarsinneszellen", correct: true },
+    { id: "ossicles", text: "Gehörknöchelchen", correct: false },
+    { id: "ligaments", text: "Linsenbänder", correct: false }
+  ];
+
+  const S2_Q2_OPTIONS = [
+    { id: "safe60", text: "Max. 60 % Lautstärke und max. 60 Minuten am Stück (danach Pause)", correct: true },
+    { id: "loud100", text: "Mindestens 60 Minuten pro Tag auf 100 % Lautstärke hören", correct: false },
+    { id: "age60", text: "Erst ab 60 Jahren auf die Lautstärke achten", correct: false },
+    { id: "oneear", text: "Nur auf einem Ohr (60 %) Musik abspielen", correct: false }
+  ];
+
+  const S4_TRAFFIC_OPTIONS = [
+    { id: "block", text: "Sie blockieren wichtige Warnsignale (Klingel, Martinshorn, E-Autos &amp; Straßenbahn) – unbedingt absetzen!", correct: true },
+    { id: "fovea", text: "Sie verstärken automatisch die Sehschärfe im Gelben Fleck.", correct: false },
+    { id: "uv", text: "Sie erzeugen gefährliche UV-Strahlen im Gehörgang.", correct: false },
+    { id: "scooter", text: "Sie sind auf E-Scootern Pflicht, damit man den Fahrtwind nicht hört.", correct: false }
+  ];
+
+  const S5_Q_OPTIONS = [
+    { id: "db35", text: "Ab 35 dB (Einerziffer 5) – Flüstern", correct: false },
+    { id: "db85", text: "Ab 85 dB (Einerziffer 5) – Dauerlärm", correct: true },
+    { id: "db50", text: "Ab 50 dB (Einerziffer 0) – Gespräch", correct: false },
+    { id: "db15", text: "Ab 15 dB (Einerziffer 5) – Atmen", correct: false }
+  ];
+
   let state = {
     started: false,
     finished: false,
@@ -121,19 +149,26 @@ window.OpticLab.EscapeRoom = (function () {
     elapsedSec: 0,
     timerId: null,
     // Station-spezifischer Zustand
+    s1Options: [],
     s1Selected: {},
     s1Feedback: "",
     s1Solved: false,
     s2Db: 85,
+    s2Q1Opts: [],
+    s2Q2Opts: [],
     s2Q1: null,
     s2Q2: null,
     s2Feedback: "",
+    s3Myths: [],
     s3Answers: {},
     s3Feedback: "",
     s4OrderIdx: 0,
     s4Tiles: [],
+    s4TrafficOpts: [],
     s4TrafficChoice: null,
     s4Feedback: "",
+    s5QOpts: [],
+    s5Choice: null,
     s5DigitSolved: false,
     s5DigitFeedback: "",
     s5KeypadInput: "",
@@ -182,19 +217,26 @@ window.OpticLab.EscapeRoom = (function () {
       startTimeMs: Date.now(),
       elapsedSec: 0,
       timerId: null,
+      s1Options: shuffle(S1_OPTIONS),
       s1Selected: {},
       s1Feedback: "",
       s1Solved: false,
       s2Db: 85,
+      s2Q1Opts: shuffle(S2_Q1_OPTIONS),
+      s2Q2Opts: shuffle(S2_Q2_OPTIONS),
       s2Q1: null,
       s2Q2: null,
       s2Feedback: "",
+      s3Myths: shuffle(S3_MYTHS),
       s3Answers: {},
       s3Feedback: "",
       s4OrderIdx: 0,
       s4Tiles: shuffle(EAR_PATH),
+      s4TrafficOpts: shuffle(S4_TRAFFIC_OPTIONS),
       s4TrafficChoice: null,
       s4Feedback: "",
+      s5QOpts: shuffle(S5_Q_OPTIONS),
+      s5Choice: null,
       s5DigitSolved: false,
       s5DigitFeedback: "",
       s5KeypadInput: "",
@@ -344,7 +386,8 @@ window.OpticLab.EscapeRoom = (function () {
 
   /* ---------------- STATION 1: SMARTPHONE & AUGE ---------------- */
   function renderStation1() {
-    const listHtml = S1_OPTIONS.map(function (opt) {
+    const s1Opts = state.s1Options.length > 0 ? state.s1Options : S1_OPTIONS;
+    const listHtml = s1Opts.map(function (opt) {
       const selected = !!state.s1Selected[opt.id];
       return `
         <button class="choice-check-card ${selected ? "is-checked" : ""}" data-s1-opt="${opt.id}" ${state.s1Solved ? "disabled" : ""}>
@@ -410,25 +453,22 @@ window.OpticLab.EscapeRoom = (function () {
     const info = getDbInfo(state.s2Db);
     const pct = Math.round(((state.s2Db - 30) / (140 - 30)) * 100);
 
-    const q1Opts = ["Stäbchen und Zapfen", "Haarsinneszellen", "Gehörknöchelchen", "Linsenbänder"];
-    const q2Opts = [
-      "Max. 60 % Lautstärke und max. 60 Minuten am Stück (danach Pause)",
-      "Mindestens 60 Minuten pro Tag auf 100 % Lautstärke hören",
-      "Erst ab 60 Jahren auf die Lautstärke achten",
-      "Nur auf einem Ohr (60 %) Musik abspielen"
-    ];
+    const q1Opts = state.s2Q1Opts.length > 0 ? state.s2Q1Opts : S2_Q1_OPTIONS;
+    const q2Opts = state.s2Q2Opts.length > 0 ? state.s2Q2Opts : S2_Q2_OPTIONS;
+    const q1Solved = state.s2Q1 === "hair";
+    const q2Solved = state.s2Q2 === "safe60";
 
-    const q1Html = q1Opts.map(function (txt, idx) {
-      const cls = state.s2Q1 === idx ? (idx === 1 ? "is-correct" : "is-wrong") : "";
-      return `<button class="arcade-option-btn ${cls}" data-s2-q1="${idx}" ${state.s2Q1 === 1 ? "disabled" : ""}>${txt}</button>`;
+    const q1Html = q1Opts.map(function (opt) {
+      const cls = state.s2Q1 === opt.id ? (opt.correct ? "is-correct" : "is-wrong") : "";
+      return `<button class="arcade-option-btn ${cls}" data-s2-q1="${opt.id}" ${q1Solved ? "disabled" : ""}>${opt.text}</button>`;
     }).join("");
 
-    const q2Html = q2Opts.map(function (txt, idx) {
-      const cls = state.s2Q2 === idx ? (idx === 0 ? "is-correct" : "is-wrong") : "";
-      return `<button class="arcade-option-btn ${cls}" data-s2-q2="${idx}" ${state.s2Q2 === 0 ? "disabled" : ""}>${txt}</button>`;
+    const q2Html = q2Opts.map(function (opt) {
+      const cls = state.s2Q2 === opt.id ? (opt.correct ? "is-correct" : "is-wrong") : "";
+      return `<button class="arcade-option-btn ${cls}" data-s2-q2="${opt.id}" ${q2Solved ? "disabled" : ""}>${opt.text}</button>`;
     }).join("");
 
-    const bothSolved = state.s2Q1 === 1 && state.s2Q2 === 0;
+    const bothSolved = q1Solved && q2Solved;
 
     return `
       <span class="exp-badge">Station 2 von 5 · Kopfhörer, Lautstärke &amp; Lärmschäden</span>
@@ -477,7 +517,8 @@ window.OpticLab.EscapeRoom = (function () {
 
   /* ---------------- STATION 3: LASER, UV-400 & AUGENSCHUTZ ---------------- */
   function renderStation3() {
-    const rowsHtml = S3_MYTHS.map(function (m, idx) {
+    const myths = state.s3Myths.length > 0 ? state.s3Myths : S3_MYTHS;
+    const rowsHtml = myths.map(function (m, idx) {
       const chosen = state.s3Answers[m.id];
       const isRight = chosen === m.answer;
       return `
@@ -541,19 +582,15 @@ window.OpticLab.EscapeRoom = (function () {
       `;
     }).join("");
 
-    const trafficOpts = [
-      "Sie blockieren wichtige Warnsignale (Klingel, Martinshorn, E-Autos &amp; Straßenbahn) – unbedingt absetzen!",
-      "Sie verstärken automatisch die Sehschärfe im Gelben Fleck.",
-      "Sie erzeugen gefährliche UV-Strahlen im Gehörgang.",
-      "Sie sind auf E-Scootern Pflicht, damit man den Fahrtwind nicht hört."
-    ];
-    const trafficHtml = trafficOpts.map(function (txt, idx) {
-      const cls = state.s4TrafficChoice === idx ? (idx === 0 ? "is-correct" : "is-wrong") : "";
-      return `<button class="arcade-option-btn ${cls}" data-s4-traffic="${idx}" ${state.s4TrafficChoice === 0 ? "disabled" : ""}>${txt}</button>`;
+    const trafficOpts = state.s4TrafficOpts.length > 0 ? state.s4TrafficOpts : S4_TRAFFIC_OPTIONS;
+    const trafficSolved = state.s4TrafficChoice === "block";
+    const trafficHtml = trafficOpts.map(function (opt) {
+      const cls = state.s4TrafficChoice === opt.id ? (opt.correct ? "is-correct" : "is-wrong") : "";
+      return `<button class="arcade-option-btn ${cls}" data-s4-traffic="${opt.id}" ${trafficSolved ? "disabled" : ""}>${opt.text}</button>`;
     }).join("");
 
     const pathDone = state.s4OrderIdx >= EAR_PATH.length;
-    const allDone = pathDone && state.s4TrafficChoice === 0;
+    const allDone = pathDone && trafficSolved;
 
     return `
       <span class="exp-badge">Station 4 von 5 · Schallweg im Ohr &amp; Straßenverkehr</span>
@@ -583,10 +620,12 @@ window.OpticLab.EscapeRoom = (function () {
 
   /* ---------------- STATION 5: NOTFALL-ZAHLENSCHLOSS ---------------- */
   function renderStation5() {
-    const qOpts = ["Ab 35 dB (Einerziffer 5) – Flüstern", "Ab 85 dB (Einerziffer 5) – Dauerlärm", "Ab 50 dB (Einerziffer 0) – Gespräch", "Ab 15 dB (Einerziffer 5) – Atmen"];
-    const qHtml = qOpts.map(function (txt, idx) {
-      const cls = state.s5DigitSolved && idx === 1 ? "is-correct" : "";
-      return `<button class="arcade-option-btn ${cls}" data-s5-q="${idx}" ${state.s5DigitSolved ? "disabled" : ""}>${txt}</button>`;
+    const qOpts = state.s5QOpts.length > 0 ? state.s5QOpts : S5_Q_OPTIONS;
+    const qHtml = qOpts.map(function (opt) {
+      const cls = state.s5DigitSolved && opt.correct
+        ? "is-correct"
+        : (state.s5Choice === opt.id && !opt.correct ? "is-wrong" : "");
+      return `<button class="arcade-option-btn ${cls}" data-s5-q="${opt.id}" ${state.s5DigitSolved ? "disabled" : ""}>${opt.text}</button>`;
     }).join("");
 
     const enteredArr = state.s5KeypadInput.split("");
@@ -784,32 +823,32 @@ window.OpticLab.EscapeRoom = (function () {
 
       document.querySelectorAll("[data-s2-q1]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const idx = Number(btn.getAttribute("data-s2-q1"));
-          state.s2Q1 = idx;
-          if (idx === 1) {
+          const optId = btn.getAttribute("data-s2-q1");
+          state.s2Q1 = optId;
+          if (optId === "hair") {
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("correct");
             state.s2Feedback = `<div class="quiz-feedback correct"><strong>✓ Richtig!</strong> Abgeknickte Haarsinneszellen in der Hörschnecke regenerieren sich beim Menschen leider nicht mehr.</div>`;
           } else {
             recordMistake();
             state.s2Feedback = `<div class="quiz-feedback wrong"><strong>✗ Falsch:</strong> Stäbchen &amp; Zapfen sitzen im Auge – in der Hörschnecke liegen feine <strong>Haarsinneszellen</strong>!</div>`;
           }
-          if (state.s2Q1 === 1 && state.s2Q2 === 0) unlockDigit(1, "6");
+          if (state.s2Q1 === "hair" && state.s2Q2 === "safe60") unlockDigit(1, "6");
           render();
         });
       });
 
       document.querySelectorAll("[data-s2-q2]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const idx = Number(btn.getAttribute("data-s2-q2"));
-          state.s2Q2 = idx;
-          if (idx === 0) {
+          const optId = btn.getAttribute("data-s2-q2");
+          state.s2Q2 = optId;
+          if (optId === "safe60") {
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("correct");
             state.s2Feedback = `<div class="quiz-feedback correct"><strong>✓ Genau!</strong> Die 60/60-Regel schützt deine Ohren zuverlässig vor schleichender Schwerhörigkeit und Tinnitus.</div>`;
           } else {
             recordMistake();
             state.s2Feedback = `<div class="quiz-feedback wrong"><strong>✗ Nicht ganz:</strong> 60/60 bedeutet maximal <strong>60 % Lautstärke</strong> für höchstens <strong>60 Minuten</strong> am Stück!</div>`;
           }
-          if (state.s2Q1 === 1 && state.s2Q2 === 0) unlockDigit(1, "6");
+          if (state.s2Q1 === "hair" && state.s2Q2 === "safe60") unlockDigit(1, "6");
           render();
         });
       });
@@ -858,7 +897,7 @@ window.OpticLab.EscapeRoom = (function () {
             state.s4OrderIdx += 1;
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("correct");
             state.s4Feedback = "";
-            if (state.s4OrderIdx >= EAR_PATH.length && state.s4TrafficChoice === 0) {
+            if (state.s4OrderIdx >= EAR_PATH.length && state.s4TrafficChoice === "block") {
               unlockDigit(3, "8");
             }
             render();
@@ -872,9 +911,9 @@ window.OpticLab.EscapeRoom = (function () {
 
       document.querySelectorAll("[data-s4-traffic]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const idx = Number(btn.getAttribute("data-s4-traffic"));
-          state.s4TrafficChoice = idx;
-          if (idx === 0) {
+          const optId = btn.getAttribute("data-s4-traffic");
+          state.s4TrafficChoice = optId;
+          if (optId === "block") {
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("correct");
             state.s4Feedback = `<div class="quiz-feedback correct"><strong>✓ Richtig!</strong> Im Straßenverkehr müssen beide Ohren freie Bahn für Warnsignale haben.</div>`;
             if (state.s4OrderIdx >= EAR_PATH.length) unlockDigit(3, "8");
@@ -894,8 +933,9 @@ window.OpticLab.EscapeRoom = (function () {
     if (state.station === 5) {
       document.querySelectorAll("[data-s5-q]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const idx = Number(btn.getAttribute("data-s5-q"));
-          if (idx === 1) {
+          const optId = btn.getAttribute("data-s5-q");
+          state.s5Choice = optId;
+          if (optId === "db85") {
             state.s5DigitSolved = true;
             unlockDigit(4, "5");
             state.s5DigitFeedback = `<div class="quiz-feedback correct"><strong>✓ Alle 5 Code-Ziffern komplett: 2 - 6 - 4 - 8 - 5!</strong> Gib den Code jetzt unten ein!</div>`;
@@ -946,19 +986,26 @@ window.OpticLab.EscapeRoom = (function () {
     state.hintVisible = false;
     state.startTimeMs = 0;
     state.elapsedSec = 0;
+    state.s1Options = [];
     state.s1Selected = {};
     state.s1Feedback = "";
     state.s1Solved = false;
     state.s2Db = 85;
+    state.s2Q1Opts = [];
+    state.s2Q2Opts = [];
     state.s2Q1 = null;
     state.s2Q2 = null;
     state.s2Feedback = "";
+    state.s3Myths = [];
     state.s3Answers = {};
     state.s3Feedback = "";
     state.s4OrderIdx = 0;
     state.s4Tiles = [];
+    state.s4TrafficOpts = [];
     state.s4TrafficChoice = null;
     state.s4Feedback = "";
+    state.s5QOpts = [];
+    state.s5Choice = null;
     state.s5DigitSolved = false;
     state.s5DigitFeedback = "";
     state.s5KeypadInput = "";

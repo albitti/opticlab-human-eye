@@ -1023,13 +1023,42 @@ export async function POST(request) {
       };
     }
 
-    students[idx] = savedStudent;
-    students.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-    await writeStudents(students.slice(0, MAX_STUDENTS));
+    const unchanged =
+      !isReset &&
+      JSON.stringify({
+        name: prev.name,
+        classCode: prev.classCode,
+        percentScore: prev.percentScore,
+        breakdown: prev.breakdown,
+        activeTimeTotalSec: prev.activeTimeTotalSec,
+        activeTimeByTab: prev.activeTimeByTab,
+        visitLog: prev.visitLog,
+        finalTest: prev.finalTest,
+        progressState: prev.progressState,
+        rank: prev.rank,
+      }) ===
+        JSON.stringify({
+          name: savedStudent.name,
+          classCode: savedStudent.classCode,
+          percentScore: savedStudent.percentScore,
+          breakdown: savedStudent.breakdown,
+          activeTimeTotalSec: savedStudent.activeTimeTotalSec,
+          activeTimeByTab: savedStudent.activeTimeByTab,
+          visitLog: savedStudent.visitLog,
+          finalTest: savedStudent.finalTest,
+          progressState: savedStudent.progressState,
+          rank: savedStudent.rank,
+        });
 
-    metric('stats.sync', 1, { outcome: 'success' });
+    if (!unchanged) {
+      students[idx] = savedStudent;
+      students.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      await writeStudents(students.slice(0, MAX_STUDENTS));
+    }
+
+    metric('stats.sync', 1, { outcome: unchanged ? 'unchanged' : 'success' });
     return Response.json(
-      { ok: true, student: sanitizeStudentForClient(savedStudent) },
+      { ok: true, skippedWrite: unchanged, student: sanitizeStudentForClient(unchanged ? prev : savedStudent) },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (error) {

@@ -20,8 +20,38 @@ window.OpticLab.Quiz = (function () {
     startQuiz(questions);
   }
 
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function randomizeQuestionOptions(q) {
+    const indexed = q.options.map(function (text, idx) {
+      return { text: text, isCorrect: idx === q.correct };
+    });
+    const mixed = shuffleArray(indexed);
+    let correctIdx = 0;
+    mixed.forEach(function (opt, i) {
+      if (opt.isCorrect) correctIdx = i;
+    });
+    return {
+      id: q.id,
+      topic: q.topic,
+      question: q.question,
+      options: mixed.map(function (o) { return o.text; }),
+      correct: correctIdx,
+      explanation: q.explanation
+    };
+  }
+
   function startQuiz(questionList) {
-    activeSet = questionList.slice();
+    activeSet = shuffleArray(questionList).map(randomizeQuestionOptions);
     currentIdx = 0;
     answered = false;
     answers = [];

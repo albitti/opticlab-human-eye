@@ -274,6 +274,9 @@ window.OpticLab.JumpNRun = (function () {
       rafId = null;
     }
 
+    const runTimeSec = Math.round(worldTime * 10) / 10;
+    const timeStr = runTimeSec.toFixed(1).replace(".", ",") + " s";
+
     if (won && player) {
       const heartBonus = player.hearts * 60;
       const goalBonus = 250;
@@ -282,31 +285,56 @@ window.OpticLab.JumpNRun = (function () {
       updateHud();
 
       const Game = window.OpticLab.Game;
+      let hs = null;
       if (Game) {
-        Game.playSound("fanfare");
-        Game.launchConfetti();
-        Game.addXP(60, "jumpnrun_cleared");
-        Game.showToast(
-          "🧠",
-          "Sehzentrum erreicht! " + player.score + " Pkt.",
-          "Olli hat die Sehbahn gemeistert (+60 EP)!"
+        hs = Game.recordHighscore(
+          "jumpnrun",
+          player.score,
+          "🧠 Ziel · " + timeStr,
+          runTimeSec
         );
+        if (!hs || !hs.isNewRecord) {
+          Game.playSound("fanfare");
+          Game.launchConfetti();
+          Game.showToast(
+            "🧠",
+            "Sehzentrum erreicht! " + player.score + " Pkt.",
+            "Olli hat die Sehbahn gemeistert (+60 EP)!"
+          );
+        }
+        Game.addXP(60, "jumpnrun_cleared");
       }
 
+      const rankText = hs && hs.rank ? " · Bestenliste: Platz " + hs.rank : "";
       showOverlay(
         "win",
         "🧠 Geschafft! Das Gehirn empfängt das scharfe Bild!",
-        "Endpunktzahl: " + player.score + " Punkte (inkl. +" + goalBonus + " Zielbonus & +" + heartBonus + " Herzbonus). Rekord: " + bestScore + " Pkt.",
+        "Endpunktzahl: " + player.score + " Punkte (inkl. +" + goalBonus + " Zielbonus & +" + heartBonus + " Herzbonus) in " + timeStr + ". Rekord: " + bestScore + " Pkt." + rankText,
         "🔁 Nochmal durch die Sehbahn!"
       );
     } else if (player) {
       saveBestScore(player.score);
       updateHud();
-      if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
+      const pct = Math.max(0, Math.min(100, Math.round(((player.x - 90) / (GOAL_X - 90)) * 100)));
+      let hs = null;
+      if (player.score > 0 && window.OpticLab.Game) {
+        hs = window.OpticLab.Game.recordHighscore(
+          "jumpnrun",
+          player.score,
+          pct + " % Sehbahn",
+          null
+        );
+      } else if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+        window.OpticLab.Lobby.scheduleSync();
+      }
+      if (window.OpticLab.Game && (!hs || !hs.isNewRecord)) {
+        window.OpticLab.Game.playSound("wrong");
+      }
+      const rankText = hs && hs.rank ? " · Bestenliste: Platz " + hs.rank : "";
       showOverlay(
         "lose",
         "😵 Autsch! Olli braucht eine kurze Seh-Pause!",
-        "Erreichte Punkte: " + player.score + " · Tipp: Spring auf 110-dB-Kopfhörer drauf, um sie auf 60 dB zu muten, und nutze UV400-Brillen gegen Laser!",
+        "Erreichte Punkte: " + player.score + " (" + pct + " % Sehbahn)" + rankText + " · Tipp: Spring auf 110-dB-Kopfhörer drauf, um sie auf 60 dB zu muten, und nutze UV400-Brillen gegen Laser!",
         "🔄 Neuen Lauf starten"
       );
     }

@@ -62,6 +62,7 @@ window.OpticLab.Lobby = (function () {
   let lastActivitySavedMs = 0;
   let tickCount = 0;
   let syncTimeoutId = null;
+  let lastSyncedSignature = "";
   let pinVisible = false;
   let lobbyFeedback = "";
   let lobbyFeedbackType = "error";
@@ -567,6 +568,24 @@ window.OpticLab.Lobby = (function () {
     return snap;
   }
 
+  function buildSyncSignature(payload) {
+    try {
+      return JSON.stringify({
+        sid: payload.studentId,
+        name: payload.name,
+        cls: payload.classCode,
+        pct: payload.percentScore,
+        bd: payload.breakdown,
+        ft: payload.finalTest,
+        rank: payload.rank,
+        ps: payload.progressState,
+        tBucket: Math.floor((payload.activeTimeTotalSec || 0) / 30)
+      });
+    } catch (e) {
+      return "";
+    }
+  }
+
   function syncNow(isReset) {
     if (!session.loggedIn || !session.studentId) return Promise.resolve(false);
     const snap = saveSnapshotLocally(Boolean(isReset));
@@ -579,6 +598,10 @@ window.OpticLab.Lobby = (function () {
       reset: Boolean(isReset),
       progressState: isReset ? null : collectLocalProgressState(session.studentId)
     });
+    const sig = buildSyncSignature(payload);
+    if (!isReset && sig && sig === lastSyncedSignature) {
+      return Promise.resolve(true);
+    }
     return fetch("/api/stats", {
       method: "POST",
       headers: buildStudentHeaders(true),
@@ -600,6 +623,9 @@ window.OpticLab.Lobby = (function () {
         return res.ok ? res.json() : null;
       })
       .then(function (json) {
+        if (json && json.ok) {
+          lastSyncedSignature = sig;
+        }
         if (json && json.forceLocalReset && json.student) {
           const resetTs = json.progressResetAt || new Date().toISOString();
           session.ackResetAt = resetTs;
@@ -636,7 +662,7 @@ window.OpticLab.Lobby = (function () {
     syncTimeoutId = setTimeout(function () {
       syncTimeoutId = null;
       syncNow();
-    }, 1500);
+    }, 8000);
   }
 
   function performStudentLogout(reason, skipSync) {
@@ -644,6 +670,7 @@ window.OpticLab.Lobby = (function () {
     if (!skipSync && reason !== "deleted" && session.loggedIn && prevStudentId) {
       syncNow();
     }
+    lastSyncedSignature = "";
     setStudentToken("");
     session.loggedIn = false;
     session.studentId = "";
@@ -771,7 +798,7 @@ window.OpticLab.Lobby = (function () {
         saveSession();
         saveSnapshotLocally();
       }
-      if (tickCount % 30 === 0) {
+      if (tickCount % 120 === 0) {
         syncNow();
       }
     }, 1000);
@@ -788,7 +815,6 @@ window.OpticLab.Lobby = (function () {
         }
       }
       saveSession();
-      scheduleSync();
     }
   }
 

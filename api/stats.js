@@ -8,7 +8,13 @@ import {
   verifyPin,
   verifySessionToken,
 } from '../lib/crypto.js';
-import { decryptFromRedis, encryptForRedis, getRedis } from '../lib/redis.js';
+import {
+  decryptFromRedis,
+  encryptForRedis,
+  getRedis,
+  readRedisQuotaSnapshot,
+  recordRedisCommands,
+} from '../lib/redis.js';
 
 const STUDENTS_HASH_KEY = 'sehlabor:students:v1';
 const TEACHER_AUTH_KEY = 'sehlabor:teacher-auth:v1';
@@ -420,7 +426,12 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const classFilter = sanitizeClassCode(searchParams.get('classCode') || '').toLowerCase();
 
-    let students = await readAllStudents();
+    const allStudents = await readAllStudents();
+    const estimatedBytes = Buffer.byteLength(JSON.stringify(allStudents), 'utf8');
+    const redisQuota = await readRedisQuotaSnapshot(estimatedBytes).catch(() => null);
+    await recordRedisCommands(3);
+
+    let students = allStudents;
     if (classFilter && classFilter !== 'alle') {
       students = students.filter(
         (s) => typeof s.classCode === 'string' && s.classCode.toLowerCase() === classFilter
@@ -441,6 +452,7 @@ export async function GET(request) {
         mode: 'online',
         storage: 'upstash-redis-encrypted',
         encrypted: true,
+        redisQuota,
         students: sanitized,
       },
       { headers: NO_STORE_HEADERS }
@@ -504,6 +516,7 @@ export async function POST(request) {
         { role: 'teacher', pinVer: auth.updatedAt || 'default' },
         TOKEN_TTL_SEC
       );
+      await recordRedisCommands(2);
       metric('stats.teacher_auth', 1, { outcome: 'success' });
       return Response.json(
         { ok: true, teacherToken, encrypted: true },
@@ -872,6 +885,7 @@ export async function POST(request) {
 
       await writeStudent(created);
       await trimExcessStudents([created, ...students]);
+      await recordRedisCommands(2);
 
       const studentToken = signSessionToken(
         { role: 'student', sid: created.studentId, pinVer: created.pinUpdatedAt },
@@ -1061,6 +1075,9 @@ export async function POST(request) {
 
     if (!unchanged) {
       await writeStudent(savedStudent);
+      await recordRedisCommands(2);
+    } else {
+      await recordRedisCommands(1);
     }
 
     metric('stats.sync', 1, { outcome: unchanged ? 'unchanged' : 'success' });

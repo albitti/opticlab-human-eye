@@ -50,6 +50,7 @@ window.OpticLab.Lobby = (function () {
 
   let localStudents = {};
   let serverStudents = [];
+  let serverRedisQuota = null;
   let serverStatsOnline = false;
   let teacherUnlocked = false;
   let teacherClassFilter = "";
@@ -406,6 +407,38 @@ window.OpticLab.Lobby = (function () {
       return `${hrs}h ${String(mins).padStart(2, "0")}m`;
     }
     return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function formatGermanInt(val) {
+    const n = Math.max(0, Math.round(Number(val) || 0));
+    return n.toLocaleString("de-DE");
+  }
+
+  function formatBytesGerman(bytes) {
+    const b = Math.max(0, Number(bytes) || 0);
+    if (b >= 1024 * 1024) {
+      return (b / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+    }
+    if (b >= 1024) {
+      return (b / 1024).toFixed(1).replace(".", ",") + " KB";
+    }
+    return Math.round(b) + " B";
+  }
+
+  function formatMonthGerman(monthKey) {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ""));
+    if (!m) return monthKey || "";
+    const months = [
+      "Januar", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+    const idx = Number(m[2]) - 1;
+    return (months[idx] || m[2]) + " " + m[1];
+  }
+
+  function formatPctGerman(pct) {
+    const n = Math.max(0, Math.min(100, Number(pct) || 0));
+    return (n > 99 && n < 100 ? n.toFixed(2) : n.toFixed(1)).replace(".", ",");
   }
 
   function escapeHtml(str) {
@@ -1268,6 +1301,7 @@ window.OpticLab.Lobby = (function () {
     setTeacherToken("");
     teacherUnlocked = false;
     serverStatsOnline = false;
+    serverRedisQuota = null;
     teacherFeedback = msg || "Lehrer-Sitzung abgelaufen — bitte erneut entsperren.";
     renderTeacherView();
   }
@@ -1298,6 +1332,7 @@ window.OpticLab.Lobby = (function () {
         if (json.mode === "online" && Array.isArray(json.students)) {
           serverStatsOnline = true;
           serverStudents = json.students;
+          serverRedisQuota = json.redisQuota || null;
           renderTeacherView();
           if (!silent && window.OpticLab.Game) {
             window.OpticLab.Game.showToast("📊", "Statistik aktualisiert", `${serverStudents.length} verschlüsselte Schülerdatensätze geladen.`);
@@ -1802,6 +1837,62 @@ window.OpticLab.Lobby = (function () {
         </div>
       </div>
 
+      ${(function () {
+        if (!serverStatsOnline || !serverRedisQuota) return "";
+        const q = serverRedisQuota;
+        const cmdRemPct = Number(q.commandsRemainingPct);
+        const memRemPct = Number(q.memoryRemainingPct);
+        const cmdUsedPct = Math.max(0, Math.min(100, 100 - cmdRemPct));
+        const memUsedPct = Math.max(0, Math.min(100, 100 - memRemPct));
+        const minRemPct = Math.min(cmdRemPct, memRemPct);
+        const pillCls = minRemPct <= 10 ? "status-bad" : minRemPct <= 30 ? "status-warn" : "status-good";
+        const cmdFillCls = cmdRemPct <= 10 ? "is-danger" : cmdRemPct <= 30 ? "is-warn" : "is-ok";
+        const memFillCls = memRemPct <= 10 ? "is-danger" : memRemPct <= 30 ? "is-warn" : "is-ok";
+        const cmdBarWidth = Math.max(cmdUsedPct > 0 ? 1.5 : 0, Math.round(cmdUsedPct * 10) / 10);
+        const memBarWidth = Math.max(memUsedPct > 0 ? 1.5 : 0, Math.round(memUsedPct * 10) / 10);
+        const sourceNote = q.source === "upstash-info+meter"
+          ? "Live-Abfrage via Upstash INFO + Monatszähler"
+          : "App-Monatszähler (geschätzt)";
+        const keysNote = typeof q.dbKeys === "number" ? ` · ${formatGermanInt(q.dbKeys)} Keys aktiv` : "";
+        return `
+          <div class="card teacher-quota-card no-print">
+            <div class="quota-header-row">
+              <div class="quota-title-group">
+                <h3>⚡ Upstash Redis Kontingent</h3>
+                <span class="muted-note">${escapeHtml(q.planLabel || "Free-Tarif")} · ${escapeHtml(formatMonthGerman(q.monthKey))}</span>
+              </div>
+              <span class="status-pill ${pillCls}">Verfügbar: ${formatPctGerman(minRemPct)} %</span>
+            </div>
+            <div class="quota-metrics-grid">
+              <div class="quota-metric-box">
+                <div class="quota-metric-top">
+                  <span>Verbleibende Befehle (Monat)</span>
+                  <strong class="mono-readout">${formatGermanInt(q.commandsRemaining)} / ${formatGermanInt(q.commandsLimit)} (${formatPctGerman(cmdRemPct)} % frei)</strong>
+                </div>
+                <div class="quota-bar-track">
+                  <div class="quota-bar-fill ${cmdFillCls}" style="width:${cmdBarWidth}%"></div>
+                </div>
+                <div class="quota-metric-sub muted-note">Genutzt: ${formatGermanInt(q.commandsUsed)} Befehle${keysNote}</div>
+              </div>
+              <div class="quota-metric-box">
+                <div class="quota-metric-top">
+                  <span>Verbleibender Speicher</span>
+                  <strong class="mono-readout">${formatBytesGerman(q.memoryRemainingBytes)} / ${formatBytesGerman(q.memoryLimitBytes)} (${formatPctGerman(memRemPct)} % frei)</strong>
+                </div>
+                <div class="quota-bar-track">
+                  <div class="quota-bar-fill ${memFillCls}" style="width:${memBarWidth}%"></div>
+                </div>
+                <div class="quota-metric-sub muted-note">Belegt: ${formatBytesGerman(q.memoryUsedBytes)}</div>
+              </div>
+            </div>
+            <p class="quota-meta-note muted-note">
+              ${sourceNote} · Aktualisiert sich beim Öffnen &amp; über „🔄 Aktualisieren“ ·
+              <a href="https://vercel.com/al-bittt/opticlab-human-eye/stores" target="_blank" rel="noopener noreferrer">Upstash-Konsole auf Vercel öffnen ↗</a>
+            </p>
+          </div>
+        `;
+      })()}
+
       <div class="card teacher-analytics-card">
         <div class="analytics-grid">
           <div class="analytics-col">
@@ -1920,6 +2011,7 @@ window.OpticLab.Lobby = (function () {
       lockBtn.addEventListener("click", function () {
         setTeacherToken("");
         teacherUnlocked = false;
+        serverRedisQuota = null;
         renderTeacherView();
       });
     }

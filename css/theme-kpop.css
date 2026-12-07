@@ -492,6 +492,16 @@ body.theme-kpop .teacher-delete-btn:hover:not(:disabled) {
   color: #ffffff;
 }
 
+body.theme-kpop .quota-metric-box {
+  border-radius: 20px 5px 20px 5px;
+  border-color: rgba(168, 85, 247, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(253, 242, 248, 0.92));
+}
+
+body.theme-kpop .quota-bar-fill.is-ok {
+  background: linear-gradient(90deg, #ff4db2, #8b5cf6, #00d2c3);
+}
+
 body.theme-kpop .site-footer {
   background: linear-gradient(180deg, rgba(255, 245, 252, 0.94), rgba(243, 232, 255, 0.94));
   border-top: 2px solid rgba(236, 42, 150, 0.22);

@@ -1152,6 +1152,15 @@ body.theme-fallout .teacher-delete-btn:hover:not(:disabled) {
   color: #071409;
 }
 
+body.theme-fallout .quota-metric-box {
+  background: rgba(6, 22, 10, 0.9);
+  border-color: rgba(57, 255, 132, 0.35);
+}
+
+body.theme-fallout .quota-bar-fill.is-ok {
+  background: linear-gradient(90deg, #39ff84, #f4c430);
+}
+
 @media print {
   body.theme-fallout,
   body.theme-fallout .card,

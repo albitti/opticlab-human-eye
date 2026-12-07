@@ -1141,6 +1141,15 @@ body.theme-gta6 .teacher-delete-btn:hover:not(:disabled) {
   color: #ffffff;
 }
 
+body.theme-gta6 .quota-metric-box {
+  background: rgba(17, 9, 36, 0.82);
+  border-color: rgba(0, 245, 212, 0.28);
+}
+
+body.theme-gta6 .quota-bar-fill.is-ok {
+  background: linear-gradient(90deg, #00f5d4, #ff2e97);
+}
+
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */
 @media print {
   body.theme-gta6,

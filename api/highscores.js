@@ -1,6 +1,6 @@
 import { metric } from '@vercel/functions';
 import { verifySessionToken } from '../lib/crypto.js';
-import { decryptFromRedis, encryptForRedis, getRedis } from '../lib/redis.js';
+import { decryptFromRedis, encryptForRedis, getRedis, recordRedisCommands } from '../lib/redis.js';
 
 const BOARDS = ['escape', 'clinic', 'lightpath', 'jumpnrun', 'anatomy', 'quiz'];
 const MAX_ENTRIES = 25;
@@ -88,6 +88,7 @@ async function readAllBoards(bypassCache = false) {
   }
 
   const rawMap = await getRedis().hgetall(HIGHSCORES_HASH_KEY);
+  await recordRedisCommands(1);
   const boards = createEmptyBoards();
   if (rawMap && typeof rawMap === 'object') {
     for (const board of BOARDS) {
@@ -315,6 +316,9 @@ export async function POST(request) {
 
     if (improvedPersonalBest || hadDuplicates) {
       await writeSingleBoard(board, trimmed);
+      await recordRedisCommands(2);
+    } else {
+      await recordRedisCommands(1);
     }
 
     const rank = rankIdx >= 0 ? rankIdx + 1 : null;

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SehLabor Datenschutz" />
   <title>Datenschutzerklärung — SehLabor (Biologie Klasse 8)</title>
-  <link rel="stylesheet" href="css/styles.css?v=de25" />
+  <link rel="stylesheet" href="css/styles.css?v=de27" />
 </head>
 
 <body>
@@ -178,12 +178,7 @@
 
       <div class="privacy-footer-actions no-print">
         <span class="muted-note"><strong>Stand:</strong> Dezember 2026</span>
-        <div class="version-switcher-group" role="group" aria-label="Zurück zu einer App-Version">
-          <a class="btn btn-ghost btn-sm version-switch-link" href="index.html">☀️ Klassik V1</a>
-          <a class="btn btn-ghost btn-sm version-switch-link" href="v2.html">🌴 GTA 6 V2</a>
-          <a class="btn btn-ghost btn-sm version-switch-link" href="v3.html">☢️ Fallout V3</a>
-          <a class="btn btn-ghost btn-sm version-switch-link" href="v4.html">💖 K-Pop V4</a>
-        </div>
+        <a class="btn btn-secondary btn-sm" id="privacy-back-btn-bottom" href="index.html">← Zurück zum SehLabor</a>
       </div>
     </article>
   </main>
@@ -204,11 +199,14 @@
         });
       }
       const backBtn = document.getElementById("privacy-back-btn");
-      if (backBtn && document.referrer) {
+      const backBtnBottom = document.getElementById("privacy-back-btn-bottom");
+      if (document.referrer) {
         try {
           const refUrl = new URL(document.referrer);
           if (refUrl.origin === window.location.origin && !/datenschutz/i.test(refUrl.pathname)) {
-            backBtn.href = refUrl.pathname + refUrl.search;
+            const target = refUrl.pathname + refUrl.search;
+            if (backBtn) backBtn.href = target;
+            if (backBtnBottom) backBtnBottom.href = target;
           }
         } catch (e) {
           // Standard-Ziel index.html beibehalten

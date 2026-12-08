@@ -1,0 +1,736 @@
+/* ==========================================================================
+   SehLabor V6 — Augenschonender Nachtmodus (Warmes Spektrum, reduzierter Blaulichtanteil)
+   Vollständig gekapselt unter body.theme-nightcare, damit V1–V5 unangetastet bleiben.
+   ========================================================================== */
+
+body.theme-nightcare {
+  --bg: #14110d;
+  --surface: #1e1913;
+  --surface-soft: #282118;
+  --border: rgba(245, 194, 122, 0.18);
+  --border-strong: rgba(245, 194, 122, 0.36);
+
+  --ink: #f3e5cf;
+  --ink-secondary: #d6c2a3;
+  --ink-muted: #a68f70;
+
+  --primary: #d98a2b;
+  --primary-hover: #ea9c3c;
+  --primary-soft: rgba(217, 138, 43, 0.18);
+  --primary-ring: rgba(217, 138, 43, 0.32);
+
+  --accent-amber: #e6a84c;
+  --accent-amber-soft: rgba(230, 168, 76, 0.18);
+  --accent-emerald: #7ca869;
+  --accent-emerald-soft: rgba(124, 168, 105, 0.18);
+  --accent-rose: #d4726a;
+  --accent-rose-soft: rgba(212, 114, 106, 0.18);
+  --accent-indigo: #c78b52;
+  --accent-indigo-soft: rgba(199, 139, 82, 0.16);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(217, 138, 43, 0.08), transparent 46%),
+    radial-gradient(circle at 86% 84%, rgba(124, 168, 105, 0.06), transparent 44%),
+    linear-gradient(165deg, #14110d 0%, #19140f 55%, #120f0b 100%);
+  background-attachment: fixed;
+}
+
+/* Sanfter, blendfreier Header im warmen Bernsteinton */
+body.theme-nightcare .site-header {
+  background: rgba(22, 18, 13, 0.94);
+  border-bottom: 1px solid rgba(245, 194, 122, 0.24);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48);
+}
+
+body.theme-nightcare .brand-mark {
+  background: rgba(217, 138, 43, 0.18);
+  color: #f4b760;
+  border: 1px solid rgba(244, 183, 96, 0.42);
+}
+
+body.theme-nightcare .brand-name {
+  color: #f6e7d0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.theme-nightcare .brand-sub {
+  color: #b49d7d;
+}
+
+body.theme-nightcare .v6-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(217, 138, 43, 0.22);
+  border: 1px solid rgba(244, 183, 96, 0.48);
+  color: #f6c478;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
+body.theme-nightcare .header-verse-card {
+  background: rgba(34, 27, 20, 0.94);
+  border: 1px solid rgba(230, 168, 76, 0.28);
+  border-left: 3.5px solid #d98a2b;
+}
+
+body.theme-nightcare .header-verse-card .bible-verse-icon {
+  background: rgba(230, 168, 76, 0.18);
+  border-color: rgba(230, 168, 76, 0.4);
+}
+
+body.theme-nightcare .header-verse-card .bible-verse-quote {
+  color: #efe1c9;
+}
+
+body.theme-nightcare .header-verse-card .bible-verse-ref {
+  color: #e6a84c;
+}
+
+body.theme-nightcare .header-verse-card .bible-verse-refresh-btn {
+  background: rgba(46, 37, 27, 0.95);
+  border-color: rgba(230, 168, 76, 0.35);
+  color: #e6a84c;
+}
+
+body.theme-nightcare .header-verse-card .bible-verse-refresh-btn:hover {
+  background: rgba(217, 138, 43, 0.24);
+  border-color: #f4b760;
+}
+
+body.theme-nightcare .main-nav {
+  background: rgba(29, 23, 17, 0.94);
+  border: 1px solid rgba(245, 194, 122, 0.18);
+}
+
+body.theme-nightcare .nav-btn {
+  color: #ceb999;
+}
+
+body.theme-nightcare .nav-btn:hover {
+  color: #f5e8d4;
+  background: rgba(217, 138, 43, 0.14);
+}
+
+body.theme-nightcare .nav-btn.is-active {
+  background: #c87a1e;
+  color: #16110c;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(200, 122, 30, 0.35);
+}
+
+body.theme-nightcare .player-chip,
+body.theme-nightcare .icon-btn,
+body.theme-nightcare .xp-pill,
+body.theme-nightcare .progress-pill {
+  background: #282118;
+  border: 1px solid rgba(245, 194, 122, 0.28);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .xp-pill .progress-label,
+body.theme-nightcare .progress-pill .progress-label {
+  color: #b79f7d;
+}
+
+body.theme-nightcare .xp-pill .progress-value {
+  color: #f4b760;
+}
+
+body.theme-nightcare .progress-pill .progress-value {
+  color: #98bf86;
+}
+
+body.theme-nightcare .player-chip.is-signed-in {
+  border-color: #7ca869;
+}
+
+/* Karten, Container & Texte */
+body.theme-nightcare .card,
+body.theme-nightcare .topic-figure-card,
+body.theme-nightcare .lobby-auth-card,
+body.theme-nightcare .badge-card,
+body.theme-nightcare .metric-box,
+body.theme-nightcare .glossary-card,
+body.theme-nightcare .escape-station-card,
+body.theme-nightcare .escape-hub-card {
+  background: #1e1913;
+  border: 1px solid rgba(245, 194, 122, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  color: var(--ink);
+}
+
+body.theme-nightcare h1,
+body.theme-nightcare h2,
+body.theme-nightcare h3,
+body.theme-nightcare h4 {
+  color: #f7ebd7;
+}
+
+body.theme-nightcare .eyebrow {
+  color: #e6a84c;
+}
+
+body.theme-nightcare .lobby-auth-card.is-logged-in {
+  background: linear-gradient(135deg, #1e1913 0%, rgba(124, 168, 105, 0.16) 100%);
+  border-color: rgba(124, 168, 105, 0.45);
+}
+
+body.theme-nightcare .lobby-hero {
+  background:
+    radial-gradient(circle at 92% 12%, rgba(217, 138, 43, 0.14), transparent 45%),
+    radial-gradient(circle at 10% 88%, rgba(124, 168, 105, 0.10), transparent 45%),
+    #221c15;
+  border-color: rgba(245, 194, 122, 0.3);
+}
+
+body.theme-nightcare .lobby-mission-card:hover,
+body.theme-nightcare .topic-figure-card:hover {
+  border-color: #e6a84c;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+body.theme-nightcare .topic-figure-caption strong {
+  color: #f4b760;
+}
+
+body.theme-nightcare .topic-figure-caption p,
+body.theme-nightcare .section-lead,
+body.theme-nightcare .muted-note {
+  color: #cfb997;
+}
+
+/* Warmes Blaulicht-Filter-Finish auf dekorativen Themen-Illustrationen */
+body.theme-nightcare .topic-figure-btn img {
+  filter: sepia(0.28) saturate(0.90) brightness(0.86) hue-rotate(-5deg);
+}
+
+body.theme-nightcare .topic-zoom-pill {
+  background: rgba(20, 17, 13, 0.86);
+  color: #f3e5cf;
+  border: 1px solid rgba(244, 183, 96, 0.4);
+}
+
+/* Buttons, Subtabs, Inputs */
+body.theme-nightcare .btn-primary {
+  background: #c87a1e;
+  color: #16110c;
+  font-weight: 800;
+  border: 1px solid #e6a84c;
+}
+
+body.theme-nightcare .btn-primary:hover {
+  background: #d98a2b;
+  color: #14110d;
+}
+
+body.theme-nightcare .btn-secondary {
+  background: #2c241b;
+  color: #f3e5cf;
+  border: 1px solid rgba(245, 194, 122, 0.34);
+}
+
+body.theme-nightcare .btn-secondary:hover {
+  background: #382e22;
+  border-color: #e6a84c;
+}
+
+body.theme-nightcare .btn-ghost {
+  background: rgba(245, 194, 122, 0.07);
+  color: #e6d4b8;
+  border: 1px solid rgba(245, 194, 122, 0.2);
+}
+
+body.theme-nightcare .btn-ghost:hover {
+  background: rgba(217, 138, 43, 0.2);
+  border-color: #d98a2b;
+  color: #f7ebd7;
+}
+
+body.theme-nightcare .chip,
+body.theme-nightcare .subtab-btn,
+body.theme-nightcare .mode-btn,
+body.theme-nightcare .seg-btn,
+body.theme-nightcare .part-pill {
+  background: #272017;
+  color: #d6c2a3;
+  border: 1px solid rgba(245, 194, 122, 0.22);
+}
+
+body.theme-nightcare .chip.is-active,
+body.theme-nightcare .subtab-btn.is-active,
+body.theme-nightcare .mode-btn.is-active,
+body.theme-nightcare .seg-btn.is-active,
+body.theme-nightcare .part-pill.is-active {
+  background: #c87a1e;
+  color: #16110c;
+  border-color: #e6a84c;
+  font-weight: 800;
+}
+
+body.theme-nightcare .mode-switcher,
+body.theme-nightcare .subtab-bar,
+body.theme-nightcare .segmented-row {
+  background: #17130e;
+  border: 1px solid rgba(245, 194, 122, 0.2);
+}
+
+body.theme-nightcare .subtab-bar {
+  padding: 6px;
+  border-radius: 14px;
+}
+
+body.theme-nightcare .search-input,
+body.theme-nightcare input[type="text"],
+body.theme-nightcare input[type="password"],
+body.theme-nightcare input[type="search"],
+body.theme-nightcare select {
+  background: #14110d;
+  color: #f3e5cf;
+  border: 1px solid rgba(245, 194, 122, 0.3);
+}
+
+body.theme-nightcare .search-input::placeholder {
+  color: #8f7b5e;
+}
+
+body.theme-nightcare .search-input:focus,
+body.theme-nightcare select:focus {
+  border-color: #e6a84c;
+  box-shadow: 0 0 0 3px rgba(217, 138, 43, 0.22);
+}
+
+body.theme-nightcare input[type="range"]::-webkit-slider-thumb {
+  background: #e6a84c;
+  border-color: #14110d;
+}
+
+body.theme-nightcare input[type="range"]::-moz-range-thumb {
+  background: #e6a84c;
+  border-color: #14110d;
+}
+
+/* Status-Pills, Callouts & Quiz/Arcade Optionen */
+body.theme-nightcare .status-pill.status-neutral,
+body.theme-nightcare .stat-badge,
+body.theme-nightcare .class-pill,
+body.theme-nightcare .exp-badge,
+body.theme-nightcare .hud-pill,
+body.theme-nightcare .rule-pill {
+  background: #282118;
+  color: #ead8bc;
+  border: 1px solid rgba(245, 194, 122, 0.24);
+}
+
+body.theme-nightcare .status-pill.status-good {
+  background: rgba(124, 168, 105, 0.2);
+  color: #a9d197;
+  border: 1px solid rgba(124, 168, 105, 0.45);
+}
+
+body.theme-nightcare .status-pill.status-warn {
+  background: rgba(212, 114, 106, 0.2);
+  color: #f0a8a1;
+  border: 1px solid rgba(212, 114, 106, 0.48);
+}
+
+body.theme-nightcare .callout-info,
+body.theme-nightcare .callout-science {
+  background: rgba(217, 138, 43, 0.12);
+  border-color: rgba(230, 168, 76, 0.36);
+  color: #f2e2c8;
+}
+
+body.theme-nightcare .callout-warn {
+  background: rgba(212, 114, 106, 0.14);
+  border-color: rgba(212, 114, 106, 0.42);
+  color: #f5d3cf;
+}
+
+body.theme-nightcare .quiz-option-btn,
+body.theme-nightcare .option-btn,
+body.theme-nightcare .finaltest-option-btn,
+body.theme-nightcare .choice-check-card,
+body.theme-nightcare .myth-row,
+body.theme-nightcare .keypad-btn,
+body.theme-nightcare .lightpath-slot,
+body.theme-nightcare .illusion-opt-btn {
+  background: #251e16;
+  color: #f3e5cf;
+  border-color: rgba(245, 194, 122, 0.24);
+}
+
+body.theme-nightcare .quiz-option-btn:hover:not(:disabled),
+body.theme-nightcare .option-btn:hover:not(:disabled),
+body.theme-nightcare .finaltest-option-btn:hover:not(:disabled),
+body.theme-nightcare .choice-check-card:hover:not(:disabled),
+body.theme-nightcare .keypad-btn:hover,
+body.theme-nightcare .illusion-opt-btn:hover:not(:disabled) {
+  background: #33291e;
+  border-color: #e6a84c;
+  color: #fff5e4;
+}
+
+body.theme-nightcare .quiz-option-btn.is-correct,
+body.theme-nightcare .option-btn.is-correct,
+body.theme-nightcare .finaltest-option-btn.is-selected,
+body.theme-nightcare .choice-check-card.is-checked,
+body.theme-nightcare .myth-row.is-right,
+body.theme-nightcare .lightpath-slot.is-filled,
+body.theme-nightcare .illusion-opt-btn.is-correct {
+  background: rgba(124, 168, 105, 0.2);
+  border-color: #88b675;
+  color: #e5f3de;
+}
+
+body.theme-nightcare .quiz-option-btn.is-wrong,
+body.theme-nightcare .option-btn.is-wrong,
+body.theme-nightcare .myth-row.is-wrong,
+body.theme-nightcare .illusion-opt-btn.is-wrong {
+  background: rgba(212, 114, 106, 0.2);
+  border-color: #d4726a;
+  color: #fbe1de;
+}
+
+body.theme-nightcare .check-box,
+body.theme-nightcare .lightpath-slot .slot-num {
+  background: #17130e;
+  border-color: rgba(245, 194, 122, 0.35);
+  color: #e6a84c;
+}
+
+body.theme-nightcare .choice-check-card.is-checked .check-box,
+body.theme-nightcare .lightpath-slot.is-filled .slot-num {
+  background: #7ca869;
+  border-color: #7ca869;
+  color: #14110d;
+}
+
+body.theme-nightcare .keypad-btn.is-submit {
+  background: #c87a1e;
+  border-color: #e6a84c;
+  color: #14110d;
+}
+
+body.theme-nightcare .keypad-btn.is-clear {
+  background: rgba(212, 114, 106, 0.22);
+  border-color: #d4726a;
+  color: #f6c2bd;
+}
+
+body.theme-nightcare .clinic-patient-card,
+body.theme-nightcare .protection-checklist,
+body.theme-nightcare .eye3d-controls,
+body.theme-nightcare .illusion-summary-box,
+body.theme-nightcare .escape-hud,
+body.theme-nightcare .finaltest-domain-box,
+body.theme-nightcare .finaltest-order-box,
+body.theme-nightcare .finaltest-review-item {
+  background: #231d15;
+  border-color: rgba(245, 194, 122, 0.28);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .patient-name,
+body.theme-nightcare .protection-checklist h3 {
+  color: #f4b760;
+}
+
+body.theme-nightcare .patient-quote,
+body.theme-nightcare .protection-checklist ul,
+body.theme-nightcare .finaltest-domain-box span,
+body.theme-nightcare .finaltest-review-ans {
+  color: #d6c2a3;
+}
+
+/* Bestenlisten, Abzeichen & Tabellen */
+body.theme-nightcare .hs-row {
+  background: #241e16;
+  border-color: rgba(245, 194, 122, 0.18);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .hs-row.is-first {
+  background: rgba(217, 138, 43, 0.2);
+  border-color: #e6a84c;
+  color: #fff4df;
+}
+
+body.theme-nightcare .hs-card.is-total-board {
+  background: linear-gradient(135deg, rgba(217, 138, 43, 0.16), #1e1913);
+  border-color: rgba(230, 168, 76, 0.5);
+}
+
+body.theme-nightcare .badge-card.is-unlocked {
+  background: linear-gradient(135deg, #1e1913 0%, rgba(124, 168, 105, 0.18) 100%);
+  border-color: rgba(124, 168, 105, 0.55);
+}
+
+body.theme-nightcare .badge-card.is-unlocked .badge-icon-circle {
+  background: rgba(124, 168, 105, 0.22);
+}
+
+body.theme-nightcare .badge-xp-tag {
+  background: rgba(230, 168, 76, 0.2);
+  color: #f4b760;
+}
+
+body.theme-nightcare .study-table th {
+  background: rgba(217, 138, 43, 0.16);
+  color: #f4b760;
+  border-bottom-color: rgba(230, 168, 76, 0.3);
+}
+
+body.theme-nightcare .study-table td {
+  border-bottom-color: rgba(245, 194, 122, 0.12);
+  color: #ead8bc;
+}
+
+body.theme-nightcare .teacher-detail-row td {
+  background: #17130e;
+}
+
+body.theme-nightcare .time-chip,
+body.theme-nightcare .visit-step-pill,
+body.theme-nightcare .quota-metric-box {
+  background: #251e16;
+  border-color: rgba(245, 194, 122, 0.24);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .time-chip-bar,
+body.theme-nightcare .analytics-bar-track,
+body.theme-nightcare .mini-progress-track,
+body.theme-nightcare .xp-bar-track,
+body.theme-nightcare .stat-bar-track {
+  background: rgba(245, 194, 122, 0.14);
+}
+
+body.theme-nightcare .time-chip-bar-fill,
+body.theme-nightcare .analytics-bar-fill {
+  background: linear-gradient(90deg, #c87a1e, #e6a84c, #7ca869);
+}
+
+/* Physiologische Seh- & Farbtest-Flächen (blendarm, bei Farbtafeln exakt neutralweiß) */
+body.theme-nightcare .svg-stage,
+body.theme-nightcare .blindspot-arena,
+body.theme-nightcare .vision-sim-scene,
+body.theme-nightcare .eyetest-board,
+body.theme-nightcare .illusion-svg-box {
+  background: #f4ead8;
+  color: #1c1610;
+  border: 1.5px solid rgba(230, 168, 76, 0.48);
+}
+
+body.theme-nightcare .afterimage-arena,
+body.theme-nightcare .afterimage-stimulus,
+body.theme-nightcare .afterimage-blank,
+body.theme-nightcare #colorplate-canvas {
+  background: #ffffff;
+  color: #0f172a;
+  filter: none !important;
+}
+
+body.theme-nightcare .afterimage-timer-bar {
+  background: #231d15;
+  border-top: 1px solid rgba(245, 194, 122, 0.24);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .colorplate-notice,
+body.theme-nightcare .eyetest-distance-box,
+body.theme-nightcare .eyetest-result-tile {
+  background: #261f17;
+  border-color: rgba(245, 194, 122, 0.28);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .eyetest-distance-box strong,
+body.theme-nightcare .eyetest-result-tile strong,
+body.theme-nightcare .colorplate-summary-grid .eyetest-result-tile strong {
+  color: #f4b760;
+}
+
+body.theme-nightcare .colorplate-step-btn,
+body.theme-nightcare .colorplate-stage .btn-secondary {
+  background: #2d241b;
+  color: #f3e5cf;
+  border-color: rgba(245, 194, 122, 0.34);
+}
+
+body.theme-nightcare .colorplate-step-btn.is-active-plate {
+  background: #c87a1e;
+  color: #14110d;
+  border-color: #e6a84c;
+}
+
+body.theme-nightcare .colorplate-disclaimer {
+  color: #cfb997;
+}
+
+/* Escape Room Multimedia (Augenschonender Nachtmodus) */
+body.theme-nightcare .room-node {
+  background: #241e16;
+  border-color: rgba(245, 194, 122, 0.26);
+  color: #dec9a8;
+}
+
+body.theme-nightcare .room-node.is-active {
+  background: rgba(217, 138, 43, 0.22);
+  border-color: #e6a84c;
+  color: #fff4df;
+}
+
+body.theme-nightcare .room-node.is-solved {
+  background: rgba(124, 168, 105, 0.2);
+  border-color: #7ca869;
+  color: #d7ecd0;
+}
+
+body.theme-nightcare .escape-search-scene,
+body.theme-nightcare .bluelight-sim,
+body.theme-nightcare .traffic-audio-box,
+body.theme-nightcare .science-dossier,
+body.theme-nightcare .dossier-card {
+  background: #1e1913;
+  border-color: rgba(245, 194, 122, 0.28);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .morse-console {
+  background: #120f0b;
+  border-color: #e6a84c;
+}
+
+body.theme-nightcare .escape-clue-pill {
+  background: #272017;
+  border-color: rgba(245, 194, 122, 0.26);
+  color: #ead8bc;
+}
+
+body.theme-nightcare .escape-clue-pill.is-found {
+  background: rgba(124, 168, 105, 0.22);
+  border-color: #7ca869;
+  color: #e1f2d9;
+}
+
+body.theme-nightcare .mini-stat-strip {
+  background: #292117;
+  border-color: rgba(230, 168, 76, 0.4);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .spotted-tag {
+  background: rgba(124, 168, 105, 0.24);
+  color: #b7dda7;
+}
+
+body.theme-nightcare .spotted-tag.is-pending {
+  background: rgba(245, 194, 122, 0.14);
+  color: #d6c2a3;
+}
+
+body.theme-nightcare .dossier-link-chip {
+  background: #292117;
+  border-color: rgba(230, 168, 76, 0.38);
+  color: #f4b760;
+}
+
+body.theme-nightcare .dossier-link-chip:hover {
+  background: rgba(217, 138, 43, 0.24);
+  border-color: #f4b760;
+  color: #fff4df;
+}
+
+body.theme-nightcare .dossier-teaser-btn {
+  background: linear-gradient(135deg, #251e16 0%, #1d1711 100%);
+  border-color: rgba(230, 168, 76, 0.45);
+  color: #f3e5cf;
+}
+
+body.theme-nightcare .dossier-teaser-btn:hover {
+  border-color: #f4b760;
+}
+
+body.theme-nightcare .dossier-teaser-icon {
+  background: rgba(217, 138, 43, 0.22);
+}
+
+body.theme-nightcare .dossier-teaser-eyebrow {
+  color: #e6a84c;
+}
+
+body.theme-nightcare .dossier-teaser-question {
+  color: #f7ebd7;
+}
+
+body.theme-nightcare .dossier-teaser-cta {
+  background: #c87a1e;
+  color: #16110c;
+}
+
+body.theme-nightcare .dossier-teaser-btn.is-open .dossier-teaser-cta {
+  background: #2c241b;
+  color: #d6c2a3;
+  border-color: rgba(245, 194, 122, 0.28);
+}
+
+/* Modal & Footer */
+body.theme-nightcare .egg-modal {
+  background: #1e1913;
+  color: #f3e5cf;
+  border: 1px solid rgba(230, 168, 76, 0.4);
+}
+
+body.theme-nightcare .egg-modal-header,
+body.theme-nightcare .footer-teacher-row {
+  border-color: rgba(245, 194, 122, 0.2);
+}
+
+body.theme-nightcare .egg-clue-item {
+  background: #261f17;
+  border-color: rgba(245, 194, 122, 0.22);
+}
+
+body.theme-nightcare .site-footer {
+  background: rgba(18, 14, 10, 0.94);
+  border-top: 1px solid rgba(245, 194, 122, 0.24);
+  color: #ceb999;
+}
+
+@media (min-width: 1024px) and (max-width: 1240px) {
+  body.theme-nightcare .main-nav {
+    gap: 3px;
+    justify-content: space-between;
+  }
+  body.theme-nightcare .nav-btn {
+    flex: 0 1 auto;
+    font-size: 0.74rem;
+    padding: 6px 6px;
+    gap: 3px;
+    min-height: 38px;
+  }
+}
+
+@media print {
+  body.theme-nightcare,
+  body.theme-nightcare .card,
+  body.theme-nightcare .teacher-detail-row td,
+  body.theme-nightcare .time-chip,
+  body.theme-nightcare .visit-step-pill,
+  body.theme-nightcare .study-table th,
+  body.theme-nightcare .study-table td {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

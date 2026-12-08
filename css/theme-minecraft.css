@@ -1,0 +1,439 @@
+/* ==========================================================================
+   SehLabor V5 — Minecraft Blockwelt Edition (Klötzeliges Voxel & Pixel-GUI)
+   Vollständig gekapselt unter body.theme-minecraft, damit V1–V4 & V6 unangetastet bleiben.
+   ========================================================================== */
+
+body.theme-minecraft {
+  --bg: #26201a;
+  --surface: #ece6d9;
+  --surface-soft: #dcd3c1;
+  --border: #7a6b57;
+  --border-strong: #231d17;
+
+  --ink: #1d1915;
+  --ink-secondary: #3f362c;
+  --ink-muted: #615445;
+
+  --primary: #4e9a2b;
+  --primary-hover: #5cb534;
+  --primary-soft: rgba(78, 154, 43, 0.16);
+  --primary-ring: rgba(78, 154, 43, 0.32);
+
+  --accent-amber: #d98218;
+  --accent-amber-soft: rgba(217, 130, 24, 0.18);
+  --accent-emerald: #2ea043;
+  --accent-emerald-soft: rgba(46, 160, 67, 0.18);
+  --accent-rose: #c93b3b;
+  --accent-rose-soft: rgba(201, 59, 59, 0.16);
+  --accent-indigo: #0ea5e9;
+  --accent-indigo-soft: rgba(14, 165, 233, 0.16);
+
+  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-sans: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  /* Blockiges Pixel-Stein- & Eichenholz-Muster */
+  background-color: #26201a;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 50%, transparent 50%),
+    linear-gradient(rgba(0, 0, 0, 0.18) 50%, transparent 50%);
+  background-size: 24px 24px;
+}
+
+/* Alle UI-Blöcke konsequent kantig (0px Radius) */
+body.theme-minecraft .card,
+body.theme-minecraft .btn,
+body.theme-minecraft .nav-btn,
+body.theme-minecraft .subtab-btn,
+body.theme-minecraft .seg-btn,
+body.theme-minecraft .mode-btn,
+body.theme-minecraft .chip,
+body.theme-minecraft .part-pill,
+body.theme-minecraft .badge-card,
+body.theme-minecraft .metric-box,
+body.theme-minecraft .glossary-card,
+body.theme-minecraft .lobby-mission-card,
+body.theme-minecraft .lobby-auth-card,
+body.theme-minecraft .lobby-hero,
+body.theme-minecraft .callout,
+body.theme-minecraft .rule-pill,
+body.theme-minecraft .status-pill,
+body.theme-minecraft .hud-pill,
+body.theme-minecraft .topic-figure-card,
+body.theme-minecraft .topic-zoom-pill,
+body.theme-minecraft .dossier-teaser-btn,
+body.theme-minecraft .dossier-teaser-icon,
+body.theme-minecraft .dossier-teaser-cta,
+body.theme-minecraft .dossier-card,
+body.theme-minecraft .dossier-link-chip,
+body.theme-minecraft .room-node,
+body.theme-minecraft .code-digit,
+body.theme-minecraft .escape-clue-pill,
+body.theme-minecraft .quiz-option-btn,
+body.theme-minecraft .option-btn,
+body.theme-minecraft .finaltest-option-btn,
+body.theme-minecraft .choice-check-card,
+body.theme-minecraft .check-box,
+body.theme-minecraft .keypad-btn,
+body.theme-minecraft .lightpath-slot,
+body.theme-minecraft .hs-row,
+body.theme-minecraft .egg-modal,
+body.theme-minecraft .egg-clue-item,
+body.theme-minecraft .egg-btn,
+body.theme-minecraft .player-chip,
+body.theme-minecraft .icon-btn,
+body.theme-minecraft .xp-pill,
+body.theme-minecraft .progress-pill,
+body.theme-minecraft .header-verse-card,
+body.theme-minecraft .bible-verse-refresh-btn,
+body.theme-minecraft .main-nav,
+body.theme-minecraft .subtab-bar,
+body.theme-minecraft .mode-switcher,
+body.theme-minecraft .segmented-row,
+body.theme-minecraft .search-input,
+body.theme-minecraft select,
+body.theme-minecraft input,
+body.theme-minecraft .illusion-opt-btn,
+body.theme-minecraft .illusion-summary-box,
+body.theme-minecraft .eye3d-controls {
+  border-radius: 0 !important;
+}
+
+/* Header als Grasblock-Kante auf Eichenholz/Erde */
+body.theme-minecraft .site-header {
+  background:
+    linear-gradient(180deg, #5d9b37 0%, #4e892a 8px, #68462b 8px, #51351f 100%);
+  border-bottom: 4px solid #18120c;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.38);
+  color: #fff7e6;
+}
+
+body.theme-minecraft .brand-mark {
+  background: #22d3ee;
+  color: #0f172a;
+  border: 3px solid #18120c;
+  box-shadow: inset 2px 2px 0 #a5f3fc, inset -2px -2px 0 #0891b2;
+}
+
+body.theme-minecraft h1,
+body.theme-minecraft h2,
+body.theme-minecraft .brand-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+body.theme-minecraft .brand-name {
+  color: #fff7e6;
+  text-shadow: 2px 2px 0 #18120c;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.theme-minecraft .brand-sub {
+  color: #e6d7bd;
+}
+
+body.theme-minecraft .v5-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #55a630;
+  color: #ffffff;
+  border: 2px solid #18120c;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #316918;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  vertical-align: middle;
+  text-shadow: none;
+}
+
+body.theme-minecraft .header-verse-card {
+  background: rgba(28, 22, 16, 0.92);
+  border: 2px solid #18120c;
+  border-left: 4px solid #80ff20;
+  color: #f8f0df;
+}
+
+body.theme-minecraft .header-verse-card .bible-verse-icon {
+  background: #3a2d20;
+  border: 2px solid #18120c;
+}
+
+body.theme-minecraft .header-verse-card .bible-verse-quote {
+  color: #fff7e6;
+}
+
+body.theme-minecraft .header-verse-card .bible-verse-ref {
+  color: #fde047;
+}
+
+body.theme-minecraft .header-verse-card .bible-verse-refresh-btn {
+  background: #b8b8b8;
+  color: #1d1915;
+  border: 2px solid #18120c;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #6c6c6c;
+}
+
+body.theme-minecraft .player-chip,
+body.theme-minecraft .icon-btn,
+body.theme-minecraft .progress-pill {
+  background: #c6c6c6;
+  color: #1d1915;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #6e6e6e;
+}
+
+body.theme-minecraft .xp-pill {
+  background: #1a2810;
+  color: #80ff20;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 #3f6a1e;
+}
+
+body.theme-minecraft .xp-pill .progress-label {
+  color: #bbf7d0;
+}
+
+body.theme-minecraft .xp-pill .progress-value {
+  color: #80ff20;
+}
+
+body.theme-minecraft .main-nav {
+  background: #382e24;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.theme-minecraft .nav-btn {
+  color: #f5ebd8;
+  border: 2px solid transparent;
+  font-weight: 700;
+}
+
+body.theme-minecraft .nav-btn:hover {
+  background: #534436;
+  border-color: #18120c;
+  color: #ffffff;
+}
+
+body.theme-minecraft .nav-btn.is-active {
+  background: #55a630;
+  color: #ffffff;
+  border: 2px solid #18120c;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #2d6214;
+}
+
+/* Inventar-Karten im klassischen Minecraft-GUI-Stil */
+body.theme-minecraft .section-header h1,
+body.theme-minecraft .section-header h2,
+body.theme-minecraft .study-section > h2,
+body.theme-minecraft .glossary-header > h2 {
+  color: #fff7e6;
+  text-shadow: 3px 3px 0 #18120c;
+}
+
+body.theme-minecraft .section-header .eyebrow {
+  color: #80ff20;
+}
+
+body.theme-minecraft .section-header .section-lead {
+  color: #e6d7bd;
+}
+
+body.theme-minecraft .card h1,
+body.theme-minecraft .card h2,
+body.theme-minecraft .card h3 {
+  color: #1d1915;
+  text-shadow: none;
+}
+
+body.theme-minecraft .card .eyebrow {
+  color: #4e9a2b;
+}
+
+body.theme-minecraft .card,
+body.theme-minecraft .topic-figure-card,
+body.theme-minecraft .lobby-auth-card,
+body.theme-minecraft .badge-card,
+body.theme-minecraft .metric-box,
+body.theme-minecraft .glossary-card,
+body.theme-minecraft .escape-station-card,
+body.theme-minecraft .escape-hub-card {
+  background: #ece6d9;
+  color: #1d1915;
+  border: 3px solid #1d1712;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #b8ae9c, 4px 4px 0 #14100c;
+}
+
+body.theme-minecraft .lobby-hero {
+  background:
+    linear-gradient(135deg, #f3ede0 0%, #dfe9d4 100%);
+  border: 3px solid #1d1712;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #b4c2a6, 4px 4px 0 #14100c;
+}
+
+body.theme-minecraft .card .muted-note,
+body.theme-minecraft .card .section-lead,
+body.theme-minecraft .topic-figure-caption p {
+  color: #463c31;
+}
+
+body.theme-minecraft .topic-figure-btn {
+  border-bottom: 3px solid #1d1712;
+}
+
+body.theme-minecraft .topic-figure-btn img {
+  image-rendering: auto;
+}
+
+/* Klötzelige 3D-Pixel-Buttons */
+body.theme-minecraft .btn-primary {
+  background: #55a630;
+  color: #ffffff;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #2d6214, 2px 2px 0 #18120c;
+  font-weight: 800;
+}
+
+body.theme-minecraft .btn-primary:hover {
+  background: #61bc38;
+}
+
+body.theme-minecraft .btn-secondary,
+body.theme-minecraft .btn-ghost {
+  background: #c6c6c6;
+  color: #1d1915;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #6e6e6e;
+  font-weight: 700;
+}
+
+body.theme-minecraft .btn-secondary:hover,
+body.theme-minecraft .btn-ghost:hover {
+  background: #d8d8d8;
+}
+
+body.theme-minecraft .subtab-bar,
+body.theme-minecraft .mode-switcher,
+body.theme-minecraft .segmented-row {
+  background: #3a3026;
+  border: 3px solid #18120c;
+  padding: 6px;
+}
+
+body.theme-minecraft .subtab-btn,
+body.theme-minecraft .mode-btn,
+body.theme-minecraft .seg-btn,
+body.theme-minecraft .chip,
+body.theme-minecraft .part-pill {
+  background: #c6c6c6;
+  color: #1d1915;
+  border: 2px solid #18120c;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #707070;
+}
+
+body.theme-minecraft .subtab-btn.is-active,
+body.theme-minecraft .mode-btn.is-active,
+body.theme-minecraft .seg-btn.is-active,
+body.theme-minecraft .chip.is-active,
+body.theme-minecraft .part-pill.is-active {
+  background: #55a630;
+  color: #ffffff;
+  border-color: #18120c;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #2d6214;
+}
+
+/* Escape Room Teaser-Button & Stationen im Blockwelt-Look */
+body.theme-minecraft .dossier-teaser-btn {
+  background: #ece6d9;
+  color: #1d1915;
+  border: 3px solid #1d1712;
+  box-shadow: inset 3px 3px 0 #ffffff, inset -3px -3px 0 #b8ae9c, 4px 4px 0 #14100c;
+}
+
+body.theme-minecraft .dossier-teaser-btn:hover {
+  background: #f5efe2;
+}
+
+body.theme-minecraft .dossier-teaser-icon {
+  background: #55a630;
+  color: #ffffff;
+  border: 2px solid #18120c;
+}
+
+body.theme-minecraft .dossier-teaser-eyebrow {
+  color: #2d6214;
+}
+
+body.theme-minecraft .dossier-teaser-question {
+  color: #1d1915;
+}
+
+body.theme-minecraft .dossier-teaser-cta {
+  background: #55a630;
+  color: #ffffff;
+  border: 2px solid #18120c;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #2d6214;
+}
+
+body.theme-minecraft .dossier-teaser-btn.is-open .dossier-teaser-cta {
+  background: #c6c6c6;
+  color: #1d1915;
+}
+
+body.theme-minecraft .room-node {
+  background: #c6c6c6;
+  color: #1d1915;
+  border: 2.5px solid #18120c;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #707070;
+}
+
+body.theme-minecraft .room-node.is-active {
+  background: #55a630;
+  color: #ffffff;
+  box-shadow: inset 2px 2px 0 #80ed4f, inset -2px -2px 0 #2d6214;
+}
+
+body.theme-minecraft .room-node.is-solved {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #18120c;
+}
+
+body.theme-minecraft .site-footer {
+  background: #1b1611;
+  border-top: 4px solid #4e9a2b;
+  color: #e6d7bd;
+}
+
+body.theme-minecraft .footer-teacher-row {
+  border-top-color: #3a3026;
+}
+
+@media (min-width: 1024px) and (max-width: 1240px) {
+  body.theme-minecraft .main-nav {
+    gap: 3px;
+    justify-content: space-between;
+  }
+  body.theme-minecraft .nav-btn {
+    flex: 0 1 auto;
+    font-size: 0.72rem;
+    padding: 6px 5px;
+    gap: 3px;
+    min-height: 38px;
+  }
+}
+
+@media print {
+  body.theme-minecraft,
+  body.theme-minecraft .card,
+  body.theme-minecraft .section-header h1 {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

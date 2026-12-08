@@ -10,12 +10,14 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>SehLabor V3 (Vault-Tec Fallout Edition) — Auge, Ohr &amp; Sinnesschutz | Biologie Klasse 8</title>
+  <meta name="theme-color" content="#0e7490" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="images/pwa-icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de46" />
-  <link rel="stylesheet" href="css/theme-fallout.css?v=de46" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" />
+  <link rel="stylesheet" href="css/styles.css?v=de47" />
+  <link rel="stylesheet" href="css/theme-fallout.css?v=de47" />
 </head>
 
 <body class="theme-fallout">
@@ -25,8 +27,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-top-row">
-        <a class="brand brand-home-link" id="header-brand-home" href="#tab-lobby" title="Zur Lobby wechseln"
-          aria-label="SehLabor – Zur Lobby wechseln">
+        <a class="brand brand-home-link" id="header-brand-home" href="#tab-lobby" title="Zur Lobby wechseln" aria-label="SehLabor – Zur Lobby wechseln">
           <div class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
               <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z"
@@ -37,21 +38,18 @@
             </svg>
           </div>
           <div>
-            <span class="brand-name">SehLabor <span class="v3-badge">VAULT-TEC V3</span></span>
+            <span class="brand-name">SehLabor</span>
             <span class="brand-sub">Biologie Klasse 8 · Auge, Ohr &amp; Sinnesschutz</span>
           </div>
         </a>
 
-        <aside id="header-bible-verse" class="bible-verse-card header-verse-card" data-verse-tab="lobby"
-          aria-label="Ermutigende Bibelstelle">
+        <aside id="header-bible-verse" class="bible-verse-card header-verse-card" data-verse-tab="lobby" aria-label="Ermutigende Bibelstelle">
           <span class="bible-verse-icon" aria-hidden="true">✨</span>
           <div class="bible-verse-body">
-            <span class="bible-verse-quote">„Ich danke dir dafür, dass ich wunderbar gemacht bin; wunderbar sind deine
-              Werke; das erkennt meine Seele.“</span>
+            <span class="bible-verse-quote">„Ich danke dir dafür, dass ich wunderbar gemacht bin; wunderbar sind deine Werke; das erkennt meine Seele.“</span>
             <cite class="bible-verse-ref">— Psalm 139,14</cite>
           </div>
-          <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden"
-            aria-label="Neuen Bibelvers laden">↻</button>
+          <button type="button" class="bible-verse-refresh-btn no-print" title="Neuen Bibelvers laden" aria-label="Neuen Bibelvers laden">↻</button>
         </aside>
 
         <div class="header-actions">
@@ -60,8 +58,7 @@
             <span id="header-player-name">Anmelden</span>
           </button>
 
-          <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten"
-            title="Ton umschalten">🔊</button>
+          <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
 
           <button class="xp-pill" id="xp-rank-pill" type="button" title="Rang, EP, Online-Bestenlisten &amp; Abzeichen öffnen" aria-label="Rekorde, Rang und Bestenlisten öffnen">
             <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
@@ -76,8 +73,7 @@
               <svg viewBox="0 0 36 36" width="30" height="30">
                 <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5" />
                 <circle id="progress-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0E7490" stroke-width="3.5"
-                  stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96"
-                  transform="rotate(-90 18 18)" />
+                  stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
               </svg>
             </div>
             <div class="progress-meta">
@@ -129,6 +125,10 @@
     </div>
   </header>
 
+  <div id="offline-status-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    📡 <strong>Offline-Modus aktiv:</strong> Alle Lernmodule, Bilder &amp; Spiele laufen lokal weiter. Dein Lernstand wird synchronisiert, sobald wieder Internet da ist.
+  </div>
+
   <main id="main-content" class="main-container">
     <!-- =================================================================
          BEREICH 0: START-LOBBY (NAME, PIN & MISSIONS-ÜBERSICHT)
@@ -170,8 +170,6 @@
           <button class="mode-btn is-active" id="mode-explore-btn" data-anatomy-mode="explore">Erkunden</button>
           <button class="mode-btn" id="mode-3d-btn" data-anatomy-mode="explore3d">🧊 3D-Augapfel</button>
           <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Zuordnungs-Übung</button>
-          <button type="button" class="mode-btn mode-fullscreen-btn" id="explore-fullscreen-btn" aria-pressed="false"
-            title="Vollbildmodus ein- oder ausschalten">⛶ Vollbild</button>
         </div>
       </div>
 
@@ -529,9 +527,7 @@
           <span class="eyebrow">Teil 3 · Eigene Beobachtungen</span>
           <h1 id="exp-heading">Biologische Selbstversuche am eigenen Auge</h1>
           <p class="section-lead">
-            Wähle oben einen der <strong>vier interaktiven Selbstversuche</strong> aus: Weise deinen <strong>Blinden
-              Fleck</strong> nach, beobachte ein <strong>Farb-Nachbild</strong>, prüfe <strong>Sehschärfe &amp;
-              Farbsehen</strong> oder knacke das Rätsel-Labor zu <strong>optischen Täuschungen</strong>.
+            Wähle oben einen der <strong>vier interaktiven Selbstversuche</strong> aus: Weise deinen <strong>Blinden Fleck</strong> nach, beobachte ein <strong>Farb-Nachbild</strong>, prüfe <strong>Sehschärfe &amp; Farbsehen</strong> oder knacke das Rätsel-Labor zu <strong>optischen Täuschungen</strong>.
           </p>
         </div>
       </div>
@@ -665,30 +661,20 @@
               <span class="exp-badge">Selbstversuch 3 · Sehschärfe (Standard-iPad 1 m) &amp; Farbsehtest</span>
               <h2>Klassischer Sehtest &amp; Farbseh-Tafeln</h2>
             </div>
-            <button class="btn btn-secondary btn-sm" id="exp-eyetest-done-btn" type="button">Als durchgeführt markieren
-              ✓</button>
+            <button class="btn btn-secondary btn-sm" id="exp-eyetest-done-btn" type="button">Als durchgeführt markieren ✓</button>
           </div>
 
           <ol class="exp-steps">
-            <li>Eine Partnerin oder ein Partner hält das <strong>Standard-iPad senkrecht genau 1,0 m</strong> entfernt
-              in Augenhöhe (bei hellem Tages- bzw. Raumlicht).</li>
-            <li>Decke ein Auge locker mit der flachen Handfläche ab – <strong>nicht auf das Auge drücken</strong>
-              (Brille oder Kontaktlinsen bitte aufbehalten).</li>
-            <li>Lies die Zeichen auf der Sehtafel von oben nach unten vor oder nutze den
-              <strong>Partner-Einzeltest</strong> für rechtes und linkes Auge getrennt.
-            </li>
-            <li>Wechsle im Testmodus zu <strong>„🎨 Farbsehtest (Bildkarten)“</strong>, um mit 6 pseudoisochromatischen
-              Farbtafeln dein Farbsehen (Rot-Grün &amp; Blau-Gelb) zu prüfen.</li>
+            <li>Eine Partnerin oder ein Partner hält das <strong>Standard-iPad senkrecht genau 1,0 m</strong> entfernt in Augenhöhe (bei hellem Tages- bzw. Raumlicht).</li>
+            <li>Decke ein Auge locker mit der flachen Handfläche ab – <strong>nicht auf das Auge drücken</strong> (Brille oder Kontaktlinsen bitte aufbehalten).</li>
+            <li>Lies die Zeichen auf der Sehtafel von oben nach unten vor oder nutze den <strong>Partner-Einzeltest</strong> für rechtes und linkes Auge getrennt.</li>
+            <li>Wechsle im Testmodus zu <strong>„🎨 Farbsehtest (Bildkarten)“</strong>, um mit 6 pseudoisochromatischen Farbtafeln dein Farbsehen (Rot-Grün &amp; Blau-Gelb) zu prüfen.</li>
           </ol>
 
           <div id="eyetest-root"></div>
 
           <div class="callout callout-science">
-            <strong>Biologische Auswertung &amp; Hinweis:</strong> Normale Sehschärfe (<strong>Visus 1,00 = 100
-              %</strong>) bedeutet, dass ein Detail unter einem <strong>Sehwinkel von 1 Bogenminute (1&prime;)</strong>
-            – bei 1 m Abstand entspricht ein ganzes Normzeichen genau <strong>1,45 mm</strong> Höhe – noch getrennt
-            aufgelöst wird. Möglich ist das nur im <strong>Gelben Fleck (Fovea centralis)</strong>, wo die Zapfen extrem
-            dicht sitzen. <em>Hinweis: Dieser Schulversuch ersetzt keine ärztliche oder optometrische Augenprüfung.</em>
+            <strong>Biologische Auswertung &amp; Hinweis:</strong> Normale Sehschärfe (<strong>Visus 1,00 = 100 %</strong>) bedeutet, dass ein Detail unter einem <strong>Sehwinkel von 1 Bogenminute (1&prime;)</strong> – bei 1 m Abstand entspricht ein ganzes Normzeichen genau <strong>1,45 mm</strong> Höhe – noch getrennt aufgelöst wird. Möglich ist das nur im <strong>Gelben Fleck (Fovea centralis)</strong>, wo die Zapfen extrem dicht sitzen. <em>Hinweis: Dieser Schulversuch ersetzt keine ärztliche oder optometrische Augenprüfung.</em>
           </div>
         </article>
 
@@ -699,22 +685,17 @@
               <span class="exp-badge">Selbstversuch 4 · Wahrnehmung &amp; Gehirn</span>
               <h2>Rätsel-Labor: Optische Täuschungen</h2>
             </div>
-            <button class="btn btn-secondary btn-sm" id="exp-illusions-done-btn" type="button">Als durchgeführt
-              markieren ✓</button>
+            <button class="btn btn-secondary btn-sm" id="exp-illusions-done-btn" type="button">Als durchgeführt markieren ✓</button>
           </div>
 
           <p class="section-lead" style="margin-bottom: 12px;">
-            Unsere Augen nehmen nur Helligkeit und Farben wahr – erst das <strong>Gehirn</strong> deutet Abstände,
-            Kanten und Größen. Löse alle <strong>5 optischen Rätsel</strong> und prüfe jedes Motiv mit dem
-            <strong>Live-Beweis</strong>!
+            Unsere Augen nehmen nur Helligkeit und Farben wahr – erst das <strong>Gehirn</strong> deutet Abstände, Kanten und Größen. Löse alle <strong>5 optischen Rätsel</strong> und prüfe jedes Motiv mit dem <strong>Live-Beweis</strong>!
           </p>
 
           <div id="illusions-root"></div>
 
           <div class="callout callout-science">
-            <strong>Biologische Auswertung:</strong> Optische Täuschungen zeigen keinen ‚Fehler‘ des Auges, sondern wie
-            schlau und blitzschnell unsere <strong>Sehrinde</strong> Reize nach Erfahrungsmustern interpretiert (z. B.
-            räumliche Tiefe bei Müller-Lyer, Größenkontrast bei Ebbinghaus oder laterale Hemmung im Hermann-Gitter).
+            <strong>Biologische Auswertung:</strong> Optische Täuschungen zeigen keinen ‚Fehler‘ des Auges, sondern wie schlau und blitzschnell unsere <strong>Sehrinde</strong> Reize nach Erfahrungsmustern interpretiert (z. B. räumliche Tiefe bei Müller-Lyer, Größenkontrast bei Ebbinghaus oder laterale Hemmung im Hermann-Gitter).
           </div>
         </article>
       </div>
@@ -767,8 +748,7 @@
           <span class="eyebrow">Teil 4A · Biologie Klasse 8 Gymnasium Sachsen</span>
           <h1 id="escape-heading">Escape Room: Schutz von Auge &amp; Ohr</h1>
           <p class="section-lead">
-            Schütze deine Sinnesorgane vor Smartphones, lauten Kopfhörern, Laserpointern, UV-Strahlung und Gefahren im
-            Straßenverkehr – knacke alle 5 Stationen!
+            Schütze deine Sinnesorgane vor Smartphones, lauten Kopfhörern, Laserpointern, UV-Strahlung und Gefahren im Straßenverkehr – knacke alle 5 Stationen!
           </p>
         </div>
       </div>
@@ -800,8 +780,7 @@
           <span class="eyebrow">Teil 4C · Gesamtkontrolle Klasse 8</span>
           <h1 id="finaltest-heading">Abschlusstest: Auge, Optik, Sinne &amp; Schutz</h1>
           <p class="section-lead">
-            Prüfung über alle Lernbereiche der App. Jede Schülerin und jeder Schüler erhält eine individuell gemischte
-            Aufgaben- und Antwortreihenfolge — inklusive direkter Ergebnisübertragung an den Lehrerbereich.
+            Prüfung über alle Lernbereiche der App. Jede Schülerin und jeder Schüler erhält eine individuell gemischte Aufgaben- und Antwortreihenfolge — inklusive direkter Ergebnisübertragung an den Lehrerbereich.
           </p>
         </div>
       </div>
@@ -957,8 +936,7 @@
           <span class="eyebrow">Auswertung · Biologie Klasse 8</span>
           <h1 id="teacher-heading">Lehrer-Statistik &amp; Lernzeit-Protokoll</h1>
           <p class="section-lead">
-            Differenzierter Prozentscore je Kompetenzbereich und protokollierte aktive Lernzeit für jede Schülerin und
-            jeden Schüler.
+            Differenzierter Prozentscore je Kompetenzbereich und protokollierte aktive Lernzeit für jede Schülerin und jeden Schüler.
           </p>
         </div>
       </div>
@@ -971,34 +949,30 @@
 
   <footer class="site-footer no-print">
     <div class="footer-inner">
-      <p><strong id="bitapps-copyright">© 2026 BitApps</strong> · SehLabor — Interaktive Lernanwendung Biologie Klasse 8
-        (Auge, Ohr &amp; Sinnesschutz)</p>
-      <a id="design-cycle-btn" class="btn btn-ghost btn-sm design-cycle-btn" href="v4.html" title="Design wechseln"
-        aria-label="Nächstes Design aktivieren (3 von 6)">🎨 Design wechseln</a>
+      <p><strong id="bitapps-copyright">© 2026 BitApps</strong> · SehLabor — Interaktive Lernanwendung Biologie Klasse 8 (Auge, Ohr &amp; Sinnesschutz)</p>
+      <a id="design-cycle-btn" class="btn btn-ghost btn-sm design-cycle-btn" href="v4.html" title="Design wechseln" aria-label="Nächstes Design aktivieren (3 von 6)">🎨 Design wechseln</a>
     </div>
     <div class="footer-teacher-row">
-      <button class="btn btn-ghost btn-sm footer-teacher-btn" id="footer-teacher-link" type="button">👩‍🏫 Lehrerzugang
-        (Statistik &amp; Auswertung)</button>
-      <a class="btn btn-ghost btn-sm footer-privacy-link" href="datenschutz.html"
-        title="Hinweise zum Datenschutz (DSGVO &amp; TDDDG)">🔒 Datenschutz</a>
+      <button class="btn btn-ghost btn-sm footer-teacher-btn" id="footer-teacher-link" type="button">👩‍🏫 Lehrerzugang (Statistik &amp; Auswertung)</button>
+      <a class="btn btn-ghost btn-sm footer-privacy-link" href="datenschutz.html" title="Hinweise zum Datenschutz (DSGVO &amp; TDDDG)">🔒 Datenschutz</a>
     </div>
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de46"></script>
-  <script src="js/gamification.js?v=de46"></script>
-  <script src="js/eye3d.js?v=de46"></script>
-  <script src="js/anatomy.js?v=de46"></script>
-  <script src="js/labs.js?v=de46"></script>
-  <script src="js/experiments.js?v=de46"></script>
-  <script src="js/quiz.js?v=de46"></script>
-  <script src="js/escaperoom.js?v=de46"></script>
-  <script src="js/lobby.js?v=de46"></script>
-  <script src="js/finaltest.js?v=de46"></script>
-  <script src="js/jumpnrun.js?v=de46"></script>
-  <script src="js/easteregg.js?v=de46"></script>
-  <script src="js/media.js?v=de46"></script>
-  <script src="js/app.js?v=de46"></script>
+  <script src="js/data.js?v=de47"></script>
+  <script src="js/gamification.js?v=de47"></script>
+  <script src="js/eye3d.js?v=de47"></script>
+  <script src="js/anatomy.js?v=de47"></script>
+  <script src="js/labs.js?v=de47"></script>
+  <script src="js/experiments.js?v=de47"></script>
+  <script src="js/quiz.js?v=de47"></script>
+  <script src="js/escaperoom.js?v=de47"></script>
+  <script src="js/lobby.js?v=de47"></script>
+  <script src="js/finaltest.js?v=de47"></script>
+  <script src="js/jumpnrun.js?v=de47"></script>
+  <script src="js/easteregg.js?v=de47"></script>
+  <script src="js/media.js?v=de47"></script>
+  <script src="js/app.js?v=de47"></script>
 </body>
 
 </html>

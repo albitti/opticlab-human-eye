@@ -896,6 +896,95 @@ window.OpticLab.Lobby = (function () {
     };
   }
 
+  function buildFocusMissionSteps(snap) {
+    const b = (snap && snap.breakdown) || {};
+    const ft = snap && snap.finalTest;
+    const explored = Number(b.exploredCount) || 0;
+    const challengeDone = Boolean(b.challengeCompleted);
+    const labsCount = Number(b.labsCount) || 0;
+    const escStations = Number(b.escapeStations) || 0;
+    const escDone = Boolean(b.escapeCompleted);
+    const ftDone = Boolean(ft && ft.completed);
+    const ftPct = ftDone && typeof ft.percent === "number" ? ft.percent : null;
+
+    return [
+      {
+        tab: "explore",
+        num: 1,
+        icon: "👁️",
+        title: "Bau erkunden",
+        done: explored >= 6 || challengeDone,
+        detail: challengeDone ? `${explored}/13 · Übung ✓` : `${explored} / 13 Teile`
+      },
+      {
+        tab: "labs",
+        num: 2,
+        icon: "🔬",
+        title: "Optik-Versuche",
+        done: labsCount >= 2,
+        detail: `${labsCount} / 3 Labore`
+      },
+      {
+        tab: "escape",
+        num: 3,
+        icon: "🔐",
+        title: "Escape Room",
+        done: escDone,
+        detail: escDone ? "Geschafft ✓" : `${escStations} / 5 Stationen`
+      },
+      {
+        tab: "finaltest",
+        num: 4,
+        icon: "🎓",
+        title: "Abschlusstest",
+        done: ftDone,
+        detail: ftDone ? `${ftPct} % erreicht` : "Noch offen"
+      }
+    ];
+  }
+
+  function renderFocusMissionHtml(snap) {
+    const steps = buildFocusMissionSteps(snap);
+    const doneCount = steps.filter(function (s) { return s.done; }).length;
+    const pct = Math.round((doneCount / steps.length) * 100);
+    const nextStep = steps.find(function (s) { return !s.done; }) || null;
+
+    const stepsHtml = steps.map(function (st) {
+      const isNext = nextStep && nextStep.tab === st.tab;
+      return `
+        <button type="button" class="focus-step-btn ${st.done ? "is-done" : ""} ${isNext ? "is-next" : ""}" data-lobby-go="${st.tab}">
+          <span class="focus-step-badge" aria-hidden="true">${st.done ? "✓" : st.num}</span>
+          <span class="focus-step-body">
+            <strong>${st.icon} ${st.title}</strong>
+            <span>${st.detail}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <section class="card lobby-focus-mission" id="lobby-focus-mission" aria-label="Heute im Fokus">
+        <div class="focus-mission-head">
+          <div>
+            <span class="eyebrow">🎯 Heute im Fokus · Empfohlene Stunden-Mission</span>
+            <p class="muted-note" style="margin: 2px 0 0;">
+              Arbeite die 4 Kernschritte der Reihe nach durch (${doneCount} von ${steps.length} erledigt):
+            </p>
+          </div>
+          <div class="focus-mission-cta-wrap">
+            ${nextStep
+              ? `<button type="button" class="btn btn-primary btn-sm" data-lobby-go="${nextStep.tab}">Nächster Schritt: ${nextStep.icon} ${nextStep.title} →</button>`
+              : `<span class="status-pill status-good">🏆 Alle 4 Tagesziele erreicht!</span>`}
+          </div>
+        </div>
+        <div class="focus-progress-track" aria-hidden="true">
+          <div class="focus-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="focus-steps-grid">${stepsHtml}</div>
+      </section>
+    `;
+  }
+
   function updateLiveProgressDisplays() {
     const snap = computeSnapshot();
     const scoreEl = document.getElementById("lobby-live-score");
@@ -907,6 +996,21 @@ window.OpticLab.Lobby = (function () {
       const pill = document.querySelector('[data-lobby-stat="' + tabKey + '"]');
       if (pill) pill.textContent = statMap[tabKey];
     });
+    const missionEl = document.getElementById("lobby-focus-mission");
+    if (missionEl) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderFocusMissionHtml(snap).trim();
+      const fresh = tmp.firstElementChild;
+      if (fresh) {
+        missionEl.replaceWith(fresh);
+        fresh.querySelectorAll("[data-lobby-go]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const target = btn.getAttribute("data-lobby-go");
+            if (window.OpticLab.switchTab && target) window.OpticLab.switchTab(target);
+          });
+        });
+      }
+    }
   }
 
   function renderLobby() {
@@ -1048,6 +1152,8 @@ window.OpticLab.Lobby = (function () {
           `}
         </div>
       </div>
+
+      ${renderFocusMissionHtml(snap)}
 
       <div class="section-header" style="margin-top: 22px; margin-bottom: 14px;">
         <div>

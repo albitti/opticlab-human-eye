@@ -879,7 +879,117 @@ window.OpticLab.EscapeRoom = (function () {
     state.lastResult = null;
   }
 
+  function escapeRunStorageKey() {
+    const uid = window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest";
+    return "sehlabor_escape_run_v1__" + uid;
+  }
+
+  function sanitizeSearchUiSnapshot(src) {
+    const out = {};
+    ["s1", "s3", "s4"].forEach(function (k) {
+      const s = (src && src[k]) || createSceneUi();
+      out[k] = {
+        lastClue: s.lastClue || "",
+        clueTone: s.clueTone || "info",
+        justFoundId: "",
+        hintTargetId: s.hintTargetId || "",
+        hintStage: Number(s.hintStage) || 0,
+        hintPaidIds: Object.assign({}, s.hintPaidIds || {})
+      };
+    });
+    return out;
+  }
+
+  function saveRunSnapshot() {
+    if (!state.started || state.finished) return;
+    try {
+      const curElapsed = state.startTimeMs
+        ? Math.max(state.elapsedSec, Math.floor((Date.now() - state.startTimeMs) / 1000))
+        : state.elapsedSec;
+      const snap = {
+        station: state.station,
+        digits: state.digits.slice(),
+        mistakes: state.mistakes,
+        hintsUsed: state.hintsUsed,
+        hintVisible: Boolean(state.hintVisible),
+        elapsedSec: curElapsed,
+        searchUi: sanitizeSearchUiSnapshot(state.searchUi),
+        s1Found: Object.assign({}, state.s1Found),
+        s1BlueMode: state.s1BlueMode,
+        s1Selected: Object.assign({}, state.s1Selected),
+        s1Solved: Boolean(state.s1Solved),
+        s2Db: state.s2Db,
+        s2Q1: state.s2Q1,
+        s2Q2: state.s2Q2,
+        s2MorsePlayed: Boolean(state.s2MorsePlayed),
+        s3Found: Object.assign({}, state.s3Found),
+        s3Answers: Object.assign({}, state.s3Answers),
+        s4Found: Object.assign({}, state.s4Found),
+        s4AudioHeard: Object.assign({}, state.s4AudioHeard),
+        s4OrderIdx: state.s4OrderIdx,
+        s4TrafficChoice: state.s4TrafficChoice,
+        s5Choice: state.s5Choice,
+        s5DigitSolved: Boolean(state.s5DigitSolved),
+        s5MorsePlayed: Boolean(state.s5MorsePlayed),
+        savedAt: Date.now()
+      };
+      localStorage.setItem(escapeRunStorageKey(), JSON.stringify(snap));
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  function loadRunSnapshot() {
+    try {
+      const raw = localStorage.getItem(escapeRunStorageKey());
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !parsed.station) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearRunSnapshot() {
+    try {
+      localStorage.removeItem(escapeRunStorageKey());
+    } catch (e) {
+      // Speicherzugriff nicht verfügbar
+    }
+  }
+
+  let runPersistBound = false;
+  function bindRunPersistenceListeners() {
+    if (runPersistBound || typeof window === "undefined") return;
+    runPersistBound = true;
+    window.addEventListener("pagehide", saveRunSnapshot);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") saveRunSnapshot();
+    });
+  }
+
+  function startLiveTimer() {
+    stopTimer();
+    bindRunPersistenceListeners();
+    let tickCount = 0;
+    state.timerId = setInterval(function () {
+      if (!state.started || state.finished) {
+        stopTimer();
+        return;
+      }
+      state.elapsedSec = Math.floor((Date.now() - state.startTimeMs) / 1000);
+      const timerEl = document.getElementById("escape-timer-val");
+      if (timerEl) timerEl.textContent = formatTime(state.elapsedSec);
+      tickCount += 1;
+      if (tickCount % 10 === 0) {
+        saveRunSnapshot();
+      }
+    }, 1000);
+  }
+
   function startMission() {
+    clearRunSnapshot();
     resetRuntimeState();
     state.started = true;
     state.startTimeMs = Date.now();
@@ -893,16 +1003,62 @@ window.OpticLab.EscapeRoom = (function () {
 
     if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
 
-    state.timerId = setInterval(function () {
-      if (!state.started || state.finished) {
-        stopTimer();
-        return;
-      }
-      state.elapsedSec = Math.floor((Date.now() - state.startTimeMs) / 1000);
-      const timerEl = document.getElementById("escape-timer-val");
-      if (timerEl) timerEl.textContent = formatTime(state.elapsedSec);
-    }, 1000);
+    startLiveTimer();
+    render();
+  }
 
+  function resumeMission() {
+    const snap = loadRunSnapshot();
+    if (!snap) {
+      startMission();
+      return;
+    }
+    resetRuntimeState();
+    state.started = true;
+    state.station = Math.max(1, Math.min(5, Number(snap.station) || 1));
+    if (Array.isArray(snap.digits) && snap.digits.length === 5) {
+      state.digits = snap.digits.slice();
+    }
+    state.mistakes = Number(snap.mistakes) || 0;
+    state.hintsUsed = Number(snap.hintsUsed) || 0;
+    state.hintVisible = Boolean(snap.hintVisible);
+    state.elapsedSec = Math.max(0, Number(snap.elapsedSec) || 0);
+    state.startTimeMs = Date.now() - state.elapsedSec * 1000;
+    state.searchUi = sanitizeSearchUiSnapshot(snap.searchUi);
+
+    state.s1Options = shuffle(S1_OPTIONS);
+    state.s2Q1Opts = shuffle(S2_Q1_OPTIONS);
+    state.s2Q2Opts = shuffle(S2_Q2_OPTIONS);
+    state.s3Myths = shuffle(S3_MYTHS);
+    state.s4Tiles = shuffle(EAR_PATH);
+    state.s4TrafficOpts = shuffle(S4_TRAFFIC_OPTIONS);
+    state.s5QOpts = shuffle(S5_Q_OPTIONS);
+
+    state.s1Found = Object.assign({}, snap.s1Found || {});
+    state.s1BlueMode = snap.s1BlueMode || "normal";
+    state.s1Selected = Object.assign({}, snap.s1Selected || {});
+    state.s1Solved = Boolean(snap.s1Solved);
+
+    state.s2Db = typeof snap.s2Db === "number" ? snap.s2Db : 85;
+    state.s2Q1 = snap.s2Q1 || null;
+    state.s2Q2 = snap.s2Q2 || null;
+    state.s2MorsePlayed = Boolean(snap.s2MorsePlayed);
+
+    state.s3Found = Object.assign({}, snap.s3Found || {});
+    state.s3Answers = Object.assign({}, snap.s3Answers || {});
+
+    state.s4Found = Object.assign({}, snap.s4Found || {});
+    state.s4AudioHeard = Object.assign({}, snap.s4AudioHeard || {});
+    state.s4OrderIdx = Math.max(0, Math.min(EAR_PATH.length, Number(snap.s4OrderIdx) || 0));
+    state.s4TrafficChoice = snap.s4TrafficChoice || null;
+
+    state.s5Choice = snap.s5Choice || null;
+    state.s5DigitSolved = Boolean(snap.s5DigitSolved);
+    state.s5MorsePlayed = Boolean(snap.s5MorsePlayed);
+
+    if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+
+    startLiveTimer();
     render();
   }
 
@@ -1346,9 +1502,34 @@ window.OpticLab.EscapeRoom = (function () {
 
     bindCommonEvents();
     bindStationEvents();
+    saveRunSnapshot();
   }
 
   function renderIntro(root) {
+    const savedRun = loadRunSnapshot();
+    const solvedDigits = savedRun && Array.isArray(savedRun.digits)
+      ? savedRun.digits.filter(function (d) { return d !== null; }).length
+      : 0;
+    const savedStation = savedRun ? Math.max(1, Math.min(5, Number(savedRun.station) || 1)) : 1;
+    const savedTime = savedRun ? formatTime(Number(savedRun.elapsedSec) || 0) : "00:00";
+
+    const actionHtml = savedRun
+      ? `
+        <div class="escape-resume-box" id="escape-resume-box">
+          <div class="escape-resume-info">
+            <span class="status-pill status-good">💾 Spielstand automatisch gesichert</span>
+            <p style="margin: 6px 0 0;">
+              Du warst bereits bei <strong>Station ${savedStation} von 5</strong> (<strong>${solvedDigits} / 5 Code-Ziffern</strong> · Zeit: <strong class="mono-readout">${savedTime}</strong>).
+            </p>
+          </div>
+          <div class="escape-resume-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="escape-resume-btn">▶ Mission fortsetzen (Station ${savedStation})</button>
+            <button type="button" class="btn btn-ghost" id="escape-start-btn">🔄 Neu starten</button>
+          </div>
+        </div>
+      `
+      : `<button type="button" class="btn btn-primary btn-lg" id="escape-start-btn">▶ Escape Room starten!</button>`;
+
     root.innerHTML = `
       <div class="escape-shell">
         <div class="card arcade-stage-card">
@@ -1367,12 +1548,14 @@ window.OpticLab.EscapeRoom = (function () {
             <div class="callout callout-info" style="text-align:left; max-width: 720px;">
               <strong>Hinweis für iPad &amp; Klassenraum:</strong> Schalte deinen Ton gerne moderat an – alle Lautstärke-Demos sind sicher begrenzt, und jedes Morse-Rätsel blinkt zusätzlich über die <strong>Signallampe</strong>, sodass du auch stumm spielen kannst!
             </div>
-            <button type="button" class="btn btn-primary btn-lg" id="escape-start-btn">▶ Escape Room starten!</button>
+            ${actionHtml}
           </div>
         </div>
         ${renderDossierTeaser("intro")}
       </div>
     `;
+    const resumeBtn = document.getElementById("escape-resume-btn");
+    if (resumeBtn) resumeBtn.addEventListener("click", resumeMission);
     document.getElementById("escape-start-btn").addEventListener("click", startMission);
     bindDossierToggleEvents();
   }
@@ -1793,6 +1976,7 @@ window.OpticLab.EscapeRoom = (function () {
     stopTimer();
     AudioLab.stopAll();
     exitSearchFullscreen(true);
+    clearRunSnapshot();
     state.finished = true;
     state.dossierOpen = false;
     state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
@@ -2415,6 +2599,7 @@ window.OpticLab.EscapeRoom = (function () {
 
   function resetForUser() {
     resetRuntimeState();
+    clearRunSnapshot();
     try {
       localStorage.removeItem(escapeStorageKey());
     } catch (e) {

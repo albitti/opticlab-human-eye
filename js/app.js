@@ -627,5 +627,30 @@ window.OpticLab.Progress = (function () {
     }
 
     updateProgressUI();
+
+    const offlineBanner = document.getElementById("offline-status-banner");
+    function updateOfflineBanner() {
+      if (!offlineBanner) return;
+      offlineBanner.hidden = navigator.onLine !== false;
+    }
+    updateOfflineBanner();
+    window.addEventListener("offline", updateOfflineBanner);
+    window.addEventListener("online", function () {
+      updateOfflineBanner();
+      if (window.OpticLab.Lobby && window.OpticLab.Lobby.scheduleSync) {
+        window.OpticLab.Lobby.scheduleSync();
+      }
+    });
+
+    if (
+      "serviceWorker" in navigator &&
+      (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+    ) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {
+          // Service Worker optional
+        });
+      });
+    }
   });
 })();

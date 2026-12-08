@@ -5949,15 +5949,207 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
+.escape-clue-pill.is-hidden-slot {
+  border-style: dashed;
+  opacity: 0.85;
+  cursor: default;
+}
+
 .escape-clue-pill.is-found {
   border-color: var(--accent-emerald);
   background: #ecfdf5;
   color: #065f46;
 }
 
+.escape-clue-pill.is-just-found {
+  animation: escapePillReveal 0.55s ease-out;
+}
+
+@keyframes escapePillReveal {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(1); }
+}
+
+.escape-hotspot.is-just-found .hotspot-ping {
+  animation: escapeHitRipple 0.72s ease-out forwards;
+}
+
+.escape-hotspot.is-just-found .hotspot-core {
+  animation: escapeHitPopCore 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hotspot-hit-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, calc(-50% - 28px));
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1.5px solid #ecfdf5;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.45);
+  pointer-events: none;
+  z-index: 9;
+  animation: escapeHitFloat 1.5s ease-out forwards;
+}
+
+@keyframes escapeHitRipple {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; }
+}
+
+@keyframes escapeHitPopCore {
+  0% { transform: scale(0.55); }
+  60% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes escapeHitFloat {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% - 14px)) scale(0.85); }
+  18% { opacity: 1; transform: translate(-50%, calc(-50% - 30px)) scale(1.03); }
+  80% { opacity: 1; transform: translate(-50%, calc(-50% - 36px)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 44px)) scale(0.96); }
+}
+
+.escape-miss-marker {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(225, 29, 72, 0.2);
+  border: 2.5px solid #fb7185;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(136, 19, 55, 0.9);
+  font-size: 0.95rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 7;
+  box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45);
+  animation: escapeMissPulse 0.72s ease-out forwards;
+}
+
+@keyframes escapeMissPulse {
+  0% { transform: translate(-50%, -50%) scale(0.65); opacity: 1; box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5); }
+  60% { transform: translate(-50%, -50%) scale(1.08); opacity: 0.95; box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+  100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; }
+}
+
 .escape-clue-callout {
   margin-top: 10px;
   margin-bottom: 0;
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  border-left-width: 5px;
+  background: var(--surface);
+}
+
+.escape-clue-callout.is-empty {
+  display: none;
+}
+
+.escape-clue-callout.is-visible {
+  animation: escapeClueFadeIn 0.24s ease-out;
+}
+
+.escape-clue-callout.is-tone-found {
+  border-color: rgba(16, 185, 129, 0.55);
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.13);
+}
+
+.escape-clue-callout.is-tone-miss {
+  border-color: rgba(244, 63, 94, 0.48);
+  border-left-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.escape-clue-callout.is-tone-hint {
+  border-color: rgba(245, 158, 11, 0.55);
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+@keyframes escapeClueFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.escape-hint-stage2-btn {
+  border-color: #f59e0b;
+}
+
+body.escape-search-fs-open {
+  overflow: hidden;
+}
+
+body.escape-search-fs-open #tab-escape,
+body.escape-search-fs-open .escape-shell,
+body.escape-search-fs-open .escape-station-card {
+  will-change: auto !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: auto !important;
+}
+
+body.escape-search-fs-open .escape-search-scene.is-search-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1450;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 14px 20px 18px;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+body.escape-search-fs-open .escape-search-scene.is-search-fullscreen > * {
+  width: min(1220px, 100%);
+}
+
+body.escape-search-fs-open .escape-search-scene.is-search-fullscreen .escape-scene-stage {
+  max-width: min(1160px, calc((100dvh - 210px) * 16 / 9));
+  min-width: min(320px, 100%);
+  margin: 0 auto;
+}
+
+.escape-fs-done-bar {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.escape-fs-done-bar .btn {
+  background: #059669;
+  border-color: #047857;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32);
+}
+
+.escape-fs-done-bar .btn:hover {
+  background: #047857;
 }
 
 /* Blaulichtfilter-Simulator */

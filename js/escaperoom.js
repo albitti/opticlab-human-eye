@@ -76,6 +76,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 26,
       h: 52,
       title: "Nachtfenster ohne Tageslicht",
+      searchHint: "Schau nach links oben aus dem Zimmer hinaus – dort fehlt etwas Wichtiges für gesunde Augen am Tag.",
       clue: "Draußen fehlt das Tageslicht – genau dieses bremst tagsüber (mind. 2 Std./Tag) über Dopamin in der Netzhaut das übermäßige Längenwachstum des Augapfels (Kurzsichtigkeit)."
     },
     {
@@ -85,6 +86,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 22,
       h: 30,
       title: "Hell leuchtendes Smartphone vorm Gesicht",
+      searchHint: "Achte auf die Mitte des Bildes: Welches hell leuchtende Gerät befindet sich viel zu nah am Gesicht?",
       clue: "Kurzer Leseabstand (~15 cm) verkrampft den Ziliarmuskel! Dazu strahlt das Display kurzwelliges Blaulicht ab, das dem Gehirn „Tag“ meldet und Melatonin bremst."
     },
     {
@@ -94,6 +96,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 24,
       h: 32,
       title: "Später Laptop & Schlafenszeit",
+      searchHint: "Wirf einen Blick nach rechts auf den Schreibtisch – dort läuft spät abends noch ein zweiter Bildschirm.",
       clue: "Nicht nur die Lichtfarbe, sondern auch hohe Display-Helligkeit und spannende Inhalte am späten Abend halten das Gehirn wach. Besser: 30–60 Min. vor dem Schlafen Bildschirme aus!"
     }
   ];
@@ -106,6 +109,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 40,
       h: 40,
       title: "Dunkle Sonnenbrille",
+      searchHint: "Schau links oben auf der Werkbank nach einem dunklen Accessoire für sonnige Tage.",
       clue: "Verdunkelt die Sicht – aber hat sie wirklich einen UV-400-Filter? Ohne Schutz weitet sich die Pupille und lässt noch mehr UV-Licht ins Auge!"
     },
     {
@@ -115,6 +119,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 42,
       h: 40,
       title: "Grüner Laserpointer & Spiegel",
+      searchHint: "Schau links unten auf der Werkbank – dort liegen ein gefährlicher Lichtstrahl und ein Spiegel.",
       clue: "Spiegel & Laser: Hornhaut und Augenlinse wirken wie eine starke Sammellinse und bündeln den Strahl gefährlich exakt auf dem Gelben Fleck."
     },
     {
@@ -124,6 +129,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 44,
       h: 42,
       title: "Kontaktlinsen-Box am Wasserhahn",
+      searchHint: "Schau rechts oben am Waschbecken: Dort liegt etwas Kleines für die Augen direkt neben Leitungswasser.",
       clue: "Achtung am Waschbecken! Leitungswasser ist nicht steril und kann Bakterien sowie Amöben enthalten – Lebensgefahr für die Hornhaut!"
     },
     {
@@ -133,6 +139,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 44,
       h: 40,
       title: "Schutzbrille & Chemikalien",
+      searchHint: "Schau rechts unten auf der Werkbank bei den Chemikalien nach dem passenden Augenschutz.",
       clue: "Klarsicht-Schutzbrille: schützt Hornhaut und Bindehaut zuverlässig vor Spritzern, Säuren, Laugen und Funkenflug."
     }
   ];
@@ -145,6 +152,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 32,
       h: 34,
       title: "Leises E-Auto am Zebrastreifen",
+      searchHint: "Schau links an den Zebrastreifen: Welches moderne Fahrzeug nähert sich dort fast lautlos?",
       clue: "Elektroautos sind bei niedrigem Tempo flüsterleise – mit Musik auf den Ohren bemerkst du das herannahende Fahrzeug oft viel zu spät!"
     },
     {
@@ -154,6 +162,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 18,
       h: 40,
       title: "Over-Ear-Kopfhörer auf dem Rad",
+      searchHint: "Schau genau auf den Kopf der Person in der Bildmitte – warum hört sie ihre Umgebung kaum?",
       clue: "Noise-Cancelling und volle Lautstärke schotten beide Ohren ab. Nach § 23 Abs. 1 StVO darf dein Gehör beim Fahren nicht durch Geräte beeinträchtigt werden!"
     },
     {
@@ -163,6 +172,7 @@ window.OpticLab.EscapeRoom = (function () {
       w: 28,
       h: 44,
       title: "Rettungswagen mit Martinshorn",
+      searchHint: "Schau nach rechts auf die Fahrbahn: Welches Einsatzfahrzeug nähert sich mit Blaulicht und Signal?",
       clue: "Das Martinshorn warnt schon aus großer Entfernung – wer es wegen Kopfhörern überhört, riskiert schwere Unfälle, Bußgeld und Mitschuld."
     }
   ];
@@ -598,14 +608,32 @@ window.OpticLab.EscapeRoom = (function () {
       playTone(880, 0.11, 0.18, 0.07, "sine", true);
     }
 
+    function playMissTap(soundEnabled) {
+      if (!soundEnabled) return;
+      playTone(250, 0.01, 0.07, 0.045, "sine", true);
+      playTone(190, 0.075, 0.08, 0.04, "sine", true);
+    }
+
     return {
       stopAll: stopAll,
       playMorseSequence: playMorseSequence,
       playDbDemo: playDbDemo,
       playTrafficDemo: playTrafficDemo,
-      playFoundChime: playFoundChime
+      playFoundChime: playFoundChime,
+      playMissTap: playMissTap
     };
   })();
+
+  function createSceneUi() {
+    return {
+      lastClue: "",
+      clueTone: "info",
+      justFoundId: "",
+      hintTargetId: "",
+      hintStage: 0,
+      hintPaidIds: {}
+    };
+  }
 
   /* ---------------- LAUFZEIT-ZUSTAND ---------------- */
   let state = {
@@ -618,13 +646,17 @@ window.OpticLab.EscapeRoom = (function () {
     hintVisible: false,
     soundEnabled: true,
     dossierOpen: false,
+    searchFullscreenScene: "",
+    searchUi: {
+      s1: createSceneUi(),
+      s3: createSceneUi(),
+      s4: createSceneUi()
+    },
     startTimeMs: 0,
     elapsedSec: 0,
     timerId: null,
     // Station 1
     s1Found: {},
-    s1LastClue: "",
-    s1SearchHint: false,
     s1BlueMode: "normal",
     s1Options: [],
     s1Selected: {},
@@ -643,15 +675,11 @@ window.OpticLab.EscapeRoom = (function () {
     s2Feedback: "",
     // Station 3
     s3Found: {},
-    s3LastClue: "",
-    s3SearchHint: false,
     s3Myths: [],
     s3Answers: {},
     s3Feedback: "",
     // Station 4
     s4Found: {},
-    s4LastClue: "",
-    s4SearchHint: false,
     s4AudioHeard: {},
     s4ActiveAudio: "",
     s4OrderIdx: 0,
@@ -672,6 +700,91 @@ window.OpticLab.EscapeRoom = (function () {
     s5LockFeedback: "",
     lastResult: null
   };
+
+  let fsListenersBound = false;
+  let hadNativeSearchFs = false;
+
+  function getFsIconSvg(active) {
+    return active
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+  }
+
+  function bindGlobalFullscreenListeners() {
+    if (fsListenersBound || typeof document === "undefined") return;
+    fsListenersBound = true;
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.searchFullscreenScene) {
+        exitSearchFullscreen();
+      }
+    });
+
+    function onFsChange() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const host = document.getElementById("tab-escape");
+      if (fsEl && host && fsEl === host) {
+        hadNativeSearchFs = true;
+      } else if (!fsEl && hadNativeSearchFs) {
+        hadNativeSearchFs = false;
+        if (state.searchFullscreenScene) {
+          exitSearchFullscreen(true);
+        }
+      }
+    }
+
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+  }
+
+  function enterSearchFullscreen(sceneId) {
+    bindGlobalFullscreenListeners();
+    state.searchFullscreenScene = sceneId;
+    if (document.body) document.body.classList.add("escape-search-fs-open");
+    render();
+    const host = document.getElementById("tab-escape");
+    if (host && (host.requestFullscreen || host.webkitRequestFullscreen)) {
+      try {
+        const p = host.requestFullscreen ? host.requestFullscreen() : host.webkitRequestFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } catch (e) {
+        // CSS-Overlay bleibt aktiv
+      }
+    }
+  }
+
+  function exitSearchFullscreen(skipRender) {
+    const wasOpen = !!state.searchFullscreenScene;
+    state.searchFullscreenScene = "";
+    hadNativeSearchFs = false;
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.remove("escape-search-fs-open");
+    }
+    const fsEl = typeof document !== "undefined" ? (document.fullscreenElement || document.webkitFullscreenElement) : null;
+    if (fsEl && fsEl.id === "tab-escape") {
+      try {
+        if (document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {
+        // Ignorieren
+      }
+    }
+    if (wasOpen && !skipRender) {
+      render();
+    }
+  }
+
+  function toggleSearchFullscreen(sceneId) {
+    if (state.searchFullscreenScene === sceneId) {
+      exitSearchFullscreen();
+    } else {
+      enterSearchFullscreen(sceneId);
+    }
+  }
 
   function init() {
     render();
@@ -704,6 +817,7 @@ window.OpticLab.EscapeRoom = (function () {
   function resetRuntimeState() {
     stopTimer();
     AudioLab.stopAll();
+    exitSearchFullscreen(true);
     state.started = false;
     state.finished = false;
     state.station = 1;
@@ -712,12 +826,15 @@ window.OpticLab.EscapeRoom = (function () {
     state.hintsUsed = 0;
     state.hintVisible = false;
     state.dossierOpen = false;
+    state.searchUi = {
+      s1: createSceneUi(),
+      s3: createSceneUi(),
+      s4: createSceneUi()
+    };
     state.startTimeMs = 0;
     state.elapsedSec = 0;
 
     state.s1Found = {};
-    state.s1LastClue = "";
-    state.s1SearchHint = false;
     state.s1BlueMode = "normal";
     state.s1Options = [];
     state.s1Selected = {};
@@ -736,15 +853,11 @@ window.OpticLab.EscapeRoom = (function () {
     state.s2Feedback = "";
 
     state.s3Found = {};
-    state.s3LastClue = "";
-    state.s3SearchHint = false;
     state.s3Myths = [];
     state.s3Answers = {};
     state.s3Feedback = "";
 
     state.s4Found = {};
-    state.s4LastClue = "";
-    state.s4SearchHint = false;
     state.s4AudioHeard = {};
     state.s4ActiveAudio = "";
     state.s4OrderIdx = 0;
@@ -821,6 +934,7 @@ window.OpticLab.EscapeRoom = (function () {
 
   function goToStation(num) {
     AudioLab.stopAll();
+    exitSearchFullscreen(true);
     state.station = num;
     state.hintVisible = false;
     render();
@@ -855,13 +969,19 @@ window.OpticLab.EscapeRoom = (function () {
   }
 
   function renderSearchScene(cfg) {
+    const ui = state.searchUi[cfg.sceneId] || createSceneUi();
     const foundCount = cfg.hotspots.filter(function (h) { return !!cfg.foundMap[h.id]; }).length;
+    const allFound = foundCount === cfg.hotspots.length;
+    const isFs = state.searchFullscreenScene === cfg.sceneId;
+
     const spotsHtml = cfg.hotspots.map(function (h) {
       const found = !!cfg.foundMap[h.id];
+      const justFound = found && ui.justFoundId === h.id;
+      const hintPulse = !found && ui.hintStage === 2 && ui.hintTargetId === h.id;
       return `
         <button
           type="button"
-          class="escape-hotspot ${found ? "is-found" : ""} ${cfg.hintGlow && !found ? "is-hint-pulse" : ""}"
+          class="escape-hotspot ${found ? "is-found" : ""} ${justFound ? "is-just-found" : ""} ${hintPulse ? "is-hint-pulse" : ""}"
           style="left:${h.x}%; top:${h.y}%; width:${h.w || 22}%; height:${h.h || 28}%;"
           data-hotspot-scene="${cfg.sceneId}"
           data-hotspot-id="${h.id}"
@@ -869,19 +989,21 @@ window.OpticLab.EscapeRoom = (function () {
           title="${found ? h.title : "Im Bild suchen &amp; antippen"}">
           <span class="hotspot-ping" aria-hidden="true"></span>
           <span class="hotspot-core">${found ? "✓" : ""}</span>
+          ${justFound ? '<span class="hotspot-hit-pop" aria-hidden="true">✓ Gefunden!</span>' : ""}
         </button>
       `;
     }).join("");
 
-    const pillsHtml = cfg.hotspots.map(function (h) {
+    const pillsHtml = cfg.hotspots.map(function (h, idx) {
       const found = !!cfg.foundMap[h.id];
       if (!found) {
-        return `<span class="escape-clue-pill">🔍 ${h.title}</span>`;
+        return `<span class="escape-clue-pill is-hidden-slot">❓ Gefahr ${idx + 1}</span>`;
       }
+      const justFound = ui.justFoundId === h.id;
       return `
         <button
           type="button"
-          class="escape-clue-pill is-found"
+          class="escape-clue-pill is-found ${justFound ? "is-just-found" : ""}"
           data-hotspot-scene="${cfg.sceneId}"
           data-hotspot-id="${h.id}">
           ✓ ${h.title}
@@ -889,24 +1011,56 @@ window.OpticLab.EscapeRoom = (function () {
       `;
     }).join("");
 
+    let hintCtrlHtml = "";
+    if (allFound) {
+      hintCtrlHtml = `<span class="status-pill status-ok">✓ Alle ${cfg.hotspots.length} entdeckt</span>`;
+    } else if (ui.hintStage === 1) {
+      hintCtrlHtml = `<button type="button" class="btn btn-secondary btn-sm escape-hint-stage2-btn" data-scene-hint="${cfg.sceneId}">💡 Ort im Bild zeigen (−40 Pkt.)</button>`;
+    } else if (ui.hintStage === 2) {
+      hintCtrlHtml = `<span class="status-pill status-warn">✨ Markierung im Bild aktiv</span>`;
+    } else {
+      hintCtrlHtml = `<button type="button" class="btn btn-ghost btn-sm" data-scene-hint="${cfg.sceneId}">🔍 Suchhilfe</button>`;
+    }
+
+    const doneBannerHtml = isFs && allFound
+      ? `
+        <div class="escape-fs-done-bar">
+          <button type="button" class="btn btn-primary" data-scene-fs-done="${cfg.sceneId}">
+            ✓ Alle Gefahren entdeckt! Weiter zur Aufgabe →
+          </button>
+        </div>
+      `
+      : "";
+
     return `
-      <div class="escape-search-scene">
+      <div class="escape-search-scene ${isFs ? "is-search-fullscreen" : ""}" data-search-scene="${cfg.sceneId}">
         <div class="escape-scene-header">
           <div>
             <strong>${cfg.headline}</strong>
             <span class="muted-note"> (${foundCount} / ${cfg.hotspots.length} Spuren im Bild entdeckt)</span>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" data-scene-hint="${cfg.sceneId}">🔍 Suchhilfe</button>
+          ${hintCtrlHtml}
         </div>
 
-        <div class="escape-scene-stage">
+        <div class="escape-scene-stage" data-scene-stage="${cfg.sceneId}">
           <img src="${cfg.img}" alt="${cfg.alt}" class="escape-scene-img" />
           ${spotsHtml}
+          <button
+            type="button"
+            class="stage-fs-icon-btn ${isFs ? "is-active" : ""}"
+            data-scene-fs-toggle="${cfg.sceneId}"
+            aria-pressed="${isFs ? "true" : "false"}"
+            aria-label="${isFs ? "Vollbildmodus beenden" : "Suchbild im Vollbild öffnen"}"
+            title="${isFs ? "Vollbild beenden" : "Vollbildmodus"}">
+            ${getFsIconSvg(isFs)}
+          </button>
         </div>
 
-        <div class="escape-clue-pills">${pillsHtml}</div>
+        <div id="escape-clue-box-${cfg.sceneId}" class="callout escape-clue-callout is-tone-${ui.clueTone || "info"} ${ui.lastClue ? "is-visible" : "is-empty"}" aria-live="polite">${ui.lastClue || ""}</div>
 
-        ${cfg.lastClue ? `<div class="callout callout-info escape-clue-callout">${cfg.lastClue}</div>` : ""}
+        ${doneBannerHtml}
+
+        <div class="escape-clue-pills">${pillsHtml}</div>
       </div>
     `;
   }
@@ -1216,9 +1370,7 @@ window.OpticLab.EscapeRoom = (function () {
       img: resolveSceneImg("bedroom"),
       alt: "Jugendzimmer bei Nacht mit Smartphone im Bett, verdunkeltem Fenster und Laptop auf dem Schreibtisch",
       hotspots: S1_HOTSPOTS,
-      foundMap: state.s1Found,
-      lastClue: state.s1LastClue,
-      hintGlow: state.s1SearchHint
+      foundMap: state.s1Found
     });
 
     return `
@@ -1401,9 +1553,7 @@ window.OpticLab.EscapeRoom = (function () {
       img: resolveSceneImg("eyehazards"),
       alt: "Laborwerkbank mit dunkler Sonnenbrille, grünem Laserpointer, Kontaktlinsenbehälter am Wasserhahn und Labor-Schutzbrille",
       hotspots: S3_HOTSPOTS,
-      foundMap: state.s3Found,
-      lastClue: state.s3LastClue,
-      hintGlow: state.s3SearchHint
+      foundMap: state.s3Found
     });
 
     const myths = state.s3Myths.length > 0 ? state.s3Myths : S3_MYTHS;
@@ -1463,9 +1613,7 @@ window.OpticLab.EscapeRoom = (function () {
       img: resolveSceneImg("bike"),
       alt: "Stadtstraße mit E-Auto am Zebrastreifen, Radfahrer mit Over-Ear-Kopfhörern und Rettungswagen mit Blaulicht",
       hotspots: S4_HOTSPOTS,
-      foundMap: state.s4Found,
-      lastClue: state.s4LastClue,
-      hintGlow: state.s4SearchHint
+      foundMap: state.s4Found
     });
 
     const slotsHtml = EAR_PATH.map(function (st, idx) {
@@ -1608,6 +1756,7 @@ window.OpticLab.EscapeRoom = (function () {
   function completeEscapeRoom() {
     stopTimer();
     AudioLab.stopAll();
+    exitSearchFullscreen(true);
     state.finished = true;
     state.dossierOpen = false;
     state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
@@ -1699,28 +1848,118 @@ window.OpticLab.EscapeRoom = (function () {
   }
 
   /* ---------------- EVENT-BINDUNG ---------------- */
-  function bindHotspotSceneEvents(sceneId, hotspots, foundMap, onFound) {
+  function bindHotspotSceneEvents(sceneId, hotspots, foundMap) {
+    const ui = state.searchUi[sceneId] || (state.searchUi[sceneId] = createSceneUi());
+
     document.querySelectorAll(`[data-hotspot-scene="${sceneId}"]`).forEach(function (btn) {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
         const id = btn.getAttribute("data-hotspot-id");
         const item = hotspots.find(function (h) { return h.id === id; });
         if (!item) return;
         const already = !!foundMap[id];
         foundMap[id] = true;
-        if (!already) AudioLab.playFoundChime(state.soundEnabled);
-        else if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
-        onFound(`<strong>✓ ${item.title}:</strong> ${item.clue}`);
+        if (!already) {
+          AudioLab.playFoundChime(state.soundEnabled);
+          ui.justFoundId = id;
+          ui.clueTone = "found";
+          const remaining = hotspots.some(function (h) { return !foundMap[h.id]; });
+          if (ui.hintTargetId === id || !remaining) {
+            ui.hintTargetId = "";
+            ui.hintStage = 0;
+          }
+        } else {
+          if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+          ui.justFoundId = "";
+          ui.clueTone = "info";
+        }
+        ui.lastClue = `<strong>✓ ${item.title}:</strong> ${item.clue}`;
         render();
       });
     });
 
+    const stage = document.querySelector(`[data-scene-stage="${sceneId}"]`);
+    if (stage) {
+      stage.addEventListener("click", function (e) {
+        if (e.target.closest(".escape-hotspot, .stage-fs-icon-btn")) return;
+        const allDone = hotspots.every(function (h) { return !!foundMap[h.id]; });
+        if (allDone) return;
+
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pctX = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+        const pctY = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+
+        AudioLab.playMissTap(state.soundEnabled);
+        const marker = document.createElement("span");
+        marker.className = "escape-miss-marker";
+        marker.style.left = pctX.toFixed(2) + "%";
+        marker.style.top = pctY.toFixed(2) + "%";
+        marker.setAttribute("aria-hidden", "true");
+        marker.textContent = "✕";
+        stage.appendChild(marker);
+        setTimeout(function () {
+          if (marker.parentNode) marker.parentNode.removeChild(marker);
+        }, 760);
+
+        ui.justFoundId = "";
+        ui.clueTone = "miss";
+        ui.lastClue = "<strong>🔍 Daneben getippt:</strong> Hier ist keine Gefahr – schau dir das Bild noch einmal genauer an!";
+        const box = document.getElementById(`escape-clue-box-${sceneId}`);
+        if (box) {
+          box.className = "callout escape-clue-callout is-tone-miss is-visible";
+          box.innerHTML = ui.lastClue;
+          void box.offsetWidth;
+        }
+      });
+    }
+
     const hintBtn = document.querySelector(`[data-scene-hint="${sceneId}"]`);
     if (hintBtn) {
       hintBtn.addEventListener("click", function () {
-        if (sceneId === "s1") state.s1SearchHint = !state.s1SearchHint;
-        else if (sceneId === "s3") state.s3SearchHint = !state.s3SearchHint;
-        else if (sceneId === "s4") state.s4SearchHint = !state.s4SearchHint;
-        render();
+        let target = hotspots.find(function (h) { return h.id === ui.hintTargetId && !foundMap[h.id]; });
+        if (!target) {
+          target = hotspots.find(function (h) { return !foundMap[h.id]; });
+        }
+        if (!target) return;
+
+        if (ui.hintStage === 0) {
+          ui.hintTargetId = target.id;
+          ui.hintStage = 1;
+          ui.justFoundId = "";
+          ui.clueTone = "hint";
+          ui.lastClue = `<strong>💡 Such-Tipp (kostenlos):</strong> ${target.searchHint}`;
+          if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+          render();
+        } else if (ui.hintStage === 1) {
+          ui.hintTargetId = target.id;
+          ui.hintStage = 2;
+          if (!ui.hintPaidIds[target.id]) {
+            ui.hintPaidIds[target.id] = true;
+            state.hintsUsed += 1;
+          }
+          ui.justFoundId = "";
+          ui.clueTone = "hint";
+          ui.lastClue = "<strong>✨ Markierung aktiv (−40 Pkt.):</strong> Tippe auf den gelb pulsierenden Kreis im Bild!";
+          if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+          render();
+        }
+      });
+    }
+
+    const fsBtn = document.querySelector(`[data-scene-fs-toggle="${sceneId}"]`);
+    if (fsBtn) {
+      fsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleSearchFullscreen(sceneId);
+      });
+    }
+
+    const fsDoneBtn = document.querySelector(`[data-scene-fs-done="${sceneId}"]`);
+    if (fsDoneBtn) {
+      fsDoneBtn.addEventListener("click", function () {
+        if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+        exitSearchFullscreen();
       });
     }
   }
@@ -1825,9 +2064,7 @@ window.OpticLab.EscapeRoom = (function () {
   function bindStationEvents() {
     // Station 1
     if (state.station === 1) {
-      bindHotspotSceneEvents("s1", S1_HOTSPOTS, state.s1Found, function (msg) {
-        state.s1LastClue = msg;
-      });
+      bindHotspotSceneEvents("s1", S1_HOTSPOTS, state.s1Found);
 
       document.querySelectorAll("[data-bluelight-mode]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1945,9 +2182,7 @@ window.OpticLab.EscapeRoom = (function () {
 
     // Station 3
     if (state.station === 3) {
-      bindHotspotSceneEvents("s3", S3_HOTSPOTS, state.s3Found, function (msg) {
-        state.s3LastClue = msg;
-      });
+      bindHotspotSceneEvents("s3", S3_HOTSPOTS, state.s3Found);
 
       document.querySelectorAll("[data-s3-id]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1979,9 +2214,7 @@ window.OpticLab.EscapeRoom = (function () {
 
     // Station 4
     if (state.station === 4) {
-      bindHotspotSceneEvents("s4", S4_HOTSPOTS, state.s4Found, function (msg) {
-        state.s4LastClue = msg;
-      });
+      bindHotspotSceneEvents("s4", S4_HOTSPOTS, state.s4Found);
 
       document.querySelectorAll("[data-traffic-audio]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -2113,6 +2346,7 @@ window.OpticLab.EscapeRoom = (function () {
     init: init,
     reloadForUser: reloadForUser,
     resetForUser: resetForUser,
+    exitSearchFullscreen: exitSearchFullscreen,
     getProgressSummary: function () {
       return {
         stationsSolved: savedEscapeProgress.stationsSolved || 0,

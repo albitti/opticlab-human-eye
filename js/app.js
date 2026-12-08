@@ -300,6 +300,9 @@ window.OpticLab.Progress = (function () {
     if (target !== "explore" && window.OpticLab.Anatomy && window.OpticLab.Anatomy.exitFullscreen) {
       window.OpticLab.Anatomy.exitFullscreen();
     }
+    if (target !== "escape" && window.OpticLab.EscapeRoom && window.OpticLab.EscapeRoom.exitSearchFullscreen) {
+      window.OpticLab.EscapeRoom.exitSearchFullscreen();
+    }
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
     const panels = document.querySelectorAll(".tab-panel");
     const prevTab = currentActiveTab;

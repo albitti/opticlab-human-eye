@@ -1422,10 +1422,7 @@ input[type="range"] {
    TAB 3: HANDS-ON EXPERIMENTS
    ========================================================================== */
 .experiments-stack {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  align-items: start;
+  display: block;
 }
 
 .experiment-card {
@@ -1433,6 +1430,14 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.experiment-card.exp-pane {
+  display: none;
+}
+
+.experiment-card.exp-pane.is-active {
+  display: flex;
 }
 
 .exp-header {

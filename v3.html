@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de33" />
-  <link rel="stylesheet" href="css/theme-fallout.css?v=de33" />
+  <link rel="stylesheet" href="css/styles.css?v=de34" />
+  <link rel="stylesheet" href="css/theme-fallout.css?v=de34" />
 </head>
 
 <body class="theme-fallout">
@@ -515,15 +515,21 @@
           <span class="eyebrow">Teil 3 · Eigene Beobachtungen</span>
           <h1 id="exp-heading">Biologische Selbstversuche am eigenen Auge</h1>
           <p class="section-lead">
-            Führe drei klassische Schülerversuche direkt am Bildschirm durch: Weise deinen eigenen <strong>Blinden
-              Fleck</strong> nach, beobachte ein <strong>Farb-Nachbild</strong> durch Ermüdung der Zapfen und prüfe deine <strong>Sehschärfe (Visus)</strong> am Standard-iPad im 1-m-Abstand.
+            Wähle oben einen der <strong>vier interaktiven Selbstversuche</strong> aus: Weise deinen <strong>Blinden Fleck</strong> nach, beobachte ein <strong>Farb-Nachbild</strong>, prüfe <strong>Sehschärfe &amp; Farbsehen</strong> oder knacke das Rätsel-Labor zu <strong>optischen Täuschungen</strong>.
           </p>
         </div>
       </div>
 
+      <div class="subtab-bar" role="tablist" aria-label="Selbstversuch auswählen">
+        <button type="button" class="subtab-btn is-active" data-exp-tab="blindspot">1. Blinder Fleck</button>
+        <button type="button" class="subtab-btn" data-exp-tab="afterimage">2. Farb-Nachbild</button>
+        <button type="button" class="subtab-btn" data-exp-tab="eyetest">3. Sehtest &amp; Farbtafeln</button>
+        <button type="button" class="subtab-btn" data-exp-tab="illusions">4. Optische Täuschungen</button>
+      </div>
+
       <div class="experiments-stack">
         <!-- SELBSTVERSUCH 1: BLINDER FLECK -->
-        <article class="card experiment-card">
+        <article class="card experiment-card exp-pane is-active" id="exp-blindspot-card" data-exp-pane="blindspot">
           <div class="exp-header">
             <div>
               <span class="exp-badge">Selbstversuch 1 · Sehnervenaustritt</span>
@@ -567,7 +573,7 @@
         </article>
 
         <!-- SELBSTVERSUCH 2: FARB-NACHBILD -->
-        <article class="card experiment-card">
+        <article class="card experiment-card exp-pane" id="exp-afterimage-card" data-exp-pane="afterimage">
           <div class="exp-header">
             <div>
               <span class="exp-badge">Selbstversuch 2 · Farbsehen &amp; Zapfen</span>
@@ -637,7 +643,7 @@
         </article>
 
         <!-- SELBSTVERSUCH 3: KLASSISCHER SEHTEST (STANDARD-IPAD · 1 M ABSTAND) -->
-        <article class="card experiment-card" id="exp-eyetest-card">
+        <article class="card experiment-card exp-pane" id="exp-eyetest-card" data-exp-pane="eyetest">
           <div class="exp-header">
             <div>
               <span class="exp-badge">Selbstversuch 3 · Sehschärfe (Standard-iPad 1 m) &amp; Farbsehtest</span>
@@ -661,7 +667,7 @@
         </article>
 
         <!-- SELBSTVERSUCH 4: RÄTSEL-BEREICH OPTISCHE TÄUSCHUNGEN -->
-        <article class="card experiment-card" id="exp-illusions-card">
+        <article class="card experiment-card exp-pane" id="exp-illusions-card" data-exp-pane="illusions">
           <div class="exp-header">
             <div>
               <span class="exp-badge">Selbstversuch 4 · Wahrnehmung &amp; Gehirn</span>
@@ -919,20 +925,20 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de33"></script>
-  <script src="js/gamification.js?v=de33"></script>
-  <script src="js/eye3d.js?v=de33"></script>
-  <script src="js/anatomy.js?v=de33"></script>
-  <script src="js/labs.js?v=de33"></script>
-  <script src="js/experiments.js?v=de33"></script>
-  <script src="js/quiz.js?v=de33"></script>
-  <script src="js/escaperoom.js?v=de33"></script>
-  <script src="js/lobby.js?v=de33"></script>
-  <script src="js/finaltest.js?v=de33"></script>
-  <script src="js/jumpnrun.js?v=de33"></script>
-  <script src="js/easteregg.js?v=de33"></script>
-  <script src="js/media.js?v=de33"></script>
-  <script src="js/app.js?v=de33"></script>
+  <script src="js/data.js?v=de34"></script>
+  <script src="js/gamification.js?v=de34"></script>
+  <script src="js/eye3d.js?v=de34"></script>
+  <script src="js/anatomy.js?v=de34"></script>
+  <script src="js/labs.js?v=de34"></script>
+  <script src="js/experiments.js?v=de34"></script>
+  <script src="js/quiz.js?v=de34"></script>
+  <script src="js/escaperoom.js?v=de34"></script>
+  <script src="js/lobby.js?v=de34"></script>
+  <script src="js/finaltest.js?v=de34"></script>
+  <script src="js/jumpnrun.js?v=de34"></script>
+  <script src="js/easteregg.js?v=de34"></script>
+  <script src="js/media.js?v=de34"></script>
+  <script src="js/app.js?v=de34"></script>
 </body>
 
 </html>

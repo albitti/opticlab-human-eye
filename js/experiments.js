@@ -312,15 +312,72 @@ window.OpticLab.Experiments = (function () {
     return optVal === "none" ? "👁️ Keine Zahl erkannt" : optVal;
   }
 
+  let activeExpTab = "blindspot";
+
+  const SUBTAB_LABELS = {
+    blindspot: "1. Blinder Fleck",
+    afterimage: "2. Farb-Nachbild",
+    eyetest: "3. Sehtest & Farbtafeln",
+    illusions: "4. Optische Täuschungen"
+  };
+
   function init(callbacks) {
     onProgressUpdate = callbacks && callbacks.onProgressUpdate ? callbacks.onProgressUpdate : function () {};
     loadCalib();
     buildChartRows();
+    initSubtabs();
     initBlindSpot();
     initAfterimage();
     initEyeTest();
     initIllusions();
     syncDoneButtons();
+  }
+
+  function selectExperiment(expKey, silent) {
+    if (!SUBTAB_LABELS[expKey]) return;
+    if (activeExpTab === "blindspot" && expKey !== "blindspot" && bsAnimInterval) {
+      clearInterval(bsAnimInterval);
+      bsAnimInterval = null;
+      const animBtn = document.getElementById("bs-animate-btn");
+      if (animBtn) animBtn.textContent = "▶ Automatisch hin- und herbewegen";
+    }
+    if (activeExpTab === "afterimage" && expKey !== "afterimage" && afterimageInterval) {
+      clearInterval(afterimageInterval);
+      afterimageInterval = null;
+      const stim = document.getElementById("afterimage-stimulus");
+      const blank = document.getElementById("afterimage-blank");
+      const status = document.getElementById("afterimage-status");
+      const cd = document.getElementById("afterimage-countdown");
+      const sBtn = document.getElementById("afterimage-start-btn");
+      if (stim) stim.classList.remove("is-hidden");
+      if (blank) blank.classList.add("is-hidden");
+      if (status) status.textContent = "Bereit für den Nachbildversuch";
+      if (cd) cd.textContent = "15 s";
+      if (sBtn) {
+        sBtn.disabled = false;
+        sBtn.textContent = "15-Sekunden-Versuch beginnen";
+      }
+    }
+
+    activeExpTab = expKey;
+    document.querySelectorAll("[data-exp-tab]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-exp-tab") === expKey);
+    });
+    document.querySelectorAll("[data-exp-pane]").forEach(function (pane) {
+      pane.classList.toggle("is-active", pane.getAttribute("data-exp-pane") === expKey);
+    });
+    if (!silent && window.OpticLab.Game) {
+      window.OpticLab.Game.playSound("tick");
+    }
+  }
+
+  function initSubtabs() {
+    document.querySelectorAll("[data-exp-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectExperiment(btn.getAttribute("data-exp-tab"), false);
+      });
+    });
+    selectExperiment(activeExpTab, true);
   }
 
   function recordExpProgress(expId) {
@@ -343,15 +400,24 @@ window.OpticLab.Experiments = (function () {
     ];
     pairs.forEach(function (pair) {
       const btn = document.getElementById(pair.id);
-      if (!btn) return;
-      if (tried.has(pair.key)) {
-        btn.textContent = "Selbstversuch durchgeführt ✓";
-        btn.classList.add("btn-primary");
-        btn.classList.remove("btn-secondary");
-      } else {
-        btn.textContent = "Als durchgeführt markieren ✓";
-        btn.classList.remove("btn-primary");
-        btn.classList.add("btn-secondary");
+      if (btn) {
+        if (tried.has(pair.key)) {
+          btn.textContent = "Selbstversuch durchgeführt ✓";
+          btn.classList.add("btn-primary");
+          btn.classList.remove("btn-secondary");
+        } else {
+          btn.textContent = "Als durchgeführt markieren ✓";
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-secondary");
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-exp-tab]").forEach(function (tabBtn) {
+      const key = tabBtn.getAttribute("data-exp-tab");
+      const base = SUBTAB_LABELS[key];
+      if (base) {
+        tabBtn.textContent = tried.has(key) ? base + " ✓" : base;
       }
     });
   }
@@ -1490,5 +1556,5 @@ window.OpticLab.Experiments = (function () {
     renderIllusions();
   }
 
-  return { init: init, refreshUI: syncDoneButtons };
+  return { init: init, refreshUI: syncDoneButtons, selectExperiment: selectExperiment };
 })();

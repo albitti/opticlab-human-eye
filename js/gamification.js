@@ -438,7 +438,7 @@ window.OpticLab.Game = (function () {
     if (xpPill) {
       xpPill.addEventListener("click", function () {
         if (typeof window.OpticLab.switchTab === "function") {
-          window.OpticLab.switchTab("arcade");
+          window.OpticLab.switchTab("records");
         }
       });
     }
@@ -506,6 +506,18 @@ window.OpticLab.Game = (function () {
         if (target !== "jumpnrun" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
           window.OpticLab.JumpNRun.pauseIfRunning();
         }
+      });
+    });
+
+    document.querySelectorAll("[data-records]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-records");
+        document.querySelectorAll("[data-records]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        document.querySelectorAll(".records-pane").forEach(function (pane) {
+          pane.classList.toggle("is-active", pane.id === "arcade-" + target);
+        });
         if (target === "scores") renderLeaderboards();
         if (target === "badges") renderBadgesGrid();
       });

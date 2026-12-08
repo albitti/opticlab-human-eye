@@ -92,6 +92,7 @@
     "escape",
     "finaltest",
     "arcade",
+    "records",
     "study",
     "teacher"
   ];

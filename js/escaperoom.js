@@ -1690,8 +1690,8 @@ window.OpticLab.EscapeRoom = (function () {
     document.getElementById("escape-replay-btn").addEventListener("click", startMission);
     document.getElementById("escape-to-scores-btn").addEventListener("click", function () {
       if (typeof window.OpticLab.switchTab === "function") {
-        window.OpticLab.switchTab("arcade");
-        const scoresBtn = document.querySelector('[data-arcade="scores"]');
+        window.OpticLab.switchTab("records");
+        const scoresBtn = document.querySelector('[data-records="scores"]');
         if (scoresBtn) scoresBtn.click();
       }
     });

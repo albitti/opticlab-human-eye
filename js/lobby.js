@@ -21,7 +21,8 @@ window.OpticLab.Lobby = (function () {
     quiz: "Wissenstest",
     escape: "Escape Room",
     finaltest: "Abschlusstest",
-    arcade: "Spiele & Rekorde",
+    arcade: "Spiele",
+    records: "Rekorde & Bestenlisten",
     study: "Lernübersicht"
   };
 
@@ -961,9 +962,9 @@ window.OpticLab.Lobby = (function () {
       },
       {
         tab: "arcade",
-        icon: "🏆",
-        title: "Spiele & Rekorde",
-        desc: "Brillen-Doktor, Lichtweg-Sprint, Nerven-Hopser, Bestenlisten & Abzeichen",
+        icon: "🎮",
+        title: "Spiele",
+        desc: "Brillen-Doktor, Lichtweg-Sprint & Nerven-Hopser (Rang & Rekorde oben in der Punkteleiste)",
         stat: statMap.arcade
       },
       {

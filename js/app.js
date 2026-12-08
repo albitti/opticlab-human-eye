@@ -208,7 +208,7 @@ window.OpticLab.Progress = (function () {
 })();
 
 (function () {
-  const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "finaltest", "arcade", "study", "teacher"];
+  const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "finaltest", "arcade", "records", "study", "teacher"];
   const TAB_TITLES = {
     lobby: "📍 LOBBY",
     explore: "👁️ BAU DES AUGES",
@@ -217,7 +217,8 @@ window.OpticLab.Progress = (function () {
     quiz: "📝 WISSENSTEST",
     escape: "🔐 ESCAPE ROOM",
     finaltest: "🎓 ABSCHLUSSTEST",
-    arcade: "🏆 SPIELE & REKORDE",
+    arcade: "🎮 SPIELE",
+    records: "🏆 REKORDE & BESTENLISTEN",
     study: "📚 LERNÜBERSICHT",
     teacher: "📊 LEHRER-STATISTIK"
   };
@@ -231,6 +232,7 @@ window.OpticLab.Progress = (function () {
     escape: "fx-aperture",
     finaltest: "fx-focus",
     arcade: "fx-aperture",
+    records: "fx-aperture",
     study: "fx-blink",
     teacher: "fx-blink"
   };
@@ -315,6 +317,14 @@ window.OpticLab.Progress = (function () {
       else b.removeAttribute("aria-current");
     });
 
+    const xpPill = document.getElementById("xp-rank-pill");
+    if (xpPill) {
+      const recordsActive = target === "records";
+      xpPill.classList.toggle("is-active", recordsActive);
+      if (recordsActive) xpPill.setAttribute("aria-current", "page");
+      else xpPill.removeAttribute("aria-current");
+    }
+
     panels.forEach(function (panel) {
       const isTarget = panel.id === "tab-" + target;
       panel.classList.remove("enter-forward", "enter-backward", "panel-fx-blink", "panel-fx-focus", "panel-fx-aperture");
@@ -361,6 +371,8 @@ window.OpticLab.Progress = (function () {
       window.OpticLab.Labs.drawPupil();
       window.OpticLab.Labs.drawDefects();
     } else if (target === "arcade" && window.OpticLab.Game) {
+      window.OpticLab.Game.renderArcadeHub();
+    } else if (target === "records" && window.OpticLab.Game) {
       window.OpticLab.Game.renderArcadeHub();
       window.OpticLab.Game.fetchServerHighscores(true);
     } else if (target === "quiz" && prevTab !== "quiz" && window.OpticLab.Quiz && window.OpticLab.Quiz.onTabVisit) {

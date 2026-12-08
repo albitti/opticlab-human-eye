@@ -836,7 +836,7 @@ window.OpticLab.EscapeRoom = (function () {
 
   function renderSearchScene(cfg) {
     const foundCount = cfg.hotspots.filter(function (h) { return !!cfg.foundMap[h.id]; }).length;
-    const spotsHtml = cfg.hotspots.map(function (h, idx) {
+    const spotsHtml = cfg.hotspots.map(function (h) {
       const found = !!cfg.foundMap[h.id];
       return `
         <button
@@ -845,23 +845,26 @@ window.OpticLab.EscapeRoom = (function () {
           style="left:${h.x}%; top:${h.y}%;"
           data-hotspot-scene="${cfg.sceneId}"
           data-hotspot-id="${h.id}"
-          aria-label="${h.title}"
-          title="${h.title}">
+          aria-label="${found ? h.title : "Versteckte Spur im Suchbild"}"
+          title="${found ? h.title : "Im Bild suchen &amp; antippen"}">
           <span class="hotspot-ping" aria-hidden="true"></span>
-          <span class="hotspot-core">${found ? "✓" : idx + 1}</span>
+          <span class="hotspot-core">${found ? "✓" : ""}</span>
         </button>
       `;
     }).join("");
 
     const pillsHtml = cfg.hotspots.map(function (h) {
       const found = !!cfg.foundMap[h.id];
+      if (!found) {
+        return `<span class="escape-clue-pill">🔍 ${h.title}</span>`;
+      }
       return `
         <button
           type="button"
-          class="escape-clue-pill ${found ? "is-found" : ""}"
+          class="escape-clue-pill is-found"
           data-hotspot-scene="${cfg.sceneId}"
           data-hotspot-id="${h.id}">
-          ${found ? "✓" : "🔍"} ${h.title}
+          ✓ ${h.title}
         </button>
       `;
     }).join("");

@@ -5838,8 +5838,8 @@ input[type="range"]::-moz-range-thumb {
 .escape-hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border: none;
   background: transparent;
@@ -5851,11 +5851,14 @@ input[type="range"]::-moz-range-thumb {
 
 .hotspot-ping {
   position: absolute;
-  inset: 2px;
+  inset: 14px;
   border-radius: 999px;
   border: 2px solid rgba(56, 189, 248, 0.95);
   background: rgba(14, 165, 233, 0.22);
-  animation: escapeSpotPulse 2s ease-in-out infinite;
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 0.18s ease;
 }
 
 .hotspot-core {
@@ -5872,24 +5875,32 @@ input[type="range"]::-moz-range-thumb {
   display: grid;
   place-items: center;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .escape-hotspot.is-found .hotspot-ping {
+  opacity: 1;
+  inset: 14px;
   border-color: rgba(16, 185, 129, 0.9);
   background: rgba(16, 185, 129, 0.28);
   animation: none;
 }
 
 .escape-hotspot.is-found .hotspot-core {
+  opacity: 1;
   background: #10b981;
   border-color: #ecfdf5;
 }
 
 .escape-hotspot.is-hint-pulse .hotspot-ping {
-  inset: -6px;
+  opacity: 1;
+  inset: 8px;
   border-color: #fbbf24;
   border-width: 3px;
-  background: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.28);
+  animation: escapeSpotPulse 1.6s ease-in-out infinite;
 }
 
 @keyframes escapeSpotPulse {
@@ -6650,8 +6661,8 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 520px) {
   .escape-hotspot {
-    width: 36px;
-    height: 36px;
+    width: 54px;
+    height: 54px;
   }
   .hotspot-core {
     width: 24px;

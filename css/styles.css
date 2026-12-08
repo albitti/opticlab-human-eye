@@ -5838,8 +5838,9 @@ input[type="range"]::-moz-range-thumb {
 .escape-hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 72px;
-  height: 72px;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 14px;
   padding: 0;
   border: none;
   background: transparent;
@@ -5851,7 +5852,11 @@ input[type="range"]::-moz-range-thumb {
 
 .hotspot-ping {
   position: absolute;
-  inset: 14px;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
   border-radius: 999px;
   border: 2px solid rgba(56, 189, 248, 0.95);
   background: rgba(14, 165, 233, 0.22);
@@ -5882,7 +5887,8 @@ input[type="range"]::-moz-range-thumb {
 
 .escape-hotspot.is-found .hotspot-ping {
   opacity: 1;
-  inset: 14px;
+  width: 46px;
+  height: 46px;
   border-color: rgba(16, 185, 129, 0.9);
   background: rgba(16, 185, 129, 0.28);
   animation: none;
@@ -5896,7 +5902,8 @@ input[type="range"]::-moz-range-thumb {
 
 .escape-hotspot.is-hint-pulse .hotspot-ping {
   opacity: 1;
-  inset: 8px;
+  width: 62px;
+  height: 62px;
   border-color: #fbbf24;
   border-width: 3px;
   background: rgba(251, 191, 36, 0.28);
@@ -5904,8 +5911,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes escapeSpotPulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.9; }
-  50% { transform: scale(1.18); opacity: 0.4; }
+  0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.92; }
+  50% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.42; }
 }
 
 .escape-clue-pills {
@@ -6661,8 +6668,8 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 520px) {
   .escape-hotspot {
-    width: 54px;
-    height: 54px;
+    min-width: 48px;
+    min-height: 48px;
   }
   .hotspot-core {
     width: 24px;

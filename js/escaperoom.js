@@ -73,20 +73,26 @@ window.OpticLab.EscapeRoom = (function () {
       id: "window",
       x: 24,
       y: 38,
+      w: 26,
+      h: 52,
       title: "Nachtfenster ohne Tageslicht",
       clue: "Draußen fehlt das Tageslicht – genau dieses bremst tagsüber (mind. 2 Std./Tag) über Dopamin in der Netzhaut das übermäßige Längenwachstum des Augapfels (Kurzsichtigkeit)."
     },
     {
       id: "phone",
-      x: 52,
-      y: 54,
+      x: 54,
+      y: 55,
+      w: 22,
+      h: 30,
       title: "Hell leuchtendes Smartphone vorm Gesicht",
       clue: "Kurzer Leseabstand (~15 cm) verkrampft den Ziliarmuskel! Dazu strahlt das Display kurzwelliges Blaulicht ab, das dem Gehirn „Tag“ meldet und Melatonin bremst."
     },
     {
       id: "desk",
-      x: 88,
-      y: 55,
+      x: 87,
+      y: 54,
+      w: 24,
+      h: 32,
       title: "Später Laptop & Schlafenszeit",
       clue: "Nicht nur die Lichtfarbe, sondern auch hohe Display-Helligkeit und spannende Inhalte am späten Abend halten das Gehirn wach. Besser: 30–60 Min. vor dem Schlafen Bildschirme aus!"
     }
@@ -96,28 +102,36 @@ window.OpticLab.EscapeRoom = (function () {
     {
       id: "m1",
       x: 24,
-      y: 25,
+      y: 26,
+      w: 40,
+      h: 40,
       title: "Dunkle Sonnenbrille",
       clue: "Verdunkelt die Sicht – aber hat sie wirklich einen UV-400-Filter? Ohne Schutz weitet sich die Pupille und lässt noch mehr UV-Licht ins Auge!"
     },
     {
       id: "m2",
-      x: 26,
-      y: 74,
+      x: 25,
+      y: 72,
+      w: 42,
+      h: 40,
       title: "Grüner Laserpointer & Spiegel",
       clue: "Spiegel & Laser: Hornhaut und Augenlinse wirken wie eine starke Sammellinse und bündeln den Strahl gefährlich exakt auf dem Gelben Fleck."
     },
     {
       id: "m3",
-      x: 68,
-      y: 31,
+      x: 74,
+      y: 27,
+      w: 44,
+      h: 42,
       title: "Kontaktlinsen-Box am Wasserhahn",
       clue: "Achtung am Waschbecken! Leitungswasser ist nicht steril und kann Bakterien sowie Amöben enthalten – Lebensgefahr für die Hornhaut!"
     },
     {
       id: "m4",
-      x: 68,
-      y: 74,
+      x: 74,
+      y: 72,
+      w: 44,
+      h: 40,
       title: "Schutzbrille & Chemikalien",
       clue: "Klarsicht-Schutzbrille: schützt Hornhaut und Bindehaut zuverlässig vor Spritzern, Säuren, Laugen und Funkenflug."
     }
@@ -127,21 +141,27 @@ window.OpticLab.EscapeRoom = (function () {
     {
       id: "ecar",
       x: 22,
-      y: 53,
+      y: 51,
+      w: 32,
+      h: 34,
       title: "Leises E-Auto am Zebrastreifen",
       clue: "Elektroautos sind bei niedrigem Tempo flüsterleise – mit Musik auf den Ohren bemerkst du das herannahende Fahrzeug oft viel zu spät!"
     },
     {
       id: "headphones",
       x: 58,
-      y: 34,
+      y: 44,
+      w: 18,
+      h: 40,
       title: "Over-Ear-Kopfhörer auf dem Rad",
       clue: "Noise-Cancelling und volle Lautstärke schotten beide Ohren ab. Nach § 23 Abs. 1 StVO darf dein Gehör beim Fahren nicht durch Geräte beeinträchtigt werden!"
     },
     {
       id: "ambulance",
-      x: 81,
-      y: 41,
+      x: 82,
+      y: 40,
+      w: 28,
+      h: 44,
       title: "Rettungswagen mit Martinshorn",
       clue: "Das Martinshorn warnt schon aus großer Entfernung – wer es wegen Kopfhörern überhört, riskiert schwere Unfälle, Bußgeld und Mitschuld."
     }
@@ -842,7 +862,7 @@ window.OpticLab.EscapeRoom = (function () {
         <button
           type="button"
           class="escape-hotspot ${found ? "is-found" : ""} ${cfg.hintGlow && !found ? "is-hint-pulse" : ""}"
-          style="left:${h.x}%; top:${h.y}%;"
+          style="left:${h.x}%; top:${h.y}%; width:${h.w || 22}%; height:${h.h || 28}%;"
           data-hotspot-scene="${cfg.sceneId}"
           data-hotspot-id="${h.id}"
           aria-label="${found ? h.title : "Versteckte Spur im Suchbild"}"

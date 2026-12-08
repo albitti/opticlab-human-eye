@@ -72,29 +72,29 @@ window.OpticLab.EscapeRoom = (function () {
     {
       id: "window",
       x: 24,
-      y: 38,
-      w: 26,
-      h: 52,
+      y: 40,
+      w: 34,
+      h: 66,
       title: "Nachtfenster ohne Tageslicht",
       searchHint: "Schau nach links oben aus dem Zimmer hinaus – dort fehlt etwas Wichtiges für gesunde Augen am Tag.",
       clue: "Draußen fehlt das Tageslicht – genau dieses bremst tagsüber (mind. 2 Std./Tag) über Dopamin in der Netzhaut das übermäßige Längenwachstum des Augapfels (Kurzsichtigkeit)."
     },
     {
       id: "phone",
-      x: 54,
+      x: 56,
       y: 55,
-      w: 22,
-      h: 30,
+      w: 28,
+      h: 42,
       title: "Hell leuchtendes Smartphone vorm Gesicht",
       searchHint: "Achte auf die Mitte des Bildes: Welches hell leuchtende Gerät befindet sich viel zu nah am Gesicht?",
       clue: "Kurzer Leseabstand (~15 cm) verkrampft den Ziliarmuskel! Dazu strahlt das Display kurzwelliges Blaulicht ab, das dem Gehirn „Tag“ meldet und Melatonin bremst."
     },
     {
       id: "desk",
-      x: 87,
-      y: 54,
-      w: 24,
-      h: 32,
+      x: 85,
+      y: 56,
+      w: 28,
+      h: 44,
       title: "Später Laptop & Schlafenszeit",
       searchHint: "Wirf einen Blick nach rechts auf den Schreibtisch – dort läuft spät abends noch ein zweiter Bildschirm.",
       clue: "Nicht nur die Lichtfarbe, sondern auch hohe Display-Helligkeit und spannende Inhalte am späten Abend halten das Gehirn wach. Besser: 30–60 Min. vor dem Schlafen Bildschirme aus!"
@@ -106,8 +106,8 @@ window.OpticLab.EscapeRoom = (function () {
       id: "m1",
       x: 24,
       y: 26,
-      w: 40,
-      h: 40,
+      w: 46,
+      h: 46,
       title: "Dunkle Sonnenbrille",
       searchHint: "Schau links oben auf der Werkbank nach einem dunklen Accessoire für sonnige Tage.",
       clue: "Verdunkelt die Sicht – aber hat sie wirklich einen UV-400-Filter? Ohne Schutz weitet sich die Pupille und lässt noch mehr UV-Licht ins Auge!"
@@ -115,29 +115,29 @@ window.OpticLab.EscapeRoom = (function () {
     {
       id: "m2",
       x: 25,
-      y: 72,
-      w: 42,
-      h: 40,
+      y: 74,
+      w: 46,
+      h: 46,
       title: "Grüner Laserpointer & Spiegel",
       searchHint: "Schau links unten auf der Werkbank – dort liegen ein gefährlicher Lichtstrahl und ein Spiegel.",
       clue: "Spiegel & Laser: Hornhaut und Augenlinse wirken wie eine starke Sammellinse und bündeln den Strahl gefährlich exakt auf dem Gelben Fleck."
     },
     {
       id: "m3",
-      x: 74,
-      y: 27,
-      w: 44,
-      h: 42,
+      x: 75,
+      y: 26,
+      w: 46,
+      h: 46,
       title: "Kontaktlinsen-Box am Wasserhahn",
       searchHint: "Schau rechts oben am Waschbecken: Dort liegt etwas Kleines für die Augen direkt neben Leitungswasser.",
       clue: "Achtung am Waschbecken! Leitungswasser ist nicht steril und kann Bakterien sowie Amöben enthalten – Lebensgefahr für die Hornhaut!"
     },
     {
       id: "m4",
-      x: 74,
-      y: 72,
-      w: 44,
-      h: 40,
+      x: 75,
+      y: 74,
+      w: 46,
+      h: 46,
       title: "Schutzbrille & Chemikalien",
       searchHint: "Schau rechts unten auf der Werkbank bei den Chemikalien nach dem passenden Augenschutz.",
       clue: "Klarsicht-Schutzbrille: schützt Hornhaut und Bindehaut zuverlässig vor Spritzern, Säuren, Laugen und Funkenflug."
@@ -147,30 +147,30 @@ window.OpticLab.EscapeRoom = (function () {
   const S4_HOTSPOTS = [
     {
       id: "ecar",
-      x: 22,
+      x: 23,
       y: 51,
-      w: 32,
-      h: 34,
+      w: 38,
+      h: 46,
       title: "Leises E-Auto am Zebrastreifen",
       searchHint: "Schau links an den Zebrastreifen: Welches moderne Fahrzeug nähert sich dort fast lautlos?",
       clue: "Elektroautos sind bei niedrigem Tempo flüsterleise – mit Musik auf den Ohren bemerkst du das herannahende Fahrzeug oft viel zu spät!"
     },
     {
       id: "headphones",
-      x: 58,
-      y: 44,
-      w: 18,
-      h: 40,
+      x: 56.5,
+      y: 50,
+      w: 25,
+      h: 58,
       title: "Over-Ear-Kopfhörer auf dem Rad",
       searchHint: "Schau genau auf den Kopf der Person in der Bildmitte – warum hört sie ihre Umgebung kaum?",
       clue: "Noise-Cancelling und volle Lautstärke schotten beide Ohren ab. Nach § 23 Abs. 1 StVO darf dein Gehör beim Fahren nicht durch Geräte beeinträchtigt werden!"
     },
     {
       id: "ambulance",
-      x: 82,
-      y: 40,
+      x: 84,
+      y: 42,
       w: 28,
-      h: 44,
+      h: 54,
       title: "Rettungswagen mit Martinshorn",
       searchHint: "Schau nach rechts auf die Fahrbahn: Welches Einsatzfahrzeug nähert sich mit Blaulicht und Signal?",
       clue: "Das Martinshorn warnt schon aus großer Entfernung – wer es wegen Kopfhörern überhört, riskiert schwere Unfälle, Bußgeld und Mitschuld."
@@ -968,6 +968,36 @@ window.OpticLab.EscapeRoom = (function () {
     return isGta ? "images/gta-escape-bike.jpg?v=de39" : "images/escape-scene-bike-traffic.jpg";
   }
 
+  function getSearchProximity(pctX, pctY, hotspots, foundMap) {
+    let minDist = Infinity;
+    hotspots.forEach(function (h) {
+      if (foundMap[h.id]) return;
+      const hw = (h.w || 22) / 2;
+      const hh = (h.h || 28) / 2;
+      const dx = Math.max(h.x - hw - pctX, 0, pctX - (h.x + hw));
+      const dy = Math.max(h.y - hh - pctY, 0, pctY - (h.y + hh)) * (9 / 16);
+      const dist = Math.hypot(dx, dy);
+      if (dist < minDist) minDist = dist;
+    });
+    if (!isFinite(minDist)) return null;
+    if (minDist <= 0.5) return { dist: minDist, level: "lock", label: "Direkt am Ziel!", icon: "🎯", bars: 3 };
+    if (minDist <= 6) return { dist: minDist, level: "hot", label: "Ganz nah!", icon: "🔥", bars: 3 };
+    if (minDist <= 13) return { dist: minDist, level: "warm", label: "Wärmer", icon: "🌡️", bars: 2 };
+    return { dist: minDist, level: "cold", label: "Kalt", icon: "❄️", bars: 1 };
+  }
+
+  function updateRadarPill(radarEl, prox) {
+    if (!radarEl) return;
+    radarEl.classList.remove("is-cold", "is-warm", "is-hot", "is-lock");
+    const textEl = radarEl.querySelector(".radar-text");
+    if (!prox) {
+      if (textEl) textEl.textContent = "Such-Radar";
+      return;
+    }
+    radarEl.classList.add("is-" + prox.level);
+    if (textEl) textEl.textContent = prox.icon + " " + prox.label;
+  }
+
   function renderSearchScene(cfg) {
     const ui = state.searchUi[cfg.sceneId] || createSceneUi();
     const foundCount = cfg.hotspots.filter(function (h) { return !!cfg.foundMap[h.id]; }).length;
@@ -1045,6 +1075,12 @@ window.OpticLab.EscapeRoom = (function () {
         <div class="escape-scene-stage" data-scene-stage="${cfg.sceneId}">
           <img src="${cfg.img}" alt="${cfg.alt}" class="escape-scene-img" />
           ${spotsHtml}
+          ${!allFound ? `<span class="escape-proximity-halo" data-scene-halo="${cfg.sceneId}" aria-hidden="true"></span>
+          <div class="escape-radar-pill" data-scene-radar="${cfg.sceneId}" aria-hidden="true">
+            <span class="radar-dot"></span>
+            <span class="radar-bars"><i></i><i></i><i></i></span>
+            <span class="radar-text">Such-Radar</span>
+          </div>` : ""}
           <button
             type="button"
             class="stage-fs-icon-btn ${isFs ? "is-active" : ""}"
@@ -1880,6 +1916,41 @@ window.OpticLab.EscapeRoom = (function () {
 
     const stage = document.querySelector(`[data-scene-stage="${sceneId}"]`);
     if (stage) {
+      const haloEl = stage.querySelector(`[data-scene-halo="${sceneId}"]`);
+      const radarEl = stage.querySelector(`[data-scene-radar="${sceneId}"]`);
+
+      stage.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        const allDone = hotspots.every(function (h) { return !!foundMap[h.id]; });
+        if (allDone || e.target.closest(".stage-fs-icon-btn")) {
+          if (haloEl) haloEl.classList.remove("is-visible");
+          updateRadarPill(radarEl, null);
+          return;
+        }
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pctX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const pctY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        const prox = getSearchProximity(pctX, pctY, hotspots, foundMap);
+        if (!prox) {
+          if (haloEl) haloEl.classList.remove("is-visible");
+          updateRadarPill(radarEl, null);
+          return;
+        }
+        if (haloEl) {
+          haloEl.style.left = pctX.toFixed(2) + "%";
+          haloEl.style.top = pctY.toFixed(2) + "%";
+          haloEl.className = "escape-proximity-halo is-visible is-" + prox.level;
+        }
+        updateRadarPill(radarEl, prox);
+      });
+
+      stage.addEventListener("pointerleave", function (e) {
+        if (e.pointerType === "touch") return;
+        if (haloEl) haloEl.classList.remove("is-visible");
+        updateRadarPill(radarEl, null);
+      });
+
       stage.addEventListener("click", function (e) {
         if (e.target.closest(".escape-hotspot, .stage-fs-icon-btn")) return;
         const allDone = hotspots.every(function (h) { return !!foundMap[h.id]; });
@@ -1889,25 +1960,37 @@ window.OpticLab.EscapeRoom = (function () {
         if (!rect.width || !rect.height) return;
         const pctX = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
         const pctY = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+        const prox = getSearchProximity(pctX, pctY, hotspots, foundMap);
 
         AudioLab.playMissTap(state.soundEnabled);
+        updateRadarPill(radarEl, prox);
+
+        const level = prox ? prox.level : "cold";
         const marker = document.createElement("span");
-        marker.className = "escape-miss-marker";
+        marker.className = "escape-miss-marker is-prox-" + (level === "lock" ? "hot" : level);
         marker.style.left = pctX.toFixed(2) + "%";
         marker.style.top = pctY.toFixed(2) + "%";
         marker.setAttribute("aria-hidden", "true");
-        marker.textContent = "✕";
+        marker.textContent = level === "hot" || level === "lock" ? "🔥" : (level === "warm" ? "🌡️" : "✕");
         stage.appendChild(marker);
         setTimeout(function () {
           if (marker.parentNode) marker.parentNode.removeChild(marker);
         }, 760);
 
         ui.justFoundId = "";
-        ui.clueTone = "miss";
-        ui.lastClue = "<strong>🔍 Daneben getippt:</strong> Hier ist keine Gefahr – schau dir das Bild noch einmal genauer an!";
+        if (level === "hot" || level === "lock") {
+          ui.clueTone = "hint";
+          ui.lastClue = "<strong>🔥 Ganz nah dran!</strong> Eine versteckte Gefahr liegt direkt neben dieser Stelle – tippe noch etwas genauer hin.";
+        } else if (level === "warm") {
+          ui.clueTone = "hint";
+          ui.lastClue = "<strong>🌡️ Schon wärmer!</strong> Nicht weit von hier befindet sich eine versteckte Gefahr.";
+        } else {
+          ui.clueTone = "miss";
+          ui.lastClue = "<strong>❄️ Noch recht kalt:</strong> Hier ist keine Gefahr – schau dich in einem anderen Bereich des Bildes um!";
+        }
         const box = document.getElementById(`escape-clue-box-${sceneId}`);
         if (box) {
-          box.className = "callout escape-clue-callout is-tone-miss is-visible";
+          box.className = "callout escape-clue-callout is-tone-" + ui.clueTone + " is-visible";
           box.innerHTML = ui.lastClue;
           void box.offsetWidth;
         }

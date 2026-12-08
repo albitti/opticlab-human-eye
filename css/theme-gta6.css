@@ -1285,6 +1285,41 @@ body.theme-gta6 .dossier-link-chip:hover {
   color: #ffffff;
 }
 
+body.theme-gta6 .dossier-teaser-btn {
+  background: linear-gradient(135deg, #140a2a 0%, #220e42 100%);
+  border-color: rgba(0, 245, 212, 0.55);
+  color: #faf5ff;
+  box-shadow: 0 0 18px rgba(255, 46, 151, 0.18);
+}
+
+body.theme-gta6 .dossier-teaser-btn:hover {
+  border-color: #ff2e97;
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.28);
+}
+
+body.theme-gta6 .dossier-teaser-icon {
+  background: rgba(255, 46, 151, 0.2);
+}
+
+body.theme-gta6 .dossier-teaser-eyebrow {
+  color: #00f5d4;
+}
+
+body.theme-gta6 .dossier-teaser-question {
+  color: #faf5ff;
+}
+
+body.theme-gta6 .dossier-teaser-cta {
+  background: linear-gradient(135deg, #ff2e97, #7c3aed);
+  color: #ffffff;
+}
+
+body.theme-gta6 .dossier-teaser-btn.is-open .dossier-teaser-cta {
+  background: rgba(28, 15, 56, 0.94);
+  color: #e9d5ff;
+  border-color: rgba(0, 245, 212, 0.45);
+}
+
 /* GTA Comic-Artwork Rahmen für Themen-Illustrationen */
 body.theme-gta6 .topic-figure-card {
   background: rgba(16, 8, 34, 0.94);

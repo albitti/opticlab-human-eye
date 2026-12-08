@@ -989,10 +989,60 @@ window.OpticLab.EscapeRoom = (function () {
             <h3>${compactHeading || "📊 Fakten-Check &amp; Quellen-Dossier: Auge &amp; Ohr"}</h3>
             <p class="muted-note">Schülergerecht aufbereitete Zahlen von WHO, Umweltbundesamt, BVA/DOG, AOK &amp; ADAC/ADFC. Links öffnen sicher in einem neuen Tab.</p>
           </div>
+          <button type="button" class="btn btn-ghost btn-sm dossier-close-btn" id="escape-dossier-close-btn" aria-label="Statistik-Bereich zuklappen">✕ Zuklappen</button>
         </div>
         <div class="dossier-grid">${cardsHtml}</div>
       </section>
     `;
+  }
+
+  function renderDossierTeaser(context) {
+    const isVictory = context === "victory";
+    const question = isVictory
+      ? "Wie stark bedrohen Smartphones, Lärm &amp; Kopfhörer junge Augen und Ohren wirklich?"
+      : "Fast jeder Zweite bald kurzsichtig &amp; 1 Milliarde junge Ohren in Gefahr – stimmt das wirklich?";
+    const heading = isVictory
+      ? "📊 Fakten-Check, Statistiken &amp; externe Artikel zum Weiterlesen"
+      : "📊 Hintergrund-Statistiken &amp; externe Artikel (WHO, UBA, BVA, ADAC)";
+
+    return `
+      <div class="dossier-teaser-wrap">
+        <button
+          type="button"
+          class="dossier-teaser-btn ${state.dossierOpen ? "is-open" : ""}"
+          id="escape-dossier-teaser-btn"
+          aria-expanded="${state.dossierOpen ? "true" : "false"}"
+          aria-controls="escape-science-dossier">
+          <span class="dossier-teaser-icon" aria-hidden="true">📊</span>
+          <span class="dossier-teaser-copy">
+            <span class="dossier-teaser-eyebrow">Fakten-Check &amp; echte Studien · Klasse 8</span>
+            <span class="dossier-teaser-question">${question}</span>
+          </span>
+          <span class="dossier-teaser-cta">${state.dossierOpen ? "Zuklappen ▲" : "Statistiken aufdecken ↓"}</span>
+        </button>
+        ${state.dossierOpen ? renderScienceDossier(heading) : ""}
+      </div>
+    `;
+  }
+
+  function bindDossierToggleEvents() {
+    const teaserBtn = document.getElementById("escape-dossier-teaser-btn");
+    if (teaserBtn) {
+      teaserBtn.addEventListener("click", function () {
+        state.dossierOpen = !state.dossierOpen;
+        if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+        render();
+      });
+    }
+
+    const closeBtn = document.getElementById("escape-dossier-close-btn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        state.dossierOpen = false;
+        if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
+        render();
+      });
+    }
   }
 
   /* ---------------- HAUPT-RENDERING ---------------- */
@@ -1100,10 +1150,11 @@ window.OpticLab.EscapeRoom = (function () {
             <button type="button" class="btn btn-primary btn-lg" id="escape-start-btn">▶ Escape Room starten!</button>
           </div>
         </div>
-        ${renderScienceDossier("📊 Hintergrund-Statistiken &amp; externe Artikel (vorab oder nach dem Spiel)")}
+        ${renderDossierTeaser("intro")}
       </div>
     `;
     document.getElementById("escape-start-btn").addEventListener("click", startMission);
+    bindDossierToggleEvents();
   }
 
   /* ---------------- STATION 1: SUCHBILD & BLAULICHTFILTER ---------------- */
@@ -1528,6 +1579,7 @@ window.OpticLab.EscapeRoom = (function () {
     stopTimer();
     AudioLab.stopAll();
     state.finished = true;
+    state.dossierOpen = false;
     state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
 
     const speedBonus = Math.max(0, 600 - state.elapsedSec);
@@ -1601,7 +1653,7 @@ window.OpticLab.EscapeRoom = (function () {
           </div>
         </div>
 
-        ${renderScienceDossier("📊 Fakten-Check, Statistiken &amp; externe Artikel zum Weiterlesen")}
+        ${renderDossierTeaser("victory")}
       </div>
     `;
 
@@ -1613,6 +1665,7 @@ window.OpticLab.EscapeRoom = (function () {
         if (scoresBtn) scoresBtn.click();
       }
     });
+    bindDossierToggleEvents();
   }
 
   /* ---------------- EVENT-BINDUNG ---------------- */
@@ -1711,9 +1764,11 @@ window.OpticLab.EscapeRoom = (function () {
     if (dossierBtn) {
       dossierBtn.addEventListener("click", function () {
         state.dossierOpen = !state.dossierOpen;
+        if (window.OpticLab.Game && state.soundEnabled) window.OpticLab.Game.playSound("tick");
         render();
       });
     }
+    bindDossierToggleEvents();
 
     const hintBtn = document.getElementById("escape-hint-btn");
     if (hintBtn) {

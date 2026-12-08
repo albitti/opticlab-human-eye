@@ -1292,6 +1292,41 @@ body.theme-fallout .dossier-link-chip:hover {
   color: #fef08a;
 }
 
+body.theme-fallout .dossier-teaser-btn {
+  background: rgba(7, 24, 12, 0.96);
+  border-color: #39ff84;
+  color: #dcffe8;
+  box-shadow: 0 0 14px rgba(57, 255, 132, 0.18);
+}
+
+body.theme-fallout .dossier-teaser-btn:hover {
+  border-color: #f4c430;
+  box-shadow: 0 0 20px rgba(244, 196, 48, 0.28);
+}
+
+body.theme-fallout .dossier-teaser-icon {
+  background: rgba(57, 255, 132, 0.16);
+}
+
+body.theme-fallout .dossier-teaser-eyebrow {
+  color: #f4c430;
+}
+
+body.theme-fallout .dossier-teaser-question {
+  color: #dcffe8;
+}
+
+body.theme-fallout .dossier-teaser-cta {
+  background: #f4c430;
+  color: #031207;
+}
+
+body.theme-fallout .dossier-teaser-btn.is-open .dossier-teaser-cta {
+  background: rgba(9, 32, 16, 0.95);
+  color: #86efac;
+  border-color: rgba(57, 255, 132, 0.5);
+}
+
 @media print {
   body.theme-fallout,
   body.theme-fallout .card,

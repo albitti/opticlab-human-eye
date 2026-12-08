@@ -746,3 +746,38 @@ body.theme-kpop .illusion-opt-btn {
   border-radius: 18px 5px 18px 5px;
   border-color: rgba(168, 85, 247, 0.28);
 }
+
+body.theme-kpop .dossier-teaser-btn {
+  border-radius: 22px 6px 22px 6px;
+  border-color: rgba(236, 42, 150, 0.42);
+  background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 58%, #f5f3ff 100%);
+  color: #1e1b4b;
+}
+
+body.theme-kpop .dossier-teaser-btn:hover {
+  border-color: #ec2a96;
+  box-shadow: 0 10px 24px rgba(236, 42, 150, 0.16);
+}
+
+body.theme-kpop .dossier-teaser-icon {
+  background: rgba(236, 42, 150, 0.12);
+}
+
+body.theme-kpop .dossier-teaser-eyebrow {
+  color: #be185d;
+}
+
+body.theme-kpop .dossier-teaser-question {
+  color: #1e1b4b;
+}
+
+body.theme-kpop .dossier-teaser-cta {
+  background: linear-gradient(135deg, #ec2a96, #7c3aed);
+  color: #ffffff;
+}
+
+body.theme-kpop .dossier-teaser-btn.is-open .dossier-teaser-cta {
+  background: #fdf2f8;
+  color: #be185d;
+  border-color: rgba(236, 42, 150, 0.35);
+}

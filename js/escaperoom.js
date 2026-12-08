@@ -827,6 +827,13 @@ window.OpticLab.EscapeRoom = (function () {
   }
 
   /* ---------------- RENDER HELFER: SUCHBILD, MORSE, DOSSIER ---------------- */
+  function resolveSceneImg(key) {
+    const isGta = typeof document !== "undefined" && document.body && document.body.classList.contains("theme-gta6");
+    if (key === "bedroom") return isGta ? "images/gta-escape-bedroom.jpg?v=de39" : "images/escape-scene-bedroom.jpg";
+    if (key === "eyehazards") return isGta ? "images/gta-escape-eyehazards.jpg?v=de39" : "images/escape-scene-eyehazards.jpg";
+    return isGta ? "images/gta-escape-bike.jpg?v=de39" : "images/escape-scene-bike-traffic.jpg";
+  }
+
   function renderSearchScene(cfg) {
     const foundCount = cfg.hotspots.filter(function (h) { return !!cfg.foundMap[h.id]; }).length;
     const spotsHtml = cfg.hotspots.map(function (h, idx) {
@@ -1183,7 +1190,7 @@ window.OpticLab.EscapeRoom = (function () {
     const sceneHtml = renderSearchScene({
       sceneId: "s1",
       headline: "Aufgabe 1A · Suchbild: Finde die 3 versteckten Hinweise im Jugendzimmer!",
-      img: "images/escape-scene-bedroom.jpg",
+      img: resolveSceneImg("bedroom"),
       alt: "Jugendzimmer bei Nacht mit Smartphone im Bett, verdunkeltem Fenster und Laptop auf dem Schreibtisch",
       hotspots: S1_HOTSPOTS,
       foundMap: state.s1Found,
@@ -1368,7 +1375,7 @@ window.OpticLab.EscapeRoom = (function () {
     const sceneHtml = renderSearchScene({
       sceneId: "s3",
       headline: "Aufgabe 3A · Labor-Suchbild: Tippe alle 4 Alltagsgegenstände auf der Werkbank an!",
-      img: "images/escape-scene-eyehazards.jpg",
+      img: resolveSceneImg("eyehazards"),
       alt: "Laborwerkbank mit dunkler Sonnenbrille, grünem Laserpointer, Kontaktlinsenbehälter am Wasserhahn und Labor-Schutzbrille",
       hotspots: S3_HOTSPOTS,
       foundMap: state.s3Found,
@@ -1430,7 +1437,7 @@ window.OpticLab.EscapeRoom = (function () {
     const sceneHtml = renderSearchScene({
       sceneId: "s4",
       headline: "Aufgabe 4A · Radweg-Suchbild: Tippe alle 3 Gefahrenquellen in der Verkehrsszene an!",
-      img: "images/escape-scene-bike-traffic.jpg",
+      img: resolveSceneImg("bike"),
       alt: "Stadtstraße mit E-Auto am Zebrastreifen, Radfahrer mit Over-Ear-Kopfhörern und Rettungswagen mit Blaulicht",
       hotspots: S4_HOTSPOTS,
       foundMap: state.s4Found,

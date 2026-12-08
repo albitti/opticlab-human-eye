@@ -1320,20 +1320,79 @@ body.theme-gta6 .dossier-teaser-btn.is-open .dossier-teaser-cta {
   border-color: rgba(0, 245, 212, 0.45);
 }
 
-/* GTA Comic-Artwork Rahmen für Themen-Illustrationen */
+/* GTA Comic-Artwork Rahmen für Themen-Illustrationen, Escape-Szenen & Lightbox */
 body.theme-gta6 .topic-figure-card {
-  background: rgba(16, 8, 34, 0.94);
-  border: 2.5px solid #090414;
-  box-shadow: 5px 5px 0 #ff2e97, -2px -2px 0 #00f5d4;
-  border-radius: 14px;
+  background:
+    radial-gradient(circle at 92% 14%, rgba(255, 46, 151, 0.2), transparent 46%),
+    linear-gradient(135deg, rgba(16, 8, 34, 0.96), rgba(29, 12, 56, 0.94));
+  border: 3px solid #090414;
+  box-shadow: 6px 6px 0 #ff2e97, -3px -3px 0 #00f5d4;
+  border-radius: 12px;
+  padding: 14px;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  body.theme-gta6 .topic-figure-card {
+    grid-template-columns: 320px 1fr;
+  }
 }
 
 body.theme-gta6 .topic-figure-btn {
-  border-bottom: 2.5px solid #090414;
+  border: 3px solid #090414;
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #090414;
+  overflow: hidden;
 }
 
 body.theme-gta6 .topic-figure-btn img {
-  filter: contrast(1.04) saturate(1.06);
+  filter: contrast(1.06) saturate(1.08);
+}
+
+body.theme-gta6 .topic-zoom-pill {
+  background: linear-gradient(135deg, #ff2e97, #ff7b54);
+  color: #ffffff;
+  border: 2px solid #090414;
+  box-shadow: 2px 2px 0 #090414;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+body.theme-gta6 .topic-figure-caption strong {
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  letter-spacing: 0.04em;
+  color: #ffd166;
+  text-shadow: 2px 2px 0 #090414;
+  line-height: 1.15;
+}
+
+body.theme-gta6 .escape-scene-stage {
+  border: 3px solid #090414;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 #ff2e97, -2px -2px 0 #00f5d4;
+}
+
+body.theme-gta6 .media-lightbox-dialog {
+  background: linear-gradient(145deg, #120624 0%, #230c44 100%);
+  border: 3px solid #090414;
+  box-shadow: 8px 8px 0 #ff2e97, -4px -4px 0 #00f5d4;
+}
+
+body.theme-gta6 .media-lightbox-stage img {
+  border: 3px solid #090414;
+  box-shadow: 4px 4px 0 rgba(0, 245, 212, 0.45);
+}
+
+body.theme-gta6 .media-lightbox-meta h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  color: #ffd166;
+}
+
+body.theme-gta6 .media-lightbox-counter {
+  color: #00f5d4;
 }
 
 /* Druckfreundlicher Reset für Klassenarbeits-Lernübersicht & Lehrerstatistik */

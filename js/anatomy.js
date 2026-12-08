@@ -411,7 +411,29 @@ window.OpticLab.Anatomy = (function () {
     const labelsWrap = document.getElementById("labels-toggle-wrap");
     const svgStage = document.getElementById("eye-svg-stage");
     const stage3d = document.getElementById("eye-3d-stage");
+    const eyeGrid = document.querySelector("#tab-explore > .anatomy-grid");
+    const eyeStrip = document.querySelector("#tab-explore > .parts-strip-card");
+    const earRoot = document.getElementById("ear-module-root");
     const captionEl = document.querySelector("#tab-explore .diagram-caption");
+
+    if (mode === "ear") {
+      if (window.OpticLab.Eye3D) window.OpticLab.Eye3D.stopLoop();
+      stopChallengeTimer();
+      clearChallengePinMarks();
+      if (exploreToolbar) exploreToolbar.classList.add("is-hidden");
+      if (challengeBanner) challengeBanner.classList.add("is-hidden");
+      if (eyeGrid) eyeGrid.classList.add("is-hidden");
+      if (eyeStrip) eyeStrip.classList.add("is-hidden");
+      if (earRoot) earRoot.classList.remove("is-hidden");
+      if (window.OpticLab.Ear && window.OpticLab.Ear.refreshUI) {
+        window.OpticLab.Ear.refreshUI();
+      }
+      return;
+    }
+
+    if (eyeGrid) eyeGrid.classList.remove("is-hidden");
+    if (eyeStrip) eyeStrip.classList.remove("is-hidden");
+    if (earRoot) earRoot.classList.add("is-hidden");
 
     if (mode === "challenge") {
       if (window.OpticLab.Eye3D) window.OpticLab.Eye3D.stopLoop();
@@ -535,7 +557,10 @@ window.OpticLab.Anatomy = (function () {
       : "";
 
     card.innerHTML = `
-      <span class="detail-cat-pill cat-${part.category}">${part.categoryLabel}</span>
+      <div class="detail-header-row">
+        <span class="detail-cat-pill cat-${part.category}">${part.categoryLabel}</span>
+        <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="part-detail-card" aria-pressed="false" title="Text vorlesen">🔊 Vorlesen</button>
+      </div>
       <h2 class="detail-title">${part.name}</h2>
       <p class="muted-note" style="margin: -8px 0 0;">Wissenschaftlicher Fachbegriff: <em>${part.latin}</em></p>
       <p class="detail-role">${part.shortRole}</p>

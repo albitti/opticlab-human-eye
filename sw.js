@@ -1,26 +1,30 @@
 /* ==========================================================================
    SehLabor Service Worker — Offline-Fähigkeit für Schul-iPads & Klassenraum
    ========================================================================== */
-const CACHE_NAME = "sehlabor-v-de47";
+const CACHE_NAME = "sehlabor-v-de49";
 
 const CORE_ASSETS = [
   "/",
   "/index.html",
-  "/css/styles.css?v=de47",
-  "/js/data.js?v=de47",
-  "/js/gamification.js?v=de47",
-  "/js/eye3d.js?v=de47",
-  "/js/anatomy.js?v=de47",
-  "/js/labs.js?v=de47",
-  "/js/experiments.js?v=de47",
-  "/js/quiz.js?v=de47",
-  "/js/escaperoom.js?v=de47",
-  "/js/lobby.js?v=de47",
-  "/js/finaltest.js?v=de47",
-  "/js/jumpnrun.js?v=de47",
-  "/js/easteregg.js?v=de47",
-  "/js/media.js?v=de47",
-  "/js/app.js?v=de47",
+  "/css/styles.css?v=de49",
+  "/js/data.js?v=de49",
+  "/js/gamification.js?v=de49",
+  "/js/eye3d.js?v=de49",
+  "/js/anatomy.js?v=de49",
+  "/js/labs.js?v=de49",
+  "/js/experiments.js?v=de49",
+  "/js/quiz.js?v=de49",
+  "/js/escaperoom.js?v=de49",
+  "/js/lobby.js?v=de49",
+  "/js/finaltest.js?v=de49",
+  "/js/jumpnrun.js?v=de49",
+  "/js/minigames.js?v=de49",
+  "/js/easteregg.js?v=de49",
+  "/js/media.js?v=de49",
+  "/js/speech.js?v=de49",
+  "/js/ear.js?v=de49",
+  "/js/flashcards.js?v=de49",
+  "/js/app.js?v=de49",
   "/manifest.webmanifest",
   "/images/pwa-icon.svg"
 ];

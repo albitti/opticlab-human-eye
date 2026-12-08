@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de48" />
-  <link rel="stylesheet" href="css/theme-gta6.css?v=de48" />
+  <link rel="stylesheet" href="css/styles.css?v=de49" />
+  <link rel="stylesheet" href="css/theme-gta6.css?v=de49" />
 </head>
 
 <body class="theme-gta6">
@@ -91,7 +91,7 @@
         </button>
         <button class="nav-btn" data-tab="explore">
           <span class="nav-icon" aria-hidden="true">👁️</span>
-          <span>Bau des Auges</span>
+          <span>Auge &amp; Ohr</span>
         </button>
         <button class="nav-btn" data-tab="labs">
           <span class="nav-icon" aria-hidden="true">🔬</span>
@@ -137,10 +137,10 @@
       <div id="lobby-root"></div>
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-lobby-senses.jpg?v=de48"
+          data-lightbox-src="images/gta-lobby-senses.jpg?v=de49"
           data-lightbox-title="Wunderwerk der menschlichen Sinne"
           data-lightbox-caption="Sehen und Hören verbinden uns jeden Augenblick mit Licht, Farben, Stimmen und der Natur.">
-          <img src="images/gta-lobby-senses.jpg?v=de48" alt="Künstlerische Illustration: Menschliche Sinne, Auge und Schallwellen in Einklang mit der Natur" loading="lazy" />
+          <img src="images/gta-lobby-senses.jpg?v=de49" alt="Künstlerische Illustration: Menschliche Sinne, Auge und Schallwellen in Einklang mit der Natur" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -157,16 +157,16 @@
       <div class="section-header">
         <div>
           <span class="eyebrow">Teil 1 · Bau &amp; Funktion</span>
-          <h1 id="explore-heading">Bau und Funktion des menschlichen Auges</h1>
+          <h1 id="explore-heading">Bau und Funktion von Auge &amp; Ohr</h1>
           <p class="section-lead">
             Klicke einen Bestandteil im Längsschnitt an, um den Weg des Lichts von der Hornhaut bis zum Sehzentrum im
-            Gehirn zu erkunden – oder wechsle zur <strong>Zuordnungs-Übung</strong>, um alle Begriffe selbst zu
-            bestimmen.
+            Gehirn zu erkunden – oder wechsle zum <strong>Ohr-Modell</strong> bzw. zur <strong>Zuordnungs-Übung</strong>.
           </p>
         </div>
         <div class="mode-switcher" role="tablist" aria-label="Darstellungsmodus">
           <button class="mode-btn is-active" id="mode-explore-btn" data-anatomy-mode="explore">Erkunden</button>
           <button class="mode-btn" id="mode-3d-btn" data-anatomy-mode="explore3d">🧊 3D-Augapfel</button>
+          <button class="mode-btn" id="mode-ear-btn" data-anatomy-mode="ear">👂 Bau des Ohrs</button>
           <button class="mode-btn" id="mode-challenge-btn" data-anatomy-mode="challenge">Zuordnungs-Übung</button>
         </div>
       </div>
@@ -239,12 +239,14 @@
         <div class="parts-pill-grid" id="parts-pill-grid"></div>
       </div>
 
+      <div id="ear-module-root" class="ear-module-root is-hidden"></div>
+
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-explore-iris.jpg?v=de48"
+          data-lightbox-src="images/gta-explore-iris.jpg?v=de49"
           data-lightbox-title="Hornhaut, Regenbogenhaut (Iris) und Pupille"
           data-lightbox-caption="Die klare Hornhaut schützt das Auge und bündelt erstes Licht; die fein gezeichnete Iris regelt wie eine Blende die Weite der Pupille.">
-          <img src="images/gta-explore-iris.jpg?v=de48" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
+          <img src="images/gta-explore-iris.jpg?v=de49" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -273,6 +275,7 @@
         <button class="subtab-btn is-active" data-lab="accommodation">1. Akkommodation (Nah &amp; Fern)</button>
         <button class="subtab-btn" data-lab="pupil">2. Pupillenreflex (Adaptation)</button>
         <button class="subtab-btn" data-lab="defects">3. Fehlsichtigkeiten &amp; Sehhilfen</button>
+        <button class="subtab-btn" data-lab="colorvision">4. 🎨 Farbsehen &amp; Rot-Grün</button>
       </div>
 
       <!-- MODELL 1: AKKOMMODATION -->
@@ -336,6 +339,9 @@
             <div class="callout callout-info" id="acc-explanation">
               Lichtstrahlen eines nahen Gegenstands laufen auseinander. Der Ziliarmuskel zieht sich zusammen, die
               Linsenbänder erschlaffen und die elastische Augenlinse rundet sich ab.
+            </div>
+            <div class="speak-row">
+              <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="acc-explanation" aria-pressed="false">🔊 Erklärung vorlesen</button>
             </div>
 
             <div class="brain-preview-box" id="acc-brain-box">
@@ -432,6 +438,9 @@
               Durch den unwillkürlichen Pupillenreflex regelt die Regenbogenhaut die einfallende Lichtmenge und schützt
               die empfindliche Netzhaut vor Überblendung.
             </div>
+            <div class="speak-row">
+              <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="pupil-explanation" aria-pressed="false">🔊 Erklärung vorlesen</button>
+            </div>
           </aside>
         </div>
       </div>
@@ -448,11 +457,13 @@
               aria-label="Strahlengang bei Normalsichtigkeit, Kurzsichtigkeit und Weitsichtigkeit"></canvas>
             <div class="controls-panel defects-controls">
               <div class="control-group">
-                <span class="control-label">1. Bauform des Auges wählen:</span>
+                <span class="control-label">1. Bauform / Fehlsichtigkeit wählen:</span>
                 <div class="segmented-row" id="defect-condition-group">
                   <button class="seg-btn is-active" data-condition="normal">Normalsichtig</button>
-                  <button class="seg-btn" data-condition="myopia">Kurzsichtig (Myopie)</button>
-                  <button class="seg-btn" data-condition="hyperopia">Weitsichtig (Hyperopie)</button>
+                  <button class="seg-btn" data-condition="myopia">Kurzsichtig</button>
+                  <button class="seg-btn" data-condition="hyperopia">Weitsichtig</button>
+                  <button class="seg-btn" data-condition="presbyopia">Alterssichtig</button>
+                  <button class="seg-btn" data-condition="astigmatism">Hornhautverkrümmung</button>
                 </div>
               </div>
               <div class="control-group">
@@ -461,6 +472,7 @@
                   <button class="seg-btn is-active" data-glasses="none">Ohne Brille</button>
                   <button class="seg-btn" data-glasses="concave">Zerstreuungslinse ) (</button>
                   <button class="seg-btn" data-glasses="convex">Sammellinse ( )</button>
+                  <button class="seg-btn" data-glasses="cylinder">Zylinderlinse | |</button>
                 </div>
               </div>
             </div>
@@ -494,16 +506,135 @@
               Beim normalsichtigen Auge vereinigen sich die gebrochenen Lichtstrahlen genau auf der Netzhaut zu einem
               scharfen Bildpunkt.
             </div>
+            <div class="speak-row">
+              <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="defect-explanation" aria-pressed="false">🔊 Erklärung vorlesen</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- MODELL 4: FARBSEHEN & ROT-GRÜN-SEHSCHWÄCHE -->
+      <div id="lab-colorvision" class="lab-pane">
+        <div class="lab-grid">
+          <div class="card canvas-card">
+            <div class="canvas-top-bar">
+              <h2>Farbsehen &amp; Zapfen-Simulation (Rot-Grün-Sehschwäche)</h2>
+              <span class="status-pill status-good" id="cv-mode-badge">Alle 3 Zapfentypen aktiv</span>
+            </div>
+
+            <div class="cv-scene-wrap">
+              <svg id="cv-scene-svg" viewBox="0 0 720 320" role="img" aria-label="Testmotiv für Farbsehen: Ampel, Obstkorb und Ishihara-Farbkreis 74">
+                <defs>
+                  <filter id="cv-filter-deuteranopia" color-interpolation-filters="sRGB">
+                    <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0" />
+                  </filter>
+                  <filter id="cv-filter-protanopia" color-interpolation-filters="sRGB">
+                    <feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0" />
+                  </filter>
+                  <filter id="cv-filter-tritanopia" color-interpolation-filters="sRGB">
+                    <feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0" />
+                  </filter>
+                </defs>
+
+                <rect width="720" height="320" rx="14" fill="#0f172a" />
+
+                <!-- 1. Ampel links -->
+                <g>
+                  <rect x="42" y="34" width="96" height="236" rx="18" fill="#1e293b" stroke="#475569" stroke-width="3" />
+                  <circle cx="90" cy="84" r="28" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+                  <circle cx="90" cy="152" r="28" fill="#eab308" stroke="#ffffff" stroke-width="2" />
+                  <circle cx="90" cy="220" r="28" fill="#22c55e" stroke="#ffffff" stroke-width="2" />
+                  <text x="90" y="294" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">Verkehrsampel</text>
+                </g>
+
+                <!-- 2. Rote Erdbeeren im grünen Laub (Mitte) -->
+                <g>
+                  <rect x="174" y="34" width="236" height="236" rx="18" fill="#15803d" stroke="#22c55e" stroke-width="2" />
+                  <circle cx="228" cy="106" r="38" fill="#16a34a" />
+                  <circle cx="318" cy="96" r="44" fill="#22c55e" />
+                  <circle cx="360" cy="184" r="46" fill="#16a34a" />
+                  <circle cx="250" cy="200" r="48" fill="#22c55e" />
+                  <circle cx="242" cy="112" r="18" fill="#dc2626" />
+                  <circle cx="312" cy="156" r="20" fill="#ef4444" />
+                  <circle cx="348" cy="102" r="16" fill="#dc2626" />
+                  <circle cx="256" cy="206" r="17" fill="#ef4444" />
+                  <circle cx="212" cy="176" r="13" fill="#3b82f6" />
+                  <circle cx="372" cy="212" r="13" fill="#facc15" />
+                  <text x="292" y="294" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">Rote Beeren im Laub</text>
+                </g>
+
+                <!-- 3. Ishihara-Testkreis (74) rechts -->
+                <g>
+                  <circle cx="564" cy="152" r="112" fill="#e2e8f0" />
+                  <circle cx="502" cy="96" r="15" fill="#4ade80" />
+                  <circle cx="554" cy="68" r="14" fill="#22c55e" />
+                  <circle cx="614" cy="86" r="16" fill="#86efac" />
+                  <circle cx="484" cy="148" r="16" fill="#22c55e" />
+                  <circle cx="642" cy="148" r="15" fill="#4ade80" />
+                  <circle cx="496" cy="206" r="17" fill="#86efac" />
+                  <circle cx="556" cy="236" r="15" fill="#22c55e" />
+                  <circle cx="618" cy="214" r="16" fill="#4ade80" />
+                  <circle cx="564" cy="156" r="15" fill="#4ade80" />
+                  <circle cx="526" cy="206" r="13" fill="#22c55e" />
+                  <path d="M 504 114 L 548 114 L 520 192" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 24" />
+                  <path d="M 604 114 L 574 164 L 622 164 M 608 118 L 608 192" fill="none" stroke="#ea580c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 22" />
+                  <text x="564" y="294" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">Farbtest-Kreis (Zahl 74)</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-group">
+                <span class="control-label">Wähle die Zapfen-Wahrnehmung auf der Netzhaut:</span>
+                <div class="segmented-row" id="cv-mode-group">
+                  <button type="button" class="seg-btn is-active" data-cv-mode="normal">👁️ Normales Farbsehen</button>
+                  <button type="button" class="seg-btn" data-cv-mode="deuteranopia">Grün-Schwäche (Deuteranopie)</button>
+                  <button type="button" class="seg-btn" data-cv-mode="protanopia">Rot-Schwäche (Protanopie)</button>
+                  <button type="button" class="seg-btn" data-cv-mode="tritanopia">Blau-Gelb-Schwäche</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card lab-readout-card">
+            <h3>Aktive Zapfen in der Netzhaut</h3>
+            <div class="receptor-meter">
+              <div class="meter-row">
+                <span>🔴 L-Zapfen (Rot-Anteil)</span>
+                <div class="meter-track">
+                  <div class="meter-fill meter-cv-l" id="cv-cone-l" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="meter-row">
+                <span>🟢 M-Zapfen (Grün-Anteil)</span>
+                <div class="meter-track">
+                  <div class="meter-fill meter-cv-m" id="cv-cone-m" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="meter-row">
+                <span>🔵 S-Zapfen (Blau-Anteil)</span>
+                <div class="meter-track">
+                  <div class="meter-fill meter-cv-s" id="cv-cone-s" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout callout-info" id="cv-explanation">
+              Normales Farbsehen (Trichromasie): Alle drei Zapfentypen arbeiten zusammen.
+            </div>
+            <div class="speak-row">
+              <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="cv-explanation" aria-pressed="false">🔊 Erklärung vorlesen</button>
+            </div>
           </aside>
         </div>
       </div>
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-labs-optics.jpg?v=de48"
+          data-lightbox-src="images/gta-labs-optics.jpg?v=de49"
           data-lightbox-title="Lichtbrechung an Sammellinse und Prisma"
           data-lightbox-caption="Konvexe Sammellinsen bündeln parallele Lichtstrahlen in einem Brennpunkt — genau nach diesem Prinzip projiziert auch die elastische Augenlinse das Bild auf die Netzhaut.">
-          <img src="images/gta-labs-optics.jpg?v=de48" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
+          <img src="images/gta-labs-optics.jpg?v=de49" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -697,10 +828,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-experiments-color.jpg?v=de48"
+          data-lightbox-src="images/gta-experiments-color.jpg?v=de49"
           data-lightbox-title="Farbspektrum &amp; Zapfen in der Netzhaut"
           data-lightbox-caption="Drei verschiedene Zapfentypen (Rot, Grün, Blau) ermöglichen uns das Farbensehen im Sonnenlicht — bei intensiver Betrachtung ermüden einzelne Zapfen vorübergehend und lassen Komplementärfarben erscheinen.">
-          <img src="images/gta-experiments-color.jpg?v=de48" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
+          <img src="images/gta-experiments-color.jpg?v=de49" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -751,10 +882,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-escape-protection.jpg?v=de48"
+          data-lightbox-src="images/gta-escape-protection.jpg?v=de49"
           data-lightbox-title="Auge &amp; Ohr im digitalen Alltag schützen"
           data-lightbox-caption="UV-Schutzbrillen bewahren Netzhaut und Linse, gedrosselte Kopfhörer-Lautstärke schützt die empfindlichen Haarzellen im Innenohr, und bewusste Bildschirmpausen mit Blick ins Grüne entlasten die Augenmuskeln.">
-          <img src="images/gta-escape-protection.jpg?v=de48" alt="Sonnenbrille, ruhige Kopfhörer mit sanften Schallwellen und abgelegtes Smartphone vor einem grünen Wald-Fenster" loading="lazy" />
+          <img src="images/gta-escape-protection.jpg?v=de49" alt="Sonnenbrille, ruhige Kopfhörer mit sanften Schallwellen und abgelegtes Smartphone vor einem grünen Wald-Fenster" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -894,6 +1025,10 @@
         <button class="btn btn-secondary no-print" id="print-study-btn">🖨️ Lernübersicht drucken</button>
       </div>
 
+      <div class="study-section no-print" id="flashcards-section">
+        <div id="flashcards-root"></div>
+      </div>
+
       <div class="study-section">
         <h2>Vergleichstabellen im Überblick</h2>
         <div class="comparison-stack" id="comparison-tables-container"></div>
@@ -911,10 +1046,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-study-camera-eye.jpg?v=de48"
+          data-lightbox-src="images/gta-study-camera-eye.jpg?v=de49"
           data-lightbox-title="Vergleich: Fotoapparat &amp; menschliches Auge"
           data-lightbox-caption="Wie ein Fotoapparat besitzen Augen eine verstellbare Blende (Iris), ein Linsensystem (Hornhaut &amp; Linse), eine lichtdichte Kammer (Aderhaut) und eine lichtempfindliche Schicht (Netzhaut).">
-          <img src="images/gta-study-camera-eye.jpg?v=de48" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
+          <img src="images/gta-study-camera-eye.jpg?v=de49" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -956,21 +1091,24 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de48"></script>
-  <script src="js/gamification.js?v=de48"></script>
-  <script src="js/eye3d.js?v=de48"></script>
-  <script src="js/anatomy.js?v=de48"></script>
-  <script src="js/labs.js?v=de48"></script>
-  <script src="js/experiments.js?v=de48"></script>
-  <script src="js/quiz.js?v=de48"></script>
-  <script src="js/escaperoom.js?v=de48"></script>
-  <script src="js/lobby.js?v=de48"></script>
-  <script src="js/finaltest.js?v=de48"></script>
-  <script src="js/jumpnrun.js?v=de48"></script>
-  <script src="js/minigames.js?v=de48"></script>
-  <script src="js/easteregg.js?v=de48"></script>
-  <script src="js/media.js?v=de48"></script>
-  <script src="js/app.js?v=de48"></script>
+  <script src="js/data.js?v=de49"></script>
+  <script src="js/gamification.js?v=de49"></script>
+  <script src="js/eye3d.js?v=de49"></script>
+  <script src="js/anatomy.js?v=de49"></script>
+  <script src="js/labs.js?v=de49"></script>
+  <script src="js/experiments.js?v=de49"></script>
+  <script src="js/quiz.js?v=de49"></script>
+  <script src="js/escaperoom.js?v=de49"></script>
+  <script src="js/lobby.js?v=de49"></script>
+  <script src="js/finaltest.js?v=de49"></script>
+  <script src="js/jumpnrun.js?v=de49"></script>
+  <script src="js/minigames.js?v=de49"></script>
+  <script src="js/easteregg.js?v=de49"></script>
+  <script src="js/media.js?v=de49"></script>
+  <script src="js/speech.js?v=de49"></script>
+  <script src="js/ear.js?v=de49"></script>
+  <script src="js/flashcards.js?v=de49"></script>
+  <script src="js/app.js?v=de49"></script>
 </body>
 
 </html>

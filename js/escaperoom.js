@@ -1488,8 +1488,9 @@ window.OpticLab.EscapeRoom = (function () {
 
         ${state.dossierOpen ? renderScienceDossier("📊 Fakten-Dossier (während der Mission)") : ""}
 
-        <div class="card escape-station-card">
+        <div class="card escape-station-card" id="escape-station-card">
           <div class="escape-hint-row">
+            <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="escape-station-card" aria-pressed="false" title="Station vorlesen">🔊 Vorlesen</button>
             <button type="button" class="btn btn-secondary btn-sm" id="escape-hint-btn" ${state.hintVisible ? "disabled" : ""}>
               💡 Bio-Hinweis anzeigen (-40 Punkte)
             </button>

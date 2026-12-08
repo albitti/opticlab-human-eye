@@ -139,16 +139,21 @@ window.OpticLab.Quiz = (function () {
     container.innerHTML = `
       <div class="quiz-progress-row">
         <span>Aufgabe ${currentIdx + 1} von ${activeSet.length}</span>
-        <span class="quiz-topic-tag">${q.topic}</span>
+        <div class="detail-head-actions">
+          <span class="quiz-topic-tag">${q.topic}</span>
+          <button type="button" class="btn btn-ghost btn-sm speak-btn" data-speak-target="quiz-question-read-area" aria-pressed="false" title="Frage &amp; Antworten vorlesen">🔊 Vorlesen</button>
+        </div>
       </div>
       <div class="quiz-progress-bar">
         <div class="quiz-progress-fill" style="width: ${progressPct}%"></div>
       </div>
 
-      <h2 class="quiz-question-text">${q.question}</h2>
+      <div id="quiz-question-read-area">
+        <h2 class="quiz-question-text">${q.question}</h2>
 
-      <div class="quiz-options" id="quiz-options-list">
-        ${optionsHtml}
+        <div class="quiz-options" id="quiz-options-list">
+          ${optionsHtml}
+        </div>
       </div>
 
       <div id="quiz-feedback-slot"></div>

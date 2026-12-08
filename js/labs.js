@@ -18,8 +18,11 @@ window.OpticLab.Labs = (function () {
   let pupilAnimId = null;
 
   // Labor 3
-  let defectCondition = "normal"; // normal | myopia | hyperopia
-  let defectGlasses = "none";     // none | concave | convex
+  let defectCondition = "normal"; // normal | myopia | hyperopia | presbyopia | astigmatism
+  let defectGlasses = "none";     // none | concave | convex | cylinder
+
+  // Labor 4
+  let colorVisionMode = "normal"; // normal | deuteranopia | protanopia | tritanopia
 
   function init(callbacks) {
     onProgressUpdate = callbacks && callbacks.onProgressUpdate ? callbacks.onProgressUpdate : function () {};
@@ -27,6 +30,7 @@ window.OpticLab.Labs = (function () {
     initAccommodationLab();
     initPupilLab();
     initDefectsLab();
+    initColorVisionLab();
   }
 
   function recordLabProgress(labId) {
@@ -666,15 +670,29 @@ window.OpticLab.Labs = (function () {
 
     let baseFocalX = retinaX;
     if (defectCondition === "myopia") baseFocalX = retinaX - 46;
-    if (defectCondition === "hyperopia") baseFocalX = retinaX + 48;
+    if (defectCondition === "hyperopia" || defectCondition === "presbyopia") baseFocalX = retinaX + 46;
 
     let focalShift = 0;
     if (defectGlasses === "concave") focalShift = +46;
-    if (defectGlasses === "convex") focalShift = -48;
+    if (defectGlasses === "convex") focalShift = -46;
 
-    const focalX = baseFocalX + focalShift;
-    const errorPx = Math.abs(focalX - retinaX);
-    const isSharp = errorPx <= 6;
+    let focalX = baseFocalX + focalShift;
+    let focalX2 = focalX;
+    let isAstigUncorrected = false;
+    if (defectCondition === "astigmatism") {
+      if (defectGlasses === "cylinder") {
+        focalX = retinaX;
+        focalX2 = retinaX;
+      } else {
+        focalX = retinaX - 24 + (defectGlasses === "convex" ? -24 : defectGlasses === "concave" ? +24 : 0);
+        focalX2 = retinaX + 26 + (defectGlasses === "convex" ? -24 : defectGlasses === "concave" ? +24 : 0);
+        isAstigUncorrected = true;
+      }
+    }
+    const errorPx = isAstigUncorrected
+      ? Math.max(Math.abs(focalX - retinaX), Math.abs(focalX2 - retinaX))
+      : Math.abs(focalX - retinaX);
+    const isSharp = !isAstigUncorrected && errorPx <= 6;
 
     // Augapfel
     ctx.save();
@@ -695,22 +713,29 @@ window.OpticLab.Labs = (function () {
     ctx.lineWidth = 4.5;
     ctx.stroke();
 
-    // Hornhaut
+    // Hornhaut (mit Wellungs-Hinweis bei Astigmatismus)
     ctx.beginPath();
-    ctx.moveTo(lensX - 2, cy - 68);
-    ctx.quadraticCurveTo(lensX - 42, cy, lensX - 2, cy + 68);
-    ctx.strokeStyle = "#38bdf8";
+    if (defectCondition === "astigmatism") {
+      ctx.moveTo(lensX - 2, cy - 68);
+      ctx.bezierCurveTo(lensX - 48, cy - 28, lensX - 22, cy + 28, lensX - 2, cy + 68);
+      ctx.strokeStyle = "#f472b6";
+    } else {
+      ctx.moveTo(lensX - 2, cy - 68);
+      ctx.quadraticCurveTo(lensX - 42, cy, lensX - 2, cy + 68);
+      ctx.strokeStyle = "#38bdf8";
+    }
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // Augenlinse
+    // Augenlinse (flacher & gelblicher bei Alterssichtigkeit)
+    const lensBulge = defectCondition === "presbyopia" ? 13 : 26;
     ctx.beginPath();
     ctx.moveTo(lensX, cy - 46);
-    ctx.quadraticCurveTo(lensX + 26, cy, lensX, cy + 46);
-    ctx.quadraticCurveTo(lensX - 26, cy, lensX, cy - 46);
-    ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+    ctx.quadraticCurveTo(lensX + lensBulge, cy, lensX, cy + 46);
+    ctx.quadraticCurveTo(lensX - lensBulge, cy, lensX, cy - 46);
+    ctx.fillStyle = defectCondition === "presbyopia" ? "rgba(253, 224, 71, 0.78)" : "rgba(186, 230, 253, 0.85)";
     ctx.fill();
-    ctx.strokeStyle = "#38bdf8";
+    ctx.strokeStyle = defectCondition === "presbyopia" ? "#f59e0b" : "#38bdf8";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
@@ -753,63 +778,106 @@ window.OpticLab.Labs = (function () {
       ctx.textAlign = "center";
       ctx.fillText("Sammellinse", glassesX, cy - 80);
       ctx.restore();
+    } else if (defectGlasses === "cylinder") {
+      ctx.save();
+      ctx.fillStyle = "rgba(244, 114, 182, 0.3)";
+      ctx.strokeStyle = "#f472b6";
+      ctx.lineWidth = 2.4;
+      ctx.fillRect(glassesX - 9, cy - 68, 18, 136);
+      ctx.strokeRect(glassesX - 9, cy - 68, 18, 136);
+      ctx.beginPath();
+      ctx.moveTo(glassesX, cy - 62);
+      ctx.lineTo(glassesX, cy + 62);
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f9a8d4";
+      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Zylinderlinse | |", glassesX, cy - 80);
+      ctx.restore();
     }
 
     const offsets = [-36, -18, 0, 18, 36];
     const startX = 48;
-    const isNearTest = defectCondition === "hyperopia";
+    const isNearTest = defectCondition === "hyperopia" || defectCondition === "presbyopia";
 
-    offsets.forEach(function (dy) {
-      const yStart = isNearTest ? cy + dy * 0.25 : cy + dy;
-      const yAtGlasses = cy + dy;
-      let yAtEyeLens = yAtGlasses;
-      if (defectGlasses === "concave") yAtEyeLens = cy + dy * 1.16;
-      if (defectGlasses === "convex") yAtEyeLens = cy + dy * 0.82;
+    function traceBeamSet(fx, colorStr, rayOffsets) {
+      rayOffsets.forEach(function (dy) {
+        const yStart = isNearTest ? cy + dy * 0.25 : cy + dy;
+        const yAtGlasses = cy + dy;
+        let yAtEyeLens = yAtGlasses;
+        if (defectGlasses === "concave") yAtEyeLens = cy + dy * 1.16;
+        if (defectGlasses === "convex") yAtEyeLens = cy + dy * 0.82;
 
-      ctx.save();
-      ctx.strokeStyle = isSharp ? "rgba(52, 211, 153, 0.88)" : "rgba(251, 191, 36, 0.85)";
-      ctx.lineWidth = dy === 0 ? 1.5 : 2;
-      ctx.beginPath();
-      ctx.moveTo(startX, yStart);
-      ctx.lineTo(glassesX, yAtGlasses);
-      ctx.lineTo(lensX, yAtEyeLens);
-
-      if (focalX <= retinaX) {
-        const slope = (cy - yAtEyeLens) / (focalX - lensX);
-        const yAtRetina = cy + slope * (retinaX - focalX);
-        ctx.lineTo(focalX, cy);
-        ctx.lineTo(retinaX, yAtRetina);
-        ctx.stroke();
-      } else {
-        const slope = (cy - yAtEyeLens) / (focalX - lensX);
-        const yAtRetina = yAtEyeLens + slope * (retinaX - lensX);
-        ctx.lineTo(retinaX, yAtRetina);
-        ctx.stroke();
-
+        ctx.save();
+        ctx.strokeStyle = colorStr;
+        ctx.lineWidth = dy === 0 ? 1.5 : 2;
         ctx.beginPath();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(248, 113, 113, 0.78)";
-        ctx.moveTo(retinaX, yAtRetina);
-        ctx.lineTo(focalX, cy);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
+        ctx.moveTo(startX, yStart);
+        ctx.lineTo(glassesX, yAtGlasses);
+        ctx.lineTo(lensX, yAtEyeLens);
 
-    // Brennpunkt-Markierung
+        if (fx <= retinaX) {
+          const slope = (cy - yAtEyeLens) / (fx - lensX);
+          const yAtRetina = cy + slope * (retinaX - fx);
+          ctx.lineTo(fx, cy);
+          ctx.lineTo(retinaX, yAtRetina);
+          ctx.stroke();
+        } else {
+          const slope = (cy - yAtEyeLens) / (fx - lensX);
+          const yAtRetina = yAtEyeLens + slope * (retinaX - lensX);
+          ctx.lineTo(retinaX, yAtRetina);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(248, 113, 113, 0.78)";
+          ctx.moveTo(retinaX, yAtRetina);
+          ctx.lineTo(fx, cy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    if (isAstigUncorrected) {
+      traceBeamSet(focalX, "rgba(56, 189, 248, 0.9)", [-34, 34]);
+      traceBeamSet(focalX2, "rgba(244, 114, 182, 0.9)", [-18, 18]);
+    } else {
+      traceBeamSet(focalX, isSharp ? "rgba(52, 211, 153, 0.88)" : "rgba(251, 191, 36, 0.85)", offsets);
+    }
+
+    // Brennpunkt-Markierung(en)
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(focalX, cy, 6.5, 0, Math.PI * 2);
-    ctx.fillStyle = isSharp ? "#10b981" : "#ef4444";
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    if (isAstigUncorrected) {
+      [focalX, focalX2].forEach(function (fx, idx) {
+        ctx.beginPath();
+        ctx.arc(fx, cy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 0 ? "#38bdf8" : "#f472b6";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      });
+      ctx.fillStyle = "#f9a8d4";
+      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("2 getrennte Brennlinien!", retinaX, cy + 28);
+    } else {
+      ctx.beginPath();
+      ctx.arc(focalX, cy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = isSharp ? "#10b981" : "#ef4444";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-    ctx.fillStyle = isSharp ? "#6ee7b7" : "#fca5a5";
-    ctx.font = "700 12px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(isSharp ? "Brennpunkt (auf Netzhaut!)" : "Brennpunkt", focalX, cy + 28);
+      ctx.fillStyle = isSharp ? "#6ee7b7" : "#fca5a5";
+      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isSharp ? "Brennpunkt (auf Netzhaut!)" : "Brennpunkt", focalX, cy + 28);
+    }
     ctx.restore();
 
     ctx.fillStyle = "#cbd5e1";
@@ -821,10 +889,10 @@ window.OpticLab.Labs = (function () {
     ctx.textAlign = "center";
     ctx.fillText("Netzhaut", retinaX - 20, cy - eyeRy + 20);
 
-    updateDefectsReadout(focalX, retinaX, errorPx, isSharp);
+    updateDefectsReadout(focalX, retinaX, errorPx, isSharp, isAstigUncorrected);
   }
 
-  function updateDefectsReadout(focalX, retinaX, errorPx, isSharp) {
+  function updateDefectsReadout(focalX, retinaX, errorPx, isSharp, isAstigUncorrected) {
     const badge = document.getElementById("defect-status-badge");
     const simTarget = document.getElementById("vision-sim-target");
     const simDistTag = document.getElementById("vision-sim-distance-tag");
@@ -834,19 +902,30 @@ window.OpticLab.Labs = (function () {
     const explain = document.getElementById("defect-explanation");
 
     simDistTag.textContent =
-      defectCondition === "hyperopia" ? "Schulbuch-Seite (Nah)" : "Tafel im Klassenraum (Fern)";
+      defectCondition === "hyperopia" || defectCondition === "presbyopia"
+        ? "Schulbuch / Smartphone (Nähe ~30 cm)"
+        : "Tafel im Klassenraum (Ferne)";
 
-    const blurPx = isSharp ? 0 : Math.min(8, +(errorPx / 12).toFixed(1));
-    simTarget.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : "none";
+    if (isAstigUncorrected) {
+      simTarget.style.filter = "blur(1.8px)";
+      simTarget.style.transform = "scaleX(1.08) skewX(-5deg)";
+    } else {
+      const blurPx = isSharp ? 0 : Math.min(8, +(errorPx / 12).toFixed(1));
+      simTarget.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : "none";
+      simTarget.style.transform = "none";
+    }
 
     badge.className = "status-pill " + (isSharp ? "status-good" : "status-warn");
     badge.textContent = isSharp ? "Scharf auf Netzhaut!" : "Unscharfes Bild";
 
     if (defectCondition === "normal") shapeEl.textContent = "Normale Länge";
     else if (defectCondition === "myopia") shapeEl.textContent = "Zu lang (kurzsichtig)";
-    else shapeEl.textContent = "Zu kurz (weitsichtig)";
+    else if (defectCondition === "hyperopia") shapeEl.textContent = "Zu kurz (weitsichtig)";
+    else if (defectCondition === "presbyopia") shapeEl.textContent = "Linse unelastisch (Alter)";
+    else shapeEl.textContent = "Hornhaut ungleich gewölbt";
 
     if (isSharp) focalEl.textContent = "Genau auf der Netzhaut ✓";
+    else if (isAstigUncorrected) focalEl.textContent = "2 getrennte Brennlinien";
     else if (focalX < retinaX) focalEl.textContent = "VOR der Netzhaut";
     else focalEl.textContent = "HINTER der Netzhaut";
 
@@ -855,26 +934,114 @@ window.OpticLab.Labs = (function () {
       explain.textContent = "Ein normalsichtiges Auge (Emmetropie) hat genau die passende Augapfellänge und Brechkraft – die Strahlen treffen sich ohne Brille exakt auf der Netzhaut.";
     } else if (defectCondition === "normal" && defectGlasses !== "none") {
       simCaption.textContent = "Eine fremde Brille macht ein gesundes Auge unscharf!";
-      explain.textContent = `Eine ${defectGlasses === "concave" ? "Zerstreuungslinse" : "Sammellinse"} vor einem gesunden Auge verschiebt den Brennpunkt ${defectGlasses === "concave" ? "hinter" : "vor"} die Netzhaut, sodass das Bild verschwimmt.`;
+      explain.textContent = "Eine unnötige Brille verschiebt den Brennpunkt weg von der Netzhaut oder verzerrt die Abbildung.";
     } else if (defectCondition === "myopia" && defectGlasses === "none") {
       simCaption.textContent = "Die entfernte Tafel wirkt ohne Brille verschwommen.";
-      explain.textContent = "Bei Kurzsichtigkeit (Myopie) ist der Augapfel zu lang: Ferne Lichtstrahlen treffen sich bereits VOR der Netzhaut und laufen dahinter wieder auseinander. Teste eine Zerstreuungslinse!";
+      explain.textContent = "Bei Kurzsichtigkeit (Myopie) ist der Augapfel zu lang: Ferne Lichtstrahlen treffen sich bereits VOR der Netzhaut. Teste eine Zerstreuungslinse!";
     } else if (defectCondition === "myopia" && defectGlasses === "concave") {
       simCaption.textContent = "Korrigiert! Die Tafel ist jetzt gestochen scharf.";
-      explain.textContent = "Die Zerstreuungslinse (Konkavlinse) spreizt die einfallenden Strahlen leicht auseinander, bevor sie ins Auge gelangen – so wandert der Brennpunkt genau zurück auf die Netzhaut!";
-    } else if (defectCondition === "myopia" && defectGlasses === "convex") {
-      simCaption.textContent = "Noch unschärfer! Falsches Brillenglas bei Kurzsichtigkeit.";
-      explain.textContent = "Eine Sammellinse bündelt die Strahlen noch STÄRKER und zieht den Brennpunkt noch weiter vor die Netzhaut. Kurzsichtigkeit braucht eine Zerstreuungslinse (Konkavlinse).";
+      explain.textContent = "Die Zerstreuungslinse (Konkavlinse) spreizt die einfallenden Strahlen leicht auseinander – so wandert der Brennpunkt genau zurück auf die Netzhaut!";
+    } else if (defectCondition === "myopia") {
+      simCaption.textContent = "Falsches Brillenglas bei Kurzsichtigkeit.";
+      explain.textContent = "Kurzsichtigkeit braucht eine Zerstreuungslinse (Konkavlinse), die den Brennpunkt weiter nach hinten auf die Netzhaut verschiebt.";
     } else if (defectCondition === "hyperopia" && defectGlasses === "none") {
       simCaption.textContent = "Nahe Buchstaben wirken ohne Brille verschwommen.";
-      explain.textContent = "Bei Weitsichtigkeit (Hyperopie) ist der Augapfel zu kurz (oder die Linse zu schwach): Strahlen naher Gegenstände würden sich erst HINTER der Netzhaut treffen. Teste eine Sammellinse!";
+      explain.textContent = "Bei Weitsichtigkeit (Hyperopie) ist der Augapfel zu kurz: Strahlen naher Gegenstände würden sich erst HINTER der Netzhaut treffen. Teste eine Sammellinse!";
     } else if (defectCondition === "hyperopia" && defectGlasses === "convex") {
       simCaption.textContent = "Korrigiert! Lesen aus der Nähe ist jetzt glasklar.";
-      explain.textContent = "Die Sammellinse (Konvexlinse) bündelt das Licht bereits vor dem Auge stärker nach innen – dadurch rückt der Brennpunkt nach vorn direkt auf die Netzhaut!";
+      explain.textContent = "Die Sammellinse (Konvexlinse) bündelt das Licht vor dem Auge stärker nach innen – dadurch rückt der Brennpunkt direkt auf die Netzhaut!";
+    } else if (defectCondition === "hyperopia") {
+      simCaption.textContent = "Falsches Brillenglas bei Weitsichtigkeit.";
+      explain.textContent = "Weitsichtigkeit braucht eine Sammellinse (Konvexlinse), damit der Brennpunkt nach vorn auf die Netzhaut rückt.";
+    } else if (defectCondition === "presbyopia" && defectGlasses === "none") {
+      simCaption.textContent = "Kleine Schrift aus 30 cm Abstand wirkt unscharf.";
+      explain.textContent = "Bei Alterssichtigkeit (Presbyopie, meist ab ~45 Jahren) verliert die Augenlinse ihre Elastizität: Sie kann sich für die Nähe nicht mehr stark genug wölben – der Brennpunkt liegt HINTER der Netzhaut.";
+    } else if (defectCondition === "presbyopia" && defectGlasses === "convex") {
+      simCaption.textContent = "Korrigiert! Die Lesebrille macht den Text wieder scharf.";
+      explain.textContent = "Eine Lesebrille enthält Sammellinsen (Konvexlinsen). Sie übernimmt die fehlende Nah-Brechkraft der steiferen Linse und zieht den Brennpunkt auf die Netzhaut!";
+    } else if (defectCondition === "presbyopia") {
+      simCaption.textContent = "Ungeeignete Linse bei Alterssichtigkeit.";
+      explain.textContent = "Bei Alterssichtigkeit fehlt positive Brechkraft für die Nähe – geholfen wird mit einer Sammellinse (Lesebrille).";
+    } else if (defectCondition === "astigmatism" && defectGlasses === "cylinder") {
+      simCaption.textContent = "Korrigiert! Beide Achsen werden punktgenau abgebildet.";
+      explain.textContent = "Eine torische Zylinderlinse bricht Licht in nur einer Achse gezielt stärker oder schwächer und gleicht die ungleichmäßig gekrümmte Hornhaut aus!";
     } else {
-      simCaption.textContent = "Noch unschärfer! Falsches Brillenglas bei Weitsichtigkeit.";
-      explain.textContent = "Eine Zerstreuungslinse spreizt das Licht zusätzlich auf und verschiebt den Brennpunkt noch weiter hinter die Netzhaut. Weitsichtigkeit braucht eine Sammellinse (Konvexlinse).";
+      simCaption.textContent = "Verzerrte Buchstaben durch zwei getrennte Brennlinien!";
+      explain.textContent = "Bei einer Hornhautverkrümmung (Astigmatismus) ist die Hornhaut nicht exakt kugelförmig, sondern in zwei Richtungen verschieden gewölbt: Punkte wirken wie kleine Striche. Teste die Zylinderlinse!";
     }
+  }
+
+  /* ========================================================================
+     LABOR 4: FARBSEHEN & ROT-GRÜN-SEHSCHWÄCHE-SIMULATOR
+     ======================================================================== */
+  const COLOR_VISION_INFO = {
+    normal: {
+      badge: "Alle 3 Zapfentypen aktiv",
+      tone: "status-good",
+      l: 100,
+      m: 100,
+      s: 100,
+      explain: "Normales Farbsehen (Trichromasie): Im Tageslicht arbeiten alle drei Zapfentypen auf der Netzhaut zusammen – L-Zapfen (Rot), M-Zapfen (Grün) und S-Zapfen (Blau). Erst ihr Mischsignal lässt uns Millionen Farbtöne und Ampelfarben sicher unterscheiden."
+    },
+    deuteranopia: {
+      badge: "Grün-Schwäche (Deuteranopie)",
+      tone: "status-warn",
+      l: 100,
+      m: 8,
+      s: 100,
+      explain: "Bei der häufigsten Rot-Grün-Sehschwäche (Deuteranopie) fehlen oder schwächeln die Grün-Zapfen (M-Zapfen). Rot und Grün verschwimmen zu ähnlichen Gelb-/Brauntönen – die Zahl 74 im Testkreis verschwindet fast! Sie wird X-chromosomal vererbt (~8 % der Jungen, ~0,4 % der Mädchen)."
+    },
+    protanopia: {
+      badge: "Rot-Schwäche (Protanopie)",
+      tone: "status-warn",
+      l: 8,
+      m: 100,
+      s: 100,
+      explain: "Bei einer Rot-Schwäche (Protanopie) arbeiten die L-Zapfen (langwelliges Rot) kaum. Rotes Licht – etwa Bremslichter im Straßenverkehr oder rote Beeren im Laub – erscheint deutlich dunkler und bräunlich-grün."
+    },
+    tritanopia: {
+      badge: "Blau-Gelb-Schwäche (Tritanopie)",
+      tone: "status-warn",
+      l: 100,
+      m: 100,
+      s: 8,
+      explain: "Sehr seltene Störung der Blau-Zapfen (S-Zapfen, ca. 1 von 10.000 Menschen): Blau wirkt grünlich und Gelb erscheint blass oder rosa. Im Gegensatz zur Rot-Grün-Schwäche liegt das Gen dafür auf Chromosom 7 (nicht geschlechtsgebunden)."
+    }
+  };
+
+  function applyColorVisionUI() {
+    const svg = document.getElementById("cv-scene-svg");
+    const info = COLOR_VISION_INFO[colorVisionMode] || COLOR_VISION_INFO.normal;
+    if (svg) {
+      svg.style.filter = colorVisionMode === "normal" ? "none" : `url(#cv-filter-${colorVisionMode})`;
+    }
+    const badge = document.getElementById("cv-mode-badge");
+    if (badge) {
+      badge.className = "status-pill " + info.tone;
+      badge.textContent = info.badge;
+    }
+    const barL = document.getElementById("cv-cone-l");
+    const barM = document.getElementById("cv-cone-m");
+    const barS = document.getElementById("cv-cone-s");
+    if (barL) barL.style.width = info.l + "%";
+    if (barM) barM.style.width = info.m + "%";
+    if (barS) barS.style.width = info.s + "%";
+    const exp = document.getElementById("cv-explanation");
+    if (exp) exp.textContent = info.explain;
+  }
+
+  function initColorVisionLab() {
+    document.querySelectorAll("[data-cv-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        colorVisionMode = btn.getAttribute("data-cv-mode");
+        document.querySelectorAll("[data-cv-mode]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        recordLabProgress("colorvision");
+        applyColorVisionUI();
+      });
+    });
+    applyColorVisionUI();
   }
 
   return { init: init, drawAccommodation: drawAccommodation, drawPupil: drawPupil, drawDefects: drawDefects };

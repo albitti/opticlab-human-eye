@@ -297,6 +297,9 @@ window.OpticLab.Progress = (function () {
   window.OpticLab.updateProgressUI = updateProgressUI;
 
   function switchTab(target) {
+    if (window.OpticLab.Speech && window.OpticLab.Speech.stop) {
+      window.OpticLab.Speech.stop();
+    }
     if (target !== "explore" && window.OpticLab.Anatomy && window.OpticLab.Anatomy.exitFullscreen) {
       window.OpticLab.Anatomy.exitFullscreen();
     }
@@ -515,6 +518,15 @@ window.OpticLab.Progress = (function () {
     if (window.OpticLab.Media) {
       window.OpticLab.Media.init();
     }
+    if (window.OpticLab.Speech) {
+      window.OpticLab.Speech.init();
+    }
+    if (window.OpticLab.Ear) {
+      window.OpticLab.Ear.init();
+    }
+    if (window.OpticLab.Flashcards) {
+      window.OpticLab.Flashcards.init();
+    }
 
     const playerChip = document.getElementById("header-player-chip");
     if (playerChip) {
@@ -558,6 +570,12 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
         window.OpticLab.Anatomy.refreshUI();
       }
+      if (window.OpticLab.Ear && window.OpticLab.Ear.reloadForUser) {
+        window.OpticLab.Ear.reloadForUser();
+      }
+      if (window.OpticLab.Flashcards && window.OpticLab.Flashcards.reloadForUser) {
+        window.OpticLab.Flashcards.reloadForUser();
+      }
       if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
         window.OpticLab.Experiments.refreshUI();
       }
@@ -594,6 +612,12 @@ window.OpticLab.Progress = (function () {
       }
       if (window.OpticLab.Anatomy && window.OpticLab.Anatomy.refreshUI) {
         window.OpticLab.Anatomy.refreshUI();
+      }
+      if (window.OpticLab.Ear && window.OpticLab.Ear.resetForUser) {
+        window.OpticLab.Ear.resetForUser();
+      }
+      if (window.OpticLab.Flashcards && window.OpticLab.Flashcards.resetForUser) {
+        window.OpticLab.Flashcards.resetForUser();
       }
       if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
         window.OpticLab.Experiments.refreshUI();

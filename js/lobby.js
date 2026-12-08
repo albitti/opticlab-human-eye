@@ -1068,7 +1068,7 @@ window.OpticLab.Lobby = (function () {
         tab: "arcade",
         icon: "🎮",
         title: "Spiele",
-        desc: "Brillen-Doktor, Lichtweg-Sprint & Nerven-Hopser (Rang & Rekorde oben in der Punkteleiste)",
+        desc: "Brillen-Doktor, Lichtweg-Sprint, Nerven-Hopser, Schärfe-Sniper, Pupillen-Reflex & Zapfen-Mix",
         stat: statMap.arcade
       },
       {

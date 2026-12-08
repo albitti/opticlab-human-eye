@@ -2,7 +2,7 @@ import { metric } from '@vercel/functions';
 import { verifySessionToken } from '../lib/crypto.js';
 import { decryptFromRedis, encryptForRedis, getRedis, recordRedisCommands } from '../lib/redis.js';
 
-const BOARDS = ['escape', 'clinic', 'lightpath', 'jumpnrun', 'anatomy', 'quiz'];
+const BOARDS = ['escape', 'clinic', 'lightpath', 'jumpnrun', 'sniper', 'pupil', 'cones', 'anatomy', 'quiz'];
 const MAX_ENTRIES = 25;
 const HIGHSCORES_HASH_KEY = 'sehlabor:highscores:v1';
 const CACHE_TTL_MS = 15000;

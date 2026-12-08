@@ -231,7 +231,7 @@ window.OpticLab.Game = (function () {
     { id: "brain",    name: "Gehirn (Sehzentrum)",   hint: "Bewusstes & aufrechtes Bild" }
   ];
 
-  const DISCIPLINE_BOARDS = ["escape", "clinic", "lightpath", "jumpnrun", "anatomy", "quiz"];
+  const DISCIPLINE_BOARDS = ["escape", "clinic", "lightpath", "jumpnrun", "sniper", "pupil", "cones", "anatomy", "quiz"];
 
   const BOARD_META = [
     { key: "total",     title: "🏆 Gesamtpunktzahl (Alle Bereiche)", isTotal: true },
@@ -239,6 +239,9 @@ window.OpticLab.Game = (function () {
     { key: "clinic",    title: "👓 Brillen-Doktor (60 s)" },
     { key: "lightpath", title: "💡 Lichtweg-Sprint" },
     { key: "jumpnrun",  title: "🎮 Nerven-Hopser (Jump & Run)" },
+    { key: "sniper",    title: "🎯 Schärfe-Sniper (60 s)" },
+    { key: "pupil",     title: "⚡ Pupillen-Reflex" },
+    { key: "cones",     title: "🎨 Zapfen-Mix" },
     { key: "anatomy",   title: "👁️ Zuordnungs-Übung" },
     { key: "quiz",      title: "📝 Wissenstest (12 Fragen)" }
   ];
@@ -249,6 +252,9 @@ window.OpticLab.Game = (function () {
       clinic: [],
       lightpath: [],
       jumpnrun: [],
+      sniper: [],
+      pupil: [],
+      cones: [],
       anatomy: [],
       quiz: []
     };
@@ -505,6 +511,9 @@ window.OpticLab.Game = (function () {
         });
         if (target !== "jumpnrun" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
           window.OpticLab.JumpNRun.pauseIfRunning();
+        }
+        if (window.OpticLab.Minigames && window.OpticLab.Minigames.pauseAll) {
+          window.OpticLab.Minigames.pauseAll();
         }
       });
     });
@@ -979,6 +988,9 @@ window.OpticLab.Game = (function () {
     renderHeroStats();
     if (!clinicState.running) renderClinicStartScreen();
     if (!lightState.running) renderLightPathStartScreen();
+    if (window.OpticLab.Minigames && window.OpticLab.Minigames.renderStartScreens) {
+      window.OpticLab.Minigames.renderStartScreens();
+    }
     renderLeaderboards();
     renderBadgesGrid();
   }
@@ -1554,6 +1566,7 @@ window.OpticLab.Game = (function () {
     fetchServerHighscores: fetchServerHighscores,
     setPlayerIdentity: setPlayerIdentity,
     getStatsSummary: getStatsSummary,
+    getHighscores: function () { return data.highscores; },
     playSound: playSound,
     launchConfetti: launchConfetti,
     showToast: showToast,

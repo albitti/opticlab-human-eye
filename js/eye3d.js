@@ -51,6 +51,7 @@ window.OpticLab.Eye3D = (function () {
     lookYaw: 0.0,          // Zusätzlicher Blickwinkel im Flugmodus
     lookPitch: 0.0,
     showRays: true,
+    showTree: false,
     showLabels: true,
     selectedId: "cornea",
     filter: "all"
@@ -109,7 +110,7 @@ window.OpticLab.Eye3D = (function () {
       target = add(camPos, norm([dx, dy, dz]));
       fov = 1.05;
     } else {
-      target = [0.06, 0.02, 0.0];
+      target = viewState.showTree ? [-0.26, 0.02, 0.0] : [0.06, 0.02, 0.0];
       const d = viewState.dist;
       const cp = Math.cos(viewState.pitch);
       const sp = Math.sin(viewState.pitch);
@@ -440,8 +441,133 @@ window.OpticLab.Eye3D = (function () {
       }
     }
 
-    // 7. Sichtbare animierte Lichtstrahlen (5 konvergierende Strahlen zum Gelben Fleck)
-    if (viewState.showRays) {
+    // 7. Motiv: Baum (aufrechtes 3D-Objekt vor der Hornhaut + verkleinertes, umgekehrtes Bild auf der Netzhaut)
+    const tx = -1.68;
+    function mapToRetina(u, v, rOffset) {
+      const yRet = -v * 0.70;
+      const zRet = -u * 0.70;
+      const rRet = 0.826 - (rOffset || 0);
+      const xRet = Math.sqrt(Math.max(0.08, rRet * rRet - yRet * yRet - zRet * zRet));
+      return [xRet, yRet, zRet];
+    }
+
+    if (viewState.showTree) {
+      function pushWorldPanel(pts, rgb, alpha, stroke, id, nVec) {
+        const cen = mul(add(add(pts[0], pts[1]), add(pts[2], pts[3])), 0.25);
+        faces.push({ pts: pts, center: cen, n: nVec || [0, 0, 1], rgb: rgb, alpha: alpha, stroke: stroke, spec: 4, id: id || "tree-motif" });
+      }
+      function pushRetinaQuad(uvList, rgb, alpha, stroke, rOffset) {
+        const pts = uvList.map(function (uv) { return mapToRetina(uv[0], uv[1], rOffset); });
+        const cen = mul(add(add(pts[0], pts[1]), add(pts[2], pts[3])), 0.25);
+        faces.push({ pts: pts, center: cen, n: [-1, 0, 0], rgb: rgb, alpha: alpha, stroke: stroke, spec: 0, id: "retina-image" });
+      }
+
+      // A) Aufrechter 3D-Baum vor der Hornhaut (kreuzende Ebenen in XY & XZ für volle 3D-Sichtbarkeit)
+      // Bodenstreifen unter dem Stamm (y = -0.38)
+      pushWorldPanel(
+        [[tx - 0.07, -0.38, -0.19], [tx + 0.07, -0.38, -0.19], [tx + 0.07, -0.38, 0.19], [tx - 0.07, -0.38, 0.19]],
+        [63, 131, 78], 0.92, "rgba(22, 101, 52, 0.45)", "tree-motif", [0, 1, 0]
+      );
+      // 3D-Stamm (zwei senkrechte Ebenen)
+      pushWorldPanel(
+        [[tx, -0.38, -0.045], [tx, -0.01, -0.045], [tx, -0.01, 0.045], [tx, -0.38, 0.045]],
+        [146, 92, 48], 0.98, "rgba(69, 26, 3, 0.45)", "tree-motif", [-1, 0, 0]
+      );
+      pushWorldPanel(
+        [[tx - 0.045, -0.38, 0], [tx - 0.045, -0.01, 0], [tx + 0.045, -0.01, 0], [tx + 0.045, -0.38, 0]],
+        [120, 74, 36], 0.98, "rgba(69, 26, 3, 0.45)", "tree-motif", [0, 0, 1]
+      );
+
+      // Dreistufige Baumkrone in 3D (je Ebene entlang Z und entlang X)
+      const crownTiers = [
+        { y0: -0.03, y1: 0.14, wBot: 0.25, wTop: 0.12, rgb: [22, 163, 74] },
+        { y0: 0.10,  y1: 0.26, wBot: 0.20, wTop: 0.09, rgb: [34, 197, 94] },
+        { y0: 0.21,  y1: 0.39, wBot: 0.13, wTop: 0.015, rgb: [74, 222, 128] }
+      ];
+      crownTiers.forEach(function (tier) {
+        pushWorldPanel(
+          [[tx, tier.y0, -tier.wBot], [tx, tier.y1, -tier.wTop], [tx, tier.y1, tier.wTop], [tx, tier.y0, tier.wBot]],
+          tier.rgb, 0.96, "rgba(20, 83, 45, 0.45)", "tree-motif", [-0.7, 0.3, 0.6]
+        );
+        pushWorldPanel(
+          [[tx - tier.wBot * 0.85, tier.y0, 0], [tx - tier.wTop * 0.85, tier.y1, 0], [tx + tier.wTop * 0.85, tier.y1, 0], [tx + tier.wBot * 0.85, tier.y0, 0]],
+          tier.rgb, 0.96, "rgba(20, 83, 45, 0.45)", "tree-motif", [0, 0.3, 1]
+        );
+      });
+
+      // Roter Blüten-/Apfelpunkt oben an der Krone als klares Orientierungsmerkmal
+      pushWorldPanel(
+        [[tx - 0.032, 0.26, 0.015], [tx - 0.032, 0.32, 0.015], [tx + 0.032, 0.32, 0.015], [tx + 0.032, 0.26, 0.015]],
+        [239, 68, 68], 1.0, "rgba(153, 27, 27, 0.6)", "tree-motif", [0, 0, 1]
+      );
+
+      // B) Verkleinertes, umgekehrtes Netzhautbild direkt auf der inneren Netzhautfläche
+      const haloSegs = 14;
+      for (let k = 0; k < haloSegs; k++) {
+        const a0 = (k / haloSegs) * Math.PI * 2;
+        const a1 = ((k + 1) / haloSegs) * Math.PI * 2;
+        pushRetinaQuad(
+          [[0, 0], [0.34 * Math.cos(a0), 0.35 * Math.sin(a0)], [0.34 * Math.cos(a1), 0.35 * Math.sin(a1)], [0, 0]],
+          [255, 251, 235], 0.34, null, 0
+        );
+      }
+      // Umgekehrter Stamm auf der Netzhaut (zeigt nach OBEN!)
+      pushRetinaQuad(
+        [[-0.05, -0.38], [-0.05, -0.01], [0.05, -0.01], [0.05, -0.38]],
+        [146, 84, 38], 0.98, "rgba(69, 26, 3, 0.55)", 0.002
+      );
+      // Umgekehrte grüne Baumkrone auf der Netzhaut (zeigt nach UNTEN!)
+      crownTiers.forEach(function (tier) {
+        pushRetinaQuad(
+          [[-tier.wBot, tier.y0], [-tier.wTop, tier.y1], [tier.wTop, tier.y1], [tier.wBot, tier.y0]],
+          tier.rgb, 0.98, "rgba(20, 83, 45, 0.55)", 0.003
+        );
+      });
+      // Roter Orientierungspunkt zeigt auf der Netzhaut nach UNTEN (leicht vorgelagert, damit er deutlich sichtbar bleibt)
+      pushRetinaQuad(
+        [[-0.036, 0.26], [-0.036, 0.32], [0.036, 0.32], [0.036, 0.26]],
+        [248, 113, 113], 1.0, "rgba(153, 27, 27, 0.7)", 0.008
+      );
+    }
+
+    // 8. Sichtbare animierte Lichtstrahlen (Parallelstrahlen oder kreuzende Baum-Strahlen)
+    if (viewState.showRays && viewState.showTree) {
+      const topSrc = [tx, 0.37, 0];
+      const topRet = mapToRetina(0, 0.37, 0.004);
+      const botSrc = [tx, -0.36, 0];
+      const botRet = mapToRetina(0, -0.36, 0.004);
+
+      const treeRays = [
+        // Kronenspitze -> untere Netzhaut (leuchtend grün)
+        { pts: [topSrc, [-1.06, 0.16, 0], [-0.55, 0.00, 0], topRet], color: "rgba(74, 222, 128, 0.95)", w: 2.2, pOff: 0.00 },
+        { pts: [topSrc, [-1.06, 0.25, 0], [-0.55, 0.20, 0], topRet], color: "rgba(134, 239, 172, 0.78)", w: 1.7, pOff: 0.35 },
+        // Stammfuß -> obere Netzhaut (warmes orange-gelb)
+        { pts: [botSrc, [-1.06, -0.16, 0], [-0.55, 0.00, 0], botRet], color: "rgba(251, 146, 60, 0.95)", w: 2.2, pOff: 0.18 },
+        { pts: [botSrc, [-1.06, -0.25, 0], [-0.55, -0.20, 0], botRet], color: "rgba(253, 186, 116, 0.78)", w: 1.7, pOff: 0.55 }
+      ];
+
+      treeRays.forEach(function (tr) {
+        for (let s = 0; s < tr.pts.length - 1; s++) {
+          lines.push({ a: tr.pts[s], b: tr.pts[s + 1], color: tr.color, width: tr.w });
+        }
+        const ph = (timeSec * 0.42 + tr.pOff) % 1;
+        let pulsePos;
+        if (ph < 0.36) {
+          pulsePos = add(tr.pts[0], mul(sub(tr.pts[1], tr.pts[0]), ph / 0.36));
+        } else if (ph < 0.56) {
+          pulsePos = add(tr.pts[1], mul(sub(tr.pts[2], tr.pts[1]), (ph - 0.36) / 0.20));
+        } else {
+          pulsePos = add(tr.pts[2], mul(sub(tr.pts[3], tr.pts[2]), (ph - 0.56) / 0.44));
+        }
+        lines.push({ isPhoton: true, pt: pulsePos });
+      });
+
+      const impT = (timeSec * 0.6) % 1;
+      lines.push({
+        isImpulse: true,
+        pt: [0.90 + impT * 0.56, 0.25 + impT * 0.14, 0.13 + impT * 0.05]
+      });
+    } else if (viewState.showRays) {
       const rayOffsets = [
         [0, 0],
         [0.14, 0],
@@ -748,6 +874,39 @@ window.OpticLab.Eye3D = (function () {
       22
     );
 
+    if (viewState.showTree) {
+      ctx.fillStyle = "rgba(6, 78, 59, 0.86)";
+      roundRect(ctx, 10, 40, 290, 24, 8);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(74, 222, 128, 0.75)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#dcfce7";
+      ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("🌳 Abbild auf Netzhaut: verkleinert & auf dem Kopf!", 18, 52);
+
+      // Kurze 3D-Praxisschilder direkt unter Baum & über/unter Netzhautbild (ohne Überlappung)
+      const treeTagPr = projectPoint([-1.68, -0.54, 0], cam, cssW, cssH);
+      if (treeTagPr && treeTagPr.x > 60 && treeTagPr.x < cssW - 60 && treeTagPr.y > 22 && treeTagPr.y < cssH - 18) {
+        roundRect(ctx, treeTagPr.x - 58, treeTagPr.y - 10, 116, 20, 6);
+        ctx.fillStyle = "rgba(22, 101, 52, 0.92)";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText("🌳 Baum (aufrecht)", treeTagPr.x, treeTagPr.y);
+      }
+      const retTagPr = projectPoint([0.84, 0.56, 0], cam, cssW, cssH);
+      if (retTagPr && retTagPr.x > 70 && retTagPr.x < cssW - 70 && retTagPr.y > 22 && retTagPr.y < cssH - 18) {
+        roundRect(ctx, retTagPr.x - 74, retTagPr.y - 10, 148, 20, 6);
+        ctx.fillStyle = "rgba(154, 52, 18, 0.92)";
+        ctx.fill();
+        ctx.fillStyle = "#fef3c7";
+        ctx.textAlign = "center";
+        ctx.fillText("🙃 Netzhautbild (umgekehrt)", retTagPr.x, retTagPr.y);
+      }
+      ctx.textAlign = "left";
+    }
+
     ctx.restore();
 
     if (isRunning) {
@@ -785,6 +944,7 @@ window.OpticLab.Eye3D = (function () {
           </div>
           <div class="eye3d-btn-group">
             <button type="button" class="btn btn-sm ${viewState.showRays ? "btn-primary" : "btn-ghost"}" id="eye3d-rays-btn">☀ Lichtstrahlen</button>
+            <button type="button" class="btn btn-sm ${viewState.showTree ? "btn-primary" : "btn-ghost"}" id="eye3d-tree-btn">🌳 Motiv: Baum</button>
             <button type="button" class="btn btn-sm btn-ghost" id="eye3d-reset-btn">↻ Zurücksetzen</button>
           </div>
         </div>
@@ -835,6 +995,7 @@ window.OpticLab.Eye3D = (function () {
     const orbitBtn = document.getElementById("eye3d-orbit-btn");
     const flyBtn = document.getElementById("eye3d-fly-btn");
     const raysBtn = document.getElementById("eye3d-rays-btn");
+    const treeBtn = document.getElementById("eye3d-tree-btn");
     const resetBtn = document.getElementById("eye3d-reset-btn");
 
     if (orbitBtn) {
@@ -859,11 +1020,26 @@ window.OpticLab.Eye3D = (function () {
         renderControls();
       });
     }
+    if (treeBtn) {
+      treeBtn.addEventListener("click", function () {
+        viewState.showTree = !viewState.showTree;
+        if (viewState.showTree) {
+          viewState.showRays = true;
+          if (viewState.mode === "orbit") {
+            viewState.cutaway = Math.max(viewState.cutaway, 0.80);
+            viewState.dist = Math.max(viewState.dist, 3.65);
+          }
+        } else if (viewState.mode === "orbit" && viewState.dist > 3.1) {
+          viewState.dist = 2.75;
+        }
+        renderControls();
+      });
+    }
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         viewState.yaw = 0.46;
         viewState.pitch = 0.22;
-        viewState.dist = 2.75;
+        viewState.dist = viewState.showTree ? 3.65 : 2.75;
         viewState.cutaway = 0.85;
         viewState.flyProgress = 0.0;
         viewState.autoFly = false;
@@ -1050,6 +1226,10 @@ window.OpticLab.Eye3D = (function () {
     stopLoop: stopLoop,
     setSelectedPart: function (id) { viewState.selectedId = id; },
     setShowLabels: function (flag) { viewState.showLabels = Boolean(flag); },
-    setFilter: function (cat) { viewState.filter = cat || "all"; }
+    setFilter: function (cat) { viewState.filter = cat || "all"; },
+    setShowTree: function (flag) {
+      viewState.showTree = Boolean(flag);
+      renderControls();
+    }
   };
 })();

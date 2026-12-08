@@ -295,6 +295,9 @@ window.OpticLab.Progress = (function () {
   window.OpticLab.updateProgressUI = updateProgressUI;
 
   function switchTab(target) {
+    if (target !== "explore" && window.OpticLab.Anatomy && window.OpticLab.Anatomy.exitFullscreen) {
+      window.OpticLab.Anatomy.exitFullscreen();
+    }
     const navBtns = document.querySelectorAll(".nav-btn[data-tab]");
     const panels = document.querySelectorAll(".tab-panel");
     const prevTab = currentActiveTab;

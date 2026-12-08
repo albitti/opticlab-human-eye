@@ -25,6 +25,7 @@ window.OpticLab.Anatomy = (function () {
     selectedId: "cornea",
     filter: "all",
     showLabels: true,
+    isFullscreen: false,
     challenge: {
       queue: [],
       currentId: null,
@@ -308,6 +309,79 @@ window.OpticLab.Anatomy = (function () {
 
     document.getElementById("challenge-hint-btn").addEventListener("click", showChallengeHint);
     document.getElementById("challenge-reset-btn").addEventListener("click", startChallenge);
+
+    const fsBtn = document.getElementById("explore-fullscreen-btn");
+    if (fsBtn) {
+      fsBtn.addEventListener("click", toggleExploreFullscreen);
+    }
+
+    function onNativeFsChange() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl && state.isFullscreen) {
+        state.isFullscreen = false;
+        applyFullscreenUI(false);
+      }
+    }
+    document.addEventListener("fullscreenchange", onNativeFsChange);
+    document.addEventListener("webkitfullscreenchange", onNativeFsChange);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.isFullscreen) {
+        exitExploreFullscreen();
+      }
+    });
+  }
+
+  function applyFullscreenUI(active) {
+    const tab = document.getElementById("tab-explore");
+    const fsBtn = document.getElementById("explore-fullscreen-btn");
+    if (tab) {
+      tab.classList.toggle("is-explore-fullscreen", active);
+    }
+    if (document.body) {
+      document.body.classList.toggle("explore-fs-open", active);
+    }
+    if (fsBtn) {
+      fsBtn.classList.toggle("is-active", active);
+      fsBtn.setAttribute("aria-pressed", active ? "true" : "false");
+      fsBtn.textContent = active ? "✕ Vollbild beenden" : "⛶ Vollbild";
+    }
+  }
+
+  function enterExploreFullscreen() {
+    state.isFullscreen = true;
+    applyFullscreenUI(true);
+    const tab = document.getElementById("tab-explore");
+    if (tab) {
+      try {
+        if (tab.requestFullscreen) {
+          const p = tab.requestFullscreen();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } else if (tab.webkitRequestFullscreen) {
+          tab.webkitRequestFullscreen();
+        }
+      } catch (err) {}
+    }
+  }
+
+  function exitExploreFullscreen() {
+    state.isFullscreen = false;
+    applyFullscreenUI(false);
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      try {
+        if (document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (err) {}
+    }
+  }
+
+  function toggleExploreFullscreen() {
+    if (state.isFullscreen) exitExploreFullscreen();
+    else enterExploreFullscreen();
   }
 
   function setMode(mode) {
@@ -747,5 +821,11 @@ window.OpticLab.Anatomy = (function () {
     updateExploredCounter();
   }
 
-  return { init: init, selectPart: selectPart, refreshUI: refreshUI, markActivePartViewed: markActivePartViewed };
+  return {
+    init: init,
+    selectPart: selectPart,
+    refreshUI: refreshUI,
+    markActivePartViewed: markActivePartViewed,
+    exitFullscreen: exitExploreFullscreen
+  };
 })();

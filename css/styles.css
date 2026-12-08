@@ -6948,6 +6948,74 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid var(--border);
 }
 
+/* Vollbildmodus für Teil 1: Bau & Funktion (Teile entdecken, 3D-Augapfel & Zuordnungs-Übung) */
+.mode-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body.explore-fs-open {
+  overflow: hidden;
+}
+
+#tab-explore.is-explore-fullscreen,
+#tab-explore:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 14px 20px 18px;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  animation: none !important;
+  transform: none !important;
+}
+
+#tab-explore.is-explore-fullscreen .section-header,
+#tab-explore:fullscreen .section-header {
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+#tab-explore.is-explore-fullscreen #explore-heading,
+#tab-explore:fullscreen #explore-heading {
+  font-size: 1.35rem;
+}
+
+#tab-explore.is-explore-fullscreen .section-lead,
+#tab-explore.is-explore-fullscreen .topic-figure-card,
+#tab-explore.is-explore-fullscreen .parts-strip-card,
+#tab-explore:fullscreen .section-lead,
+#tab-explore:fullscreen .topic-figure-card,
+#tab-explore:fullscreen .parts-strip-card {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  #tab-explore.is-explore-fullscreen .anatomy-grid,
+  #tab-explore:fullscreen .anatomy-grid {
+    grid-template-columns: minmax(0, 1.85fr) minmax(260px, 0.72fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+}
+
+#tab-explore.is-explore-fullscreen #eye-anatomy-svg,
+#tab-explore:fullscreen #eye-anatomy-svg {
+  max-height: calc(100dvh - 205px);
+  width: 100%;
+}
+
+#tab-explore.is-explore-fullscreen .eye3d-canvas,
+#tab-explore:fullscreen .eye3d-canvas {
+  height: clamp(320px, calc(100dvh - 365px), 680px);
+}
+
 @media (max-width: 700px) {
   .eye3d-canvas {
     height: 290px;

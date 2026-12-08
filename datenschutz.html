@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SehLabor Datenschutz" />
   <title>Datenschutzerklärung — SehLabor (Biologie Klasse 8)</title>
-  <link rel="stylesheet" href="css/styles.css?v=de35" />
+  <link rel="stylesheet" href="css/styles.css?v=de36" />
 </head>
 
 <body>
@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-top-row">
-        <div class="brand">
+        <a class="brand brand-home-link" id="privacy-brand-home" href="index.html" title="Zurück zur SehLabor-Lobby" aria-label="SehLabor – Zurück zur Lobby">
           <div class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
               <path d="M3 18C7.5 10.5 12.8 7 18 7C23.2 7 28.5 10.5 33 18C28.5 25.5 23.2 29 18 29C12.8 29 7.5 25.5 3 18Z"
@@ -30,7 +30,7 @@
             <span class="brand-name">SehLabor</span>
             <span class="brand-sub">Hinweise zum Datenschutz (DSGVO &amp; TDDDG)</span>
           </div>
-        </div>
+        </a>
 
         <div class="header-actions no-print">
           <button class="btn btn-secondary btn-sm" id="privacy-print-btn" type="button">🖨️ Drucken</button>
@@ -200,6 +200,7 @@
       }
       const backBtn = document.getElementById("privacy-back-btn");
       const backBtnBottom = document.getElementById("privacy-back-btn-bottom");
+      const brandHome = document.getElementById("privacy-brand-home");
       if (document.referrer) {
         try {
           const refUrl = new URL(document.referrer);
@@ -207,6 +208,7 @@
             const target = refUrl.pathname + refUrl.search;
             if (backBtn) backBtn.href = target;
             if (backBtnBottom) backBtnBottom.href = target;
+            if (brandHome) brandHome.href = target;
           }
         } catch (e) {
           // Standard-Ziel index.html beibehalten

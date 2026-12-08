@@ -496,6 +496,14 @@ window.OpticLab.Progress = (function () {
     if (playerChip) {
       playerChip.addEventListener("click", function () { switchTab("lobby"); });
     }
+    const brandHomeLink = document.getElementById("header-brand-home");
+    if (brandHomeLink) {
+      brandHomeLink.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        switchTab("lobby");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
     const footerTeacherLink = document.getElementById("footer-teacher-link");
     if (footerTeacherLink) {
       footerTeacherLink.addEventListener("click", function () { switchTab("teacher"); });

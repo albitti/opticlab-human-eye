@@ -28,6 +28,9 @@ window.OpticLab.Eye3D = (function () {
     neural: "#d97706"
   };
 
+  const FS_ENTER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+  const FS_EXIT_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+
   let container = null;
   let canvas = null;
   let ctx = null;
@@ -931,9 +934,14 @@ window.OpticLab.Eye3D = (function () {
   /* ---------------- UI & EVENTS ---------------- */
   function renderControls() {
     if (!container) return;
+    const expTab = document.getElementById("tab-explore");
+    const isFs = Boolean(expTab && expTab.classList.contains("is-explore-fullscreen"));
     container.innerHTML = `
       <div class="eye3d-viewport">
         <canvas id="eye-3d-canvas" class="eye3d-canvas" aria-label="Interaktives dreh- und befahrbares 3D-Modell des Augapfels"></canvas>
+        <button type="button" class="stage-fs-icon-btn ${isFs ? "is-active" : ""}" id="explore-3d-fs-btn" data-explore-fs-toggle="true" aria-pressed="${isFs ? "true" : "false"}" aria-label="${isFs ? "Vollbildmodus beenden" : "Vollbildmodus aktivieren"}" title="${isFs ? "Vollbildmodus beenden" : "Vollbildmodus"}">
+          ${isFs ? FS_EXIT_SVG : FS_ENTER_SVG}
+        </button>
       </div>
 
       <div class="eye3d-controls">

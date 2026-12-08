@@ -96,7 +96,8 @@ body.theme-minecraft select,
 body.theme-minecraft input,
 body.theme-minecraft .illusion-opt-btn,
 body.theme-minecraft .illusion-summary-box,
-body.theme-minecraft .eye3d-controls {
+body.theme-minecraft .eye3d-controls,
+body.theme-minecraft .stage-fs-icon-btn {
   border-radius: 0 !important;
 }
 

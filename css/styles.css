@@ -838,6 +838,7 @@ h3 {
 }
 
 .svg-stage {
+  position: relative;
   background: radial-gradient(circle at 46% 50%, #ffffff 0%, #f1f6fc 100%);
   border: 1px solid #e2eaf4;
   border-radius: var(--radius-md);
@@ -2476,6 +2477,7 @@ input[type="range"] {
   #media-lightbox-backdrop,
   .bible-verse-refresh-btn,
   .topic-zoom-pill,
+  .stage-fs-icon-btn,
   .tab-panel:not(.is-active) {
     display: none !important;
   }
@@ -6949,10 +6951,42 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Vollbildmodus für Teil 1: Bau & Funktion (Teile entdecken, 3D-Augapfel & Zuordnungs-Übung) */
-.mode-fullscreen-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.stage-fs-icon-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 8;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.stage-fs-icon-btn:hover {
+  background: rgba(2, 132, 199, 0.94);
+  border-color: #ffffff;
+  transform: scale(1.06);
+}
+
+.stage-fs-icon-btn.is-active {
+  background: rgba(14, 116, 144, 0.95);
+  border-color: #fde047;
+  color: #fef9c3;
+}
+
+.stage-fs-icon-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 body.explore-fs-open {

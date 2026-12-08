@@ -265,7 +265,16 @@ window.OpticLab.Anatomy = (function () {
           ${pinsMarkup}
         </g>
       </svg>
+      <button type="button" class="stage-fs-icon-btn" id="explore-svg-fs-btn" data-explore-fs-toggle="true" aria-pressed="false" aria-label="Vollbildmodus ein- oder ausschalten" title="Vollbildmodus">
+        ${getFsIconSvg(false)}
+      </button>
     `;
+  }
+
+  function getFsIconSvg(active) {
+    return active
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
   }
 
   function bindEvents() {
@@ -310,9 +319,15 @@ window.OpticLab.Anatomy = (function () {
     document.getElementById("challenge-hint-btn").addEventListener("click", showChallengeHint);
     document.getElementById("challenge-reset-btn").addEventListener("click", startChallenge);
 
-    const fsBtn = document.getElementById("explore-fullscreen-btn");
-    if (fsBtn) {
-      fsBtn.addEventListener("click", toggleExploreFullscreen);
+    const exploreTab = document.getElementById("tab-explore");
+    if (exploreTab) {
+      exploreTab.addEventListener("click", function (e) {
+        const fsBtn = e.target.closest("[data-explore-fs-toggle]");
+        if (!fsBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggleExploreFullscreen();
+      });
     }
 
     function onNativeFsChange() {
@@ -333,18 +348,19 @@ window.OpticLab.Anatomy = (function () {
 
   function applyFullscreenUI(active) {
     const tab = document.getElementById("tab-explore");
-    const fsBtn = document.getElementById("explore-fullscreen-btn");
     if (tab) {
       tab.classList.toggle("is-explore-fullscreen", active);
     }
     if (document.body) {
       document.body.classList.toggle("explore-fs-open", active);
     }
-    if (fsBtn) {
+    document.querySelectorAll("#tab-explore [data-explore-fs-toggle]").forEach(function (fsBtn) {
       fsBtn.classList.toggle("is-active", active);
       fsBtn.setAttribute("aria-pressed", active ? "true" : "false");
-      fsBtn.textContent = active ? "✕ Vollbild beenden" : "⛶ Vollbild";
-    }
+      fsBtn.setAttribute("aria-label", active ? "Vollbildmodus beenden" : "Vollbildmodus aktivieren");
+      fsBtn.setAttribute("title", active ? "Vollbildmodus beenden" : "Vollbildmodus");
+      fsBtn.innerHTML = getFsIconSvg(active);
+    });
   }
 
   function enterExploreFullscreen() {

@@ -27,11 +27,28 @@ window.OpticLab.Quiz = (function () {
   function getWrongQuestionIds(explicitUid) {
     try {
       const raw = localStorage.getItem(wrongStorageKey(explicitUid));
-      if (!raw) return [];
+      if (raw === null || raw === undefined) return null;
       const arr = JSON.parse(raw);
       return Array.isArray(arr) ? arr : [];
     } catch (e) {
-      return [];
+      return null;
+    }
+  }
+
+  function reloadForUser() {
+    updateBestScoreBadge();
+    if (questions && questions.length > 0) {
+      startQuiz(questions);
+    }
+  }
+
+  function resetForUser() {
+    try {
+      localStorage.removeItem(wrongStorageKey());
+    } catch (e) {}
+    updateBestScoreBadge();
+    if (questions && questions.length > 0) {
+      startQuiz(questions);
     }
   }
 
@@ -359,6 +376,8 @@ window.OpticLab.Quiz = (function () {
   return {
     init: init,
     refreshBestBadge: updateBestScoreBadge,
+    reloadForUser: reloadForUser,
+    resetForUser: resetForUser,
     onTabVisit: onTabVisit,
     getWrongQuestionIds: getWrongQuestionIds,
     getQuestionMeta: getQuestionMeta

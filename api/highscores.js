@@ -1,8 +1,25 @@
 import { metric } from '@vercel/functions';
 import { verifySessionToken } from '../lib/crypto.js';
-import { decryptFromRedis, encryptForRedis, getRedis, recordRedisCommands } from '../lib/redis.js';
+import {
+  checkRateLimit,
+  decryptFromRedis,
+  encryptForRedis,
+  getRedis,
+  recordRedisCommands,
+} from '../lib/redis.js';
 
 const BOARDS = ['escape', 'clinic', 'lightpath', 'jumpnrun', 'sniper', 'pupil', 'cones', 'anatomy', 'quiz'];
+const MAX_POINTS_BY_BOARD = {
+  escape: 3500,
+  clinic: 4500,
+  lightpath: 1500,
+  jumpnrun: 5000,
+  sniper: 4000,
+  pupil: 3500,
+  cones: 3500,
+  anatomy: 3000,
+  quiz: 3000,
+};
 const MAX_ENTRIES = 25;
 const HIGHSCORES_HASH_KEY = 'sehlabor:highscores:v1';
 const CACHE_TTL_MS = 15000;
@@ -269,9 +286,37 @@ export async function POST(request) {
       ? verifySessionToken(studentTokenHeader, 'student')
       : null;
 
+    if (!tokenPayload || typeof tokenPayload.sid !== 'string' || !tokenPayload.sid) {
+      metric('leaderboard.submit', 1, { outcome: 'unauthorized', board });
+      return Response.json(
+        {
+          ok: false,
+          authRequired: true,
+          error: 'Für die Online-Bestenliste bitte zuerst in der Lobby mit Name & PIN anmelden.',
+        },
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const rl = await checkRateLimit(`hs:${tokenPayload.sid}`, 20, 300);
+    if (!rl.allowed) {
+      metric('leaderboard.submit', 1, { outcome: 'rate_limited', board });
+      return Response.json(
+        { ok: false, error: 'Zu viele Highscore-Übermittlungen in kurzer Zeit. Bitte kurz warten.' },
+        {
+          status: 429,
+          headers: {
+            'Cache-Control': 'no-store',
+            'Retry-After': String(rl.retryAfterSec || 60),
+          },
+        }
+      );
+    }
+
+    const maxBoardPoints = MAX_POINTS_BY_BOARD[board] || 5000;
     const rawPoints = Number(body?.points);
     const points = Number.isFinite(rawPoints)
-      ? Math.max(0, Math.min(5000, Math.round(rawPoints)))
+      ? Math.max(0, Math.min(maxBoardPoints, Math.round(rawPoints)))
       : 0;
 
     const rawTime = body?.timeSec;
@@ -287,12 +332,19 @@ export async function POST(request) {
       month: '2-digit',
     }).format(now);
 
+    const authName =
+      typeof tokenPayload.name === 'string' && tokenPayload.name.trim()
+        ? tokenPayload.name
+        : body?.name;
+    const authClass =
+      typeof tokenPayload.cls === 'string' ? tokenPayload.cls : body?.classCode;
+
     const entry = {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      studentId: typeof tokenPayload?.sid === 'string' ? tokenPayload.sid : '',
-      name: sanitizeText(body?.name, 22, 'Spieler/in'),
-      classCode: sanitizeClassCode(body?.classCode),
-      verified: Boolean(tokenPayload),
+      studentId: tokenPayload.sid,
+      name: sanitizeText(authName, 22, 'Spieler/in'),
+      classCode: sanitizeClassCode(authClass),
+      verified: true,
       points,
       detail: sanitizeText(body?.detail, 64, ''),
       timeSec,

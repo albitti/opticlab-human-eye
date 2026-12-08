@@ -1,30 +1,42 @@
 /* ==========================================================================
    SehLabor Service Worker — Offline-Fähigkeit für Schul-iPads & Klassenraum
    ========================================================================== */
-const CACHE_NAME = "sehlabor-v-de50";
+const CACHE_NAME = "sehlabor-v-de51";
 
 const CORE_ASSETS = [
   "/",
   "/index.html",
-  "/css/styles.css?v=de50",
-  "/js/data.js?v=de50",
-  "/js/gamification.js?v=de50",
-  "/js/eye3d.js?v=de50",
-  "/js/anatomy.js?v=de50",
-  "/js/labs.js?v=de50",
-  "/js/experiments.js?v=de50",
-  "/js/quiz.js?v=de50",
-  "/js/escaperoom.js?v=de50",
-  "/js/lobby.js?v=de50",
-  "/js/finaltest.js?v=de50",
-  "/js/jumpnrun.js?v=de50",
-  "/js/minigames.js?v=de50",
-  "/js/easteregg.js?v=de50",
-  "/js/media.js?v=de50",
-  "/js/speech.js?v=de50",
-  "/js/ear.js?v=de50",
-  "/js/flashcards.js?v=de50",
-  "/js/app.js?v=de50",
+  "/v2.html",
+  "/v3.html",
+  "/v4.html",
+  "/v5.html",
+  "/v6.html",
+  "/datenschutz.html",
+  "/css/styles.css?v=de51",
+  "/css/theme-gta6.css?v=de51",
+  "/css/theme-fallout.css?v=de51",
+  "/css/theme-kpop.css?v=de51",
+  "/css/theme-minecraft.css?v=de51",
+  "/css/theme-nightcare.css?v=de51",
+  "/js/data.js?v=de51",
+  "/js/gamification.js?v=de51",
+  "/js/eye3d.js?v=de51",
+  "/js/anatomy.js?v=de51",
+  "/js/labs.js?v=de51",
+  "/js/experiments.js?v=de51",
+  "/js/quiz.js?v=de51",
+  "/js/escaperoom.js?v=de51",
+  "/js/lobby.js?v=de51",
+  "/js/finaltest.js?v=de51",
+  "/js/jumpnrun.js?v=de51",
+  "/js/minigames.js?v=de51",
+  "/js/easteregg.js?v=de51",
+  "/js/media.js?v=de51",
+  "/js/speech.js?v=de51",
+  "/js/ear.js?v=de51",
+  "/js/flashcards.js?v=de51",
+  "/js/app.js?v=de51",
+  "/js/privacy.js?v=de51",
   "/manifest.webmanifest",
   "/images/pwa-icon.svg"
 ];
@@ -96,7 +108,19 @@ self.addEventListener("fetch", function (event) {
         })
         .catch(function () {
           return caches.match(req).then(function (cached) {
-            return cached || caches.match("/index.html") || caches.match("/");
+            if (cached) return cached;
+            const editionMatch = url.pathname.match(/\/(v[2-6])(?:\/|\.html)?$/i);
+            if (editionMatch) {
+              return caches.match("/" + editionMatch[1].toLowerCase() + ".html").then(function (ed) {
+                return ed || caches.match("/index.html") || caches.match("/");
+              });
+            }
+            if (/datenschutz/i.test(url.pathname)) {
+              return caches.match("/datenschutz.html").then(function (ds) {
+                return ds || caches.match("/index.html") || caches.match("/");
+              });
+            }
+            return caches.match("/index.html") || caches.match("/");
           });
         })
     );

@@ -17,7 +17,7 @@ window.OpticLab.Lobby = (function () {
 
   const TAB_LABELS = {
     lobby: "Lobby",
-    explore: "Bau des Auges",
+    explore: "Auge & Ohr",
     labs: "Optik-Versuche",
     experiments: "Selbstversuche",
     quiz: "Wissenstest",
@@ -154,7 +154,10 @@ window.OpticLab.Lobby = (function () {
   }
 
   function isTabLocked(tabKey) {
-    if (teacherUnlocked) return false;
+    const teacherHasAuth =
+      teacherUnlocked &&
+      (Boolean(getTeacherToken()) || !window.location.protocol.startsWith("http"));
+    if (teacherHasAuth) return false;
     if (LOCKABLE_TABS.indexOf(tabKey) === -1) return false;
     const cls = session && session.loggedIn ? session.classCode : "";
     return Boolean(getEffectiveLocks(cls)[tabKey]);
@@ -219,8 +222,12 @@ window.OpticLab.Lobby = (function () {
       lernstand: readJson("sehlabor_klasse8_lernstand_v1__" + studentId),
       game: readJson("sehlabor_klasse8_game_v1__" + studentId),
       escape: readJson("sehlabor_escape_progress_v1__" + studentId),
+      escapeRun: readJson("sehlabor_escape_run_v1__" + studentId),
       easteregg: readJson("sehlabor_easteregg_fish_v1__" + studentId),
       jumpnrun: readJson("sehlabor_jumpnrun_best_v1__" + studentId),
+      ear: readJson("sehlabor_ear_explored_v1__" + studentId),
+      flashcards: readJson("sehlabor_flashcards_v1__" + studentId),
+      quizWrong: readJson("sehlabor_quiz_wrong_v1__" + studentId),
       finalTest: ftMap && typeof ftMap === "object" ? (ftMap[studentId] || null) : null
     };
   }
@@ -264,8 +271,12 @@ window.OpticLab.Lobby = (function () {
 
       writeIfMissingOrSet("sehlabor_klasse8_game_v1__" + studentId, state.game);
       writeIfMissingOrSet("sehlabor_escape_progress_v1__" + studentId, state.escape);
+      writeIfMissingOrSet("sehlabor_escape_run_v1__" + studentId, state.escapeRun);
       writeIfMissingOrSet("sehlabor_easteregg_fish_v1__" + studentId, state.easteregg);
       writeIfMissingOrSet("sehlabor_jumpnrun_best_v1__" + studentId, state.jumpnrun);
+      writeIfMissingOrSet("sehlabor_ear_explored_v1__" + studentId, state.ear);
+      writeIfMissingOrSet("sehlabor_flashcards_v1__" + studentId, state.flashcards);
+      writeIfMissingOrSet("sehlabor_quiz_wrong_v1__" + studentId, state.quizWrong);
 
       if (state.finalTest && typeof state.finalTest === "object") {
         const ftRaw = localStorage.getItem("sehlabor_finaltest_results_v1");
@@ -407,8 +418,12 @@ window.OpticLab.Lobby = (function () {
         "sehlabor_klasse8_lernstand_v1__",
         "sehlabor_klasse8_game_v1__",
         "sehlabor_escape_progress_v1__",
+        "sehlabor_escape_run_v1__",
         "sehlabor_easteregg_fish_v1__",
-        "sehlabor_jumpnrun_best_v1__"
+        "sehlabor_jumpnrun_best_v1__",
+        "sehlabor_ear_explored_v1__",
+        "sehlabor_flashcards_v1__",
+        "sehlabor_quiz_wrong_v1__"
       ].forEach(function (prefix) {
         localStorage.removeItem(prefix + studentId);
       });
@@ -659,7 +674,7 @@ window.OpticLab.Lobby = (function () {
       finalTest: full.finalTest,
       quizWrongIds: window.OpticLab.Quiz && window.OpticLab.Quiz.getWrongQuestionIds
         ? window.OpticLab.Quiz.getWrongQuestionIds(session.studentId)
-        : [],
+        : null,
       rank: full.rank,
       updatedAt: new Date().toISOString()
     };
@@ -698,6 +713,7 @@ window.OpticLab.Lobby = (function () {
         pct: payload.percentScore,
         bd: payload.breakdown,
         ft: payload.finalTest,
+        qzw: payload.quizWrongIds,
         rank: payload.rank,
         ps: payload.progressState,
         tBucket: Math.floor((payload.activeTimeTotalSec || 0) / 30)
@@ -972,7 +988,7 @@ window.OpticLab.Lobby = (function () {
       explore: snap.breakdown.challengeCompleted
         ? `${snap.breakdown.exploredCount}/13 · Übung ✓`
         : `${snap.breakdown.exploredCount} / 13 erkundet`,
-      labs: `${snap.breakdown.labsCount} / 3 Modelle`,
+      labs: `${snap.breakdown.labsCount} / 4 Labore`,
       experiments: `${snap.breakdown.expCount} / 4 Versuche`,
       quiz: snap.breakdown.bestQuizScore !== null ? `Bestwert: ${snap.breakdown.bestQuizScore}/12` : "Noch offen",
       escape: snap.breakdown.escapeCompleted ? "✓ Gelöst (100 %)" : `${snap.breakdown.escapeStations} / 5 Stationen`,
@@ -980,7 +996,7 @@ window.OpticLab.Lobby = (function () {
         ? `✓ ${snap.finalTest.score}/${snap.finalTest.total} (${snap.finalTest.percent} %)`
         : "Noch offen (16 Fragen)",
       arcade: `${snap.breakdown.xp} EP · ${snap.breakdown.badgesCount}/10 Abzeichen`,
-      study: "Tabellen & Glossar"
+      study: "Tabellen, Glossar & 24 Lernkarten"
     };
   }
 
@@ -1010,7 +1026,7 @@ window.OpticLab.Lobby = (function () {
         icon: "🔬",
         title: "Optik-Versuche",
         done: labsCount >= 2,
-        detail: `${labsCount} / 3 Labore`
+        detail: `${labsCount} / 4 Labore`
       },
       {
         tab: "escape",
@@ -1113,15 +1129,15 @@ window.OpticLab.Lobby = (function () {
       {
         tab: "explore",
         icon: "👁️",
-        title: "Bau des Auges",
-        desc: "Interaktiver Längsschnitt mit 13 Bestandteilen & Zuordnungs-Übung",
+        title: "Auge & Ohr",
+        desc: "Interaktiver Augen-Längsschnitt (13 Teile), 3D-Auge & Ohr-Anatomie (8 Teile)",
         stat: statMap.explore
       },
       {
         tab: "labs",
         icon: "🔬",
         title: "Optik-Versuche",
-        desc: "Akkommodation, Pupillenreflex & Brillengläser live steuern",
+        desc: "Akkommodation, Pupillenreflex, Fehlsichtigkeit (inkl. Astigmatismus) & Farbsehen",
         stat: statMap.labs
       },
       {
@@ -1163,7 +1179,7 @@ window.OpticLab.Lobby = (function () {
         tab: "study",
         icon: "📚",
         title: "Lernübersicht",
-        desc: "Vergleichstabellen, Auge vs. Fotoapparat & Fachwörterverzeichnis zum Drucken",
+        desc: "24 Lernkarten, Vergleichstabellen, Auge vs. Fotoapparat & Fachwörterverzeichnis",
         stat: statMap.study
       }
     ];
@@ -1236,7 +1252,7 @@ window.OpticLab.Lobby = (function () {
               <button class="btn btn-primary btn-lg glow-btn" id="lobby-confirm-btn" type="button">🚀 Name &amp; PIN bestätigen — Los geht's!</button>
               <span class="muted-note">🔐 Anmeldung &amp; Lernstand werden verschlüsselt auf dem Server gespeichert · ⏱️ Auto-Logout nach 15 Min. Inaktivität.</span>
             </div>
-            ${lobbyFeedback ? `<div class="${lobbyFeedbackType === "info" ? "callout callout-info" : "quiz-feedback wrong"}" style="margin-top:12px;">${lobbyFeedback}</div>` : ""}
+            ${lobbyFeedback ? `<div class="${lobbyFeedbackType === "info" ? "callout callout-info" : "quiz-feedback wrong"}" style="margin-top:12px;">${escapeHtml(lobbyFeedback)}</div>` : ""}
           `}
         </div>
       </div>
@@ -1281,6 +1297,14 @@ window.OpticLab.Lobby = (function () {
     });
     if (pinMatched) {
       return { ok: true, status: "matched", student: pinMatched, studentId: pinMatched.studentId };
+    }
+
+    if (matchesByName.length > 0) {
+      return {
+        ok: false,
+        status: "wrong_pin",
+        error: "Falsche PIN für dieses Schülerkonto. Falls jemand in deiner Klasse denselben Namen hat, ergänze bitte z. B. den Nachnamensbuchstaben („Lukas M.“)."
+      };
     }
 
     const existingFallback = localStudents[fallbackId];
@@ -1509,8 +1533,7 @@ window.OpticLab.Lobby = (function () {
       return Promise.resolve(false);
     }
 
-    const qs = teacherClassFilter ? `?classCode=${encodeURIComponent(teacherClassFilter)}` : "";
-    return fetch("/api/stats" + qs, {
+    return fetch("/api/stats", {
       cache: "no-store",
       headers: buildTeacherHeaders(false)
     })
@@ -1600,7 +1623,11 @@ window.OpticLab.Lobby = (function () {
     ];
 
     const csvCell = function (val) {
-      const s = String(val === null || val === undefined ? "" : val).replace(/"/g, '""');
+      let s = String(val === null || val === undefined ? "" : val);
+      if (/^[=+\-@\t\r]/.test(s) && !/^-[0-9]+([.,][0-9]+)?$/.test(s)) {
+        s = "'" + s;
+      }
+      s = s.replace(/"/g, '""');
       return `"${s}"`;
     };
 
@@ -1673,11 +1700,11 @@ window.OpticLab.Lobby = (function () {
             Hier sehen Sie den differenzierten Gesamt-Prozentscore, alle Teilkompetenzen sowie die protokollierten aktiven Lernzeiten je App-Bereich für jede Schülerin und jeden Schüler.
           </p>
           <div class="teacher-pin-row">
-            <input type="password" id="teacher-pin-input" class="search-input mono-readout" inputmode="numeric" maxlength="10" placeholder="Lehrer-PIN eingeben..." />
+            <input type="password" id="teacher-pin-input" class="search-input mono-readout" inputmode="numeric" maxlength="24" placeholder="Lehrer-PIN eingeben..." />
             <button class="btn btn-primary" id="teacher-unlock-btn" type="button">🔓 Entsperren</button>
           </div>
-          <p class="muted-note" style="margin-top: 10px;">Standard-PIN bei Auslieferung: <code>8888</code> (kann nach dem Login geändert werden).</p>
-          ${teacherFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${teacherFeedback}</div>` : ""}
+          <p class="muted-note" style="margin-top: 10px;">Bitte melden Sie sich mit Ihrer persönlichen Lehrer-PIN an (kann nach dem Login geändert werden).</p>
+          ${teacherFeedback ? `<div class="quiz-feedback wrong" style="margin-top:12px;">${escapeHtml(teacherFeedback)}</div>` : ""}
         </div>
       `;
 
@@ -1700,7 +1727,7 @@ window.OpticLab.Lobby = (function () {
             serverStatsOnline = false;
             renderTeacherView();
           } else {
-            teacherFeedback = "Falsche Lehrer-PIN. Bitte erneut versuchen (Standard: 8888).";
+            teacherFeedback = "Falsche Lehrer-PIN. Bitte erneut versuchen.";
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
             renderTeacherView();
           }
@@ -1718,18 +1745,11 @@ window.OpticLab.Lobby = (function () {
           body: JSON.stringify({ action: "teacherAuth", pin: entered })
         })
           .then(function (res) {
-            if (res.status === 404 || res.status === 405 || res.status === 501) {
-              return { __offlineFallback: true };
-            }
             return res.json().catch(function () { return {}; }).then(function (json) {
               return { status: res.status, ok: res.ok, json: json };
             });
           })
           .then(function (result) {
-            if (result && result.__offlineFallback) {
-              unlockLocally();
-              return;
-            }
             if (result && result.ok && result.json && result.json.ok && result.json.teacherToken) {
               setTeacherToken(result.json.teacherToken);
               teacherUnlocked = true;
@@ -1738,12 +1758,16 @@ window.OpticLab.Lobby = (function () {
               fetchTeacherStats(true);
               return;
             }
+            if (unlockBtn) unlockBtn.disabled = false;
             teacherFeedback = (result && result.json && result.json.error) || "Falsche Lehrer-PIN. Bitte erneut versuchen.";
             if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
             renderTeacherView();
           })
           .catch(function () {
-            unlockLocally();
+            if (unlockBtn) unlockBtn.disabled = false;
+            teacherFeedback = "Server aktuell nicht erreichbar – Lehrer-Anmeldung benötigt eine Online-Verbindung.";
+            if (window.OpticLab.Game) window.OpticLab.Game.playSound("wrong");
+            renderTeacherView();
           });
       };
       if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
@@ -1927,7 +1951,7 @@ window.OpticLab.Lobby = (function () {
                 </div>
               </td>
               <td data-label="Aufbau"><div><strong>${b.anatomyPct || 0} %</strong><div class="muted-note">${b.exploredCount || 0}/13 Teile</div></div></td>
-              <td data-label="Optik &amp; Labor"><div><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/7 Labor</div></div></td>
+              <td data-label="Optik &amp; Labor"><div><strong>${b.labsExpPct || 0} %</strong><div class="muted-note">${(b.labsCount || 0) + (b.expCount || 0)}/8 Labor</div></div></td>
               <td data-label="Wissenstest"><div><strong>${b.quizPct || 0} %</strong><div class="muted-note">${b.bestQuizScore !== null && b.bestQuizScore !== undefined ? `${b.bestQuizScore}/12` : "offen"}</div></div></td>
               <td data-label="Escape Room"><div><strong>${b.escapePct || 0} %</strong><div class="muted-note">${b.escapeCompleted ? "✓ Gelöst" : `${b.escapeStations || 0}/5 Stat.`}</div></div></td>
               <td data-label="Abschlusstest"><div>${ftCellHtml}</div></td>
@@ -2083,8 +2107,7 @@ window.OpticLab.Lobby = (function () {
               </div>
             </div>
             <p class="quota-meta-note muted-note">
-              ${sourceNote} · Aktualisiert sich beim Öffnen &amp; über „🔄 Aktualisieren“ ·
-              <a href="https://vercel.com/al-bittt/opticlab-human-eye/stores" target="_blank" rel="noopener noreferrer">Upstash-Konsole auf Vercel öffnen ↗</a>
+              ${sourceNote} · Aktualisiert sich beim Öffnen &amp; über „🔄 Aktualisieren“ · Upstash Redis · Region Frankfurt (EU)
             </p>
           </div>
         `;
@@ -2275,11 +2298,17 @@ window.OpticLab.Lobby = (function () {
     const filterInput = document.getElementById("teacher-class-filter");
     if (filterInput) {
       filterInput.addEventListener("input", function () {
-        teacherClassFilter = filterInput.value.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "");
-        if (window.location.protocol.startsWith("http")) {
-          fetchTeacherStats(true);
-        } else {
-          renderTeacherView();
+        const cleanVal = filterInput.value.replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "");
+        const caretPos = filterInput.selectionStart || cleanVal.length;
+        teacherClassFilter = cleanVal;
+        renderTeacherView();
+        const freshFilter = document.getElementById("teacher-class-filter");
+        if (freshFilter) {
+          freshFilter.focus();
+          const safePos = Math.min(caretPos, freshFilter.value.length);
+          if (typeof freshFilter.setSelectionRange === "function") {
+            freshFilter.setSelectionRange(safePos, safePos);
+          }
         }
       });
     }

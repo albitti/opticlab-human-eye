@@ -9,22 +9,31 @@ import {
   verifySessionToken,
 } from '../lib/crypto.js';
 import {
+  clearRateLimit,
   decryptFromRedis,
   encryptForRedis,
+  getClientIp,
+  getRateLimitStatus,
   getRedis,
   readRedisQuotaSnapshot,
+  recordRateLimitHit,
   recordRedisCommands,
 } from '../lib/redis.js';
 
 const STUDENTS_HASH_KEY = 'sehlabor:students:v1';
+const STUDENT_INDEX_HASH_KEY = 'sehlabor:student-index:v1';
 const TEACHER_AUTH_KEY = 'sehlabor:teacher-auth:v1';
 const CLASS_LOCKS_KEY = 'sehlabor:class-locks:v1';
+const LOCKS_CACHE_TTL_MS = 10000;
 const LOCKABLE_TABS = ['arcade', 'finaltest', 'escape'];
 const DEFAULT_TEACHER_PIN = '8888';
 const MAX_STUDENTS = 250;
 const TOKEN_TTL_SEC = 4 * 3600;
 const VALID_TABS = ['lobby', 'explore', 'labs', 'experiments', 'quiz', 'escape', 'finaltest', 'arcade', 'study'];
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
+
+let locksCache = null;
+let locksCacheAt = 0;
 
 function sanitizeText(value, maxLen, fallback = '') {
   if (typeof value !== 'string') return fallback;
@@ -172,20 +181,33 @@ function sanitizeClassLocksConfig(raw) {
   };
 }
 
-async function readClassLocks() {
+async function readClassLocks(bypassCache = false) {
+  if (!bypassCache && locksCache && Date.now() - locksCacheAt < LOCKS_CACHE_TTL_MS) {
+    return { locks: locksCache, fromCache: true };
+  }
   try {
     const raw = await getRedis().get(CLASS_LOCKS_KEY);
-    if (!raw) return sanitizeClassLocksConfig({});
+    if (!raw) {
+      const empty = sanitizeClassLocksConfig({});
+      locksCache = empty;
+      locksCacheAt = Date.now();
+      return { locks: empty, fromCache: false };
+    }
     const parsed = decryptFromRedis(raw, null);
-    return sanitizeClassLocksConfig(parsed && typeof parsed === 'object' ? parsed : raw);
+    const clean = sanitizeClassLocksConfig(parsed && typeof parsed === 'object' ? parsed : raw);
+    locksCache = clean;
+    locksCacheAt = Date.now();
+    return { locks: clean, fromCache: false };
   } catch {
-    return sanitizeClassLocksConfig({});
+    return { locks: locksCache || sanitizeClassLocksConfig({}), fromCache: true };
   }
 }
 
 async function writeClassLocks(cfg) {
   const clean = sanitizeClassLocksConfig(cfg);
   await getRedis().set(CLASS_LOCKS_KEY, encryptForRedis(clean));
+  locksCache = clean;
+  locksCacheAt = Date.now();
   return clean;
 }
 
@@ -242,7 +264,7 @@ function recomputeBreakdownAndScore(rawBreakdown, finalTest) {
   const b = rawBreakdown && typeof rawBreakdown === 'object' ? rawBreakdown : {};
   const exploredCount = clampInt(b.exploredCount, 0, 13);
   const challengeCompleted = Boolean(b.challengeCompleted);
-  const labsCount = clampInt(b.labsCount, 0, 3);
+  const labsCount = clampInt(b.labsCount, 0, 4);
   const expCount = clampInt(b.expCount, 0, 4);
   const bestQuizScore =
     b.bestQuizScore === null || b.bestQuizScore === undefined
@@ -257,7 +279,7 @@ function recomputeBreakdownAndScore(rawBreakdown, finalTest) {
     Math.min(1, exploredCount / 13) * 75 + (challengeCompleted ? 25 : 0)
   );
   const labsExpPct = Math.round(
-    Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 4) * 40
+    Math.min(1, labsCount / 4) * 60 + Math.min(1, expCount / 4) * 40
   );
   const quizPct =
     bestQuizScore !== null ? Math.round(Math.min(1, bestQuizScore / 12) * 100) : 0;
@@ -305,7 +327,18 @@ function recomputeBreakdownAndScore(rawBreakdown, finalTest) {
 function sanitizeProgressState(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const out = {};
-  const allowedKeys = ['lernstand', 'game', 'escape', 'easteregg', 'jumpnrun', 'finalTest'];
+  const allowedKeys = [
+    'lernstand',
+    'game',
+    'escape',
+    'escapeRun',
+    'easteregg',
+    'jumpnrun',
+    'finalTest',
+    'ear',
+    'flashcards',
+    'quizWrong',
+  ];
   for (const key of allowedKeys) {
     if (Object.prototype.hasOwnProperty.call(raw, key) && raw[key] !== undefined && raw[key] !== null) {
       out[key] = raw[key];
@@ -313,7 +346,7 @@ function sanitizeProgressState(raw) {
   }
   try {
     const serialized = JSON.stringify(out);
-    if (serialized.length > 16384) return null;
+    if (serialized.length > 24576) return null;
     return JSON.parse(serialized);
   } catch {
     return null;
@@ -389,16 +422,69 @@ async function readStudentById(studentId) {
   return parsed && typeof parsed === 'object' && parsed.studentId ? parsed : null;
 }
 
-async function writeStudent(student) {
+async function readStudentIdsByIndex(targetKey) {
+  if (!targetKey) return [];
+  try {
+    const raw = await getRedis().hget(STUDENT_INDEX_HASH_KEY, targetKey);
+    if (!raw) return [];
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((id) => sanitizeStudentId(id)).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+async function upsertStudentIndex(student) {
+  if (!student || !student.studentId) return;
+  const key = normNameClassKey(student.name, student.classCode);
+  if (!key || key === '|') return;
+  try {
+    const cur = await readStudentIdsByIndex(key);
+    if (!cur.includes(student.studentId)) {
+      cur.push(student.studentId);
+      await getRedis().hset(STUDENT_INDEX_HASH_KEY, { [key]: JSON.stringify(cur.slice(-15)) });
+    }
+  } catch {
+    // Index-Pflege optional
+  }
+}
+
+async function removeStudentFromIndex(student) {
+  if (!student || !student.studentId) return;
+  const key = normNameClassKey(student.name, student.classCode);
+  if (!key || key === '|') return;
+  try {
+    const cur = await readStudentIdsByIndex(key);
+    const next = cur.filter((id) => id !== student.studentId);
+    if (next.length === 0) {
+      await getRedis().hdel(STUDENT_INDEX_HASH_KEY, key);
+    } else if (next.length !== cur.length) {
+      await getRedis().hset(STUDENT_INDEX_HASH_KEY, { [key]: JSON.stringify(next) });
+    }
+  } catch {
+    // Index-Bereinigung optional
+  }
+}
+
+async function writeStudent(student, updateIndex = false) {
   if (!student || !student.studentId) return;
   await getRedis().hset(STUDENTS_HASH_KEY, {
     [student.studentId]: encryptForRedis(student),
   });
+  if (updateIndex) {
+    await upsertStudentIndex(student);
+  }
 }
 
 async function deleteStudentById(studentId) {
   if (!studentId) return 0;
-  return await getRedis().hdel(STUDENTS_HASH_KEY, studentId);
+  const existing = await readStudentById(studentId).catch(() => null);
+  const deleted = await getRedis().hdel(STUDENTS_HASH_KEY, studentId);
+  if (existing) {
+    await removeStudentFromIndex(existing);
+  }
+  return deleted;
 }
 
 async function readAllStudents() {
@@ -480,7 +566,10 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     if (searchParams.get('action') === 'locks') {
-      const locks = await readClassLocks();
+      const { locks, fromCache } = await readClassLocks(false);
+      if (!fromCache) {
+        await recordRedisCommands(1);
+      }
       return Response.json(
         { ok: true, locks },
         { status: 200, headers: NO_STORE_HEADERS }
@@ -498,10 +587,11 @@ export async function GET(request) {
 
     const classFilter = sanitizeClassCode(searchParams.get('classCode') || '').toLowerCase();
 
-    const [allStudents, classLocks] = await Promise.all([
+    const [allStudents, locksRes] = await Promise.all([
       readAllStudents(),
-      readClassLocks(),
+      readClassLocks(true),
     ]);
+    const classLocks = locksRes.locks;
     const estimatedBytes = Buffer.byteLength(JSON.stringify(allStudents), 'utf8');
     const redisQuota = await readRedisQuotaSnapshot(estimatedBytes).catch(() => null);
     await recordRedisCommands(3);
@@ -553,9 +643,30 @@ export async function POST(request) {
     const action = typeof body?.action === 'string' ? body.action.trim() : '';
 
     if (action === 'teacherAuth') {
+      const ip = getClientIp(request);
+      const teacherRlBucket = `teacher:${ip}`;
+      const rlStatus = await getRateLimitStatus(teacherRlBucket, 5, 300);
+      if (!rlStatus.allowed) {
+        metric('stats.teacher_auth', 1, { outcome: 'rate_limited' });
+        return Response.json(
+          {
+            ok: false,
+            error: `Zu viele Fehlversuche. Bitte warte ${Math.max(1, Math.ceil((rlStatus.retryAfterSec || 60) / 60))} Minuten und versuche es erneut.`,
+          },
+          {
+            status: 429,
+            headers: {
+              ...NO_STORE_HEADERS,
+              'Retry-After': String(rlStatus.retryAfterSec || 300),
+            },
+          }
+        );
+      }
+
       const pin = sanitizeTeacherPinInput(body?.pin || '');
       if (!pin) {
         await authFailDelay();
+        await recordRateLimitHit(teacherRlBucket, 5, 300);
         return Response.json(
           { ok: false, error: 'Bitte gültige Lehrer-PIN eingeben.' },
           { status: 401, headers: NO_STORE_HEADERS }
@@ -566,6 +677,7 @@ export async function POST(request) {
       if (!auth) {
         if (pin !== DEFAULT_TEACHER_PIN) {
           await authFailDelay();
+          await recordRateLimitHit(teacherRlBucket, 5, 300);
           metric('stats.teacher_auth', 1, { outcome: 'failed' });
           return Response.json(
             { ok: false, error: 'Falsche Lehrer-PIN. Bitte erneut versuchen.' },
@@ -581,6 +693,7 @@ export async function POST(request) {
         await writeTeacherAuth(auth);
       } else if (!verifyPin(pin, auth.pinSalt, auth.pinScrypt)) {
         await authFailDelay();
+        await recordRateLimitHit(teacherRlBucket, 5, 300);
         metric('stats.teacher_auth', 1, { outcome: 'failed' });
         return Response.json(
           { ok: false, error: 'Falsche Lehrer-PIN. Bitte erneut versuchen.' },
@@ -588,6 +701,7 @@ export async function POST(request) {
         );
       }
 
+      await clearRateLimit(teacherRlBucket);
       const teacherToken = signSessionToken(
         { role: 'teacher', pinVer: auth.updatedAt || 'default' },
         TOKEN_TTL_SEC
@@ -608,7 +722,7 @@ export async function POST(request) {
           { status: 401, headers: NO_STORE_HEADERS }
         );
       }
-      const prevLocks = await readClassLocks();
+      const { locks: prevLocks } = await readClassLocks(true);
       const targetClass = sanitizeClassCode(body?.classCode || '').toLowerCase();
       const nextTabs = sanitizeLocksMap(body?.lockedTabs);
       const nextConfig = {
@@ -825,8 +939,47 @@ export async function POST(request) {
         );
       }
 
-      const students = await readAllStudents();
+      const ip = getClientIp(request);
       const targetKey = normNameClassKey(name, classCode);
+      const accountRlBucket = `student:${ip}:${targetKey}`;
+      const ipRlBucket = `studentip:${ip}`;
+      const [acctRl, ipRl] = await Promise.all([
+        getRateLimitStatus(accountRlBucket, 6, 300),
+        getRateLimitStatus(ipRlBucket, 25, 300),
+      ]);
+      if (!acctRl.allowed || !ipRl.allowed) {
+        const retrySec = Math.max(acctRl.retryAfterSec || 0, ipRl.retryAfterSec || 0, 60);
+        metric('stats.student_login', 1, { status: 'rate_limited' });
+        return Response.json(
+          {
+            ok: false,
+            error: `Zu viele Fehlversuche bei der PIN-Eingabe. Bitte warte ${Math.max(1, Math.ceil(retrySec / 60))} Minuten.`,
+          },
+          {
+            status: 429,
+            headers: {
+              ...NO_STORE_HEADERS,
+              'Retry-After': String(retrySec),
+            },
+          }
+        );
+      }
+
+      const indexedIds = await readStudentIdsByIndex(targetKey);
+      let students = [];
+      let loadedAllStudents = false;
+      if (indexedIds.length > 0) {
+        const idsToFetch = fallbackId && !indexedIds.includes(fallbackId)
+          ? [...indexedIds, fallbackId]
+          : indexedIds;
+        const fetched = await Promise.all(idsToFetch.map((id) => readStudentById(id)));
+        students = fetched.filter(Boolean);
+      }
+      if (students.length === 0) {
+        students = await readAllStudents();
+        loadedAllStudents = true;
+      }
+
       const nowIso = new Date().toISOString();
 
       const pendingIdx = students.findIndex(
@@ -843,12 +996,15 @@ export async function POST(request) {
           pinUpdatedAt: nowIso,
           updatedAt: nowIso,
         };
-        await writeStudent(updatedStu);
+        await writeStudent(updatedStu, true);
+        await clearRateLimit(accountRlBucket);
         const studentToken = signSessionToken(
           {
             role: 'student',
             sid: updatedStu.studentId,
             pinVer: updatedStu.pinUpdatedAt || '',
+            name: updatedStu.name,
+            cls: updatedStu.classCode || '',
           },
           TOKEN_TTL_SEC
         );
@@ -890,13 +1046,18 @@ export async function POST(request) {
             pinHash: '',
             pinUpdatedAt: stu.pinUpdatedAt || nowIso,
           };
-          await writeStudent(stu);
+          await writeStudent(stu, true);
+        } else if (loadedAllStudents) {
+          await upsertStudentIndex(stu);
         }
+        await clearRateLimit(accountRlBucket);
         const studentToken = signSessionToken(
           {
             role: 'student',
             sid: stu.studentId,
             pinVer: stu.pinUpdatedAt || '',
+            name: stu.name,
+            cls: stu.classCode || '',
           },
           TOKEN_TTL_SEC
         );
@@ -926,13 +1087,18 @@ export async function POST(request) {
               pinHash: '',
               pinUpdatedAt: stu.pinUpdatedAt || nowIso,
             };
-            await writeStudent(stu);
+            await writeStudent(stu, true);
+          } else if (loadedAllStudents) {
+            await upsertStudentIndex(stu);
           }
+          await clearRateLimit(accountRlBucket);
           const studentToken = signSessionToken(
             {
               role: 'student',
               sid: stu.studentId,
               pinVer: stu.pinUpdatedAt || '',
+              name: stu.name,
+              cls: stu.classCode || '',
             },
             TOKEN_TTL_SEC
           );
@@ -947,6 +1113,10 @@ export async function POST(request) {
           );
         }
         await authFailDelay();
+        await Promise.all([
+          recordRateLimitHit(accountRlBucket, 6, 300),
+          recordRateLimitHit(ipRlBucket, 25, 300),
+        ]);
         return Response.json(
           {
             ok: false,
@@ -959,6 +1129,10 @@ export async function POST(request) {
 
       if (matchingIndices.length > 0) {
         await authFailDelay();
+        await Promise.all([
+          recordRateLimitHit(accountRlBucket, 6, 300),
+          recordRateLimitHit(ipRlBucket, 25, 300),
+        ]);
         metric('stats.student_login', 1, { status: 'wrong_pin' });
         return Response.json(
           {
@@ -987,12 +1161,22 @@ export async function POST(request) {
       );
       created.progressResetAt = '';
 
-      await writeStudent(created);
-      await trimExcessStudents([created, ...students]);
+      await writeStudent(created, true);
+      if (!loadedAllStudents) {
+        students = await readAllStudents();
+      }
+      await trimExcessStudents(students.some((s) => s.studentId === created.studentId) ? students : [created, ...students]);
       await recordRedisCommands(2);
+      await clearRateLimit(accountRlBucket);
 
       const studentToken = signSessionToken(
-        { role: 'student', sid: created.studentId, pinVer: created.pinUpdatedAt },
+        {
+          role: 'student',
+          sid: created.studentId,
+          pinVer: created.pinUpdatedAt,
+          name: created.name,
+          cls: created.classCode || '',
+        },
         TOKEN_TTL_SEC
       );
       metric('stats.student_login', 1, { status: 'new' });
@@ -1079,15 +1263,16 @@ export async function POST(request) {
     const incomingComputed = recomputeBreakdownAndScore(body?.breakdown, incomingFinalTest);
     const incomingTimeByTab = sanitizeTimeByTab(body?.activeTimeByTab);
     const incomingVisitLog = sanitizeVisitLog(body?.visitLog);
-    const incomingQuizWrong = isReset ? [] : sanitizeWrongIds(body?.quizWrongIds, 15);
+    const hasQuizWrongArray = Array.isArray(body?.quizWrongIds);
+    const incomingQuizWrong = isReset ? [] : hasQuizWrongArray ? sanitizeWrongIds(body.quizWrongIds, 15) : null;
     const incomingProgressState = isReset ? null : sanitizeProgressState(body?.progressState);
 
     let savedStudent;
     if (isReset) {
       savedStudent = {
         ...prev,
-        name: sanitizeText(body?.name, 22, prev.name || 'Spieler/in'),
-        classCode: sanitizeClassCode(body?.classCode || '') || prev.classCode || '',
+        name: prev.name || 'Spieler/in',
+        classCode: prev.classCode || '',
         percentScore: incomingComputed.percentScore,
         breakdown: incomingComputed.breakdown,
         activeTimeTotalSec: clampInt(body?.activeTimeTotalSec, 0, 86400),
@@ -1134,8 +1319,8 @@ export async function POST(request) {
 
       savedStudent = {
         ...prev,
-        name: sanitizeText(body?.name, 22, prev.name || 'Spieler/in'),
-        classCode: sanitizeClassCode(body?.classCode || '') || prev.classCode || '',
+        name: prev.name || 'Spieler/in',
+        classCode: prev.classCode || '',
         progressResetAt: prevResetAt,
         percentScore: mergedComputed.percentScore,
         breakdown: mergedComputed.breakdown,
@@ -1146,7 +1331,7 @@ export async function POST(request) {
         activeTimeByTab: mergedTime,
         visitLog: mergeVisitLogs(sanitizeVisitLog(prev.visitLog), incomingVisitLog),
         finalTest: mergedFinalTest,
-        quizWrongIds: incomingQuizWrong.length > 0 ? incomingQuizWrong : sanitizeWrongIds(prev.quizWrongIds, 15),
+        quizWrongIds: incomingQuizWrong !== null ? incomingQuizWrong : sanitizeWrongIds(prev.quizWrongIds, 15),
         progressState: incomingProgressState || prev.progressState || null,
         rank: sanitizeText(body?.rank, 32, prev.rank || 'Augen-Neuling'),
         updatedAt: nowIso,
@@ -1189,7 +1374,7 @@ export async function POST(request) {
       await recordRedisCommands(1);
     }
 
-    const classLocks = await readClassLocks().catch(() => null);
+    const { locks: classLocks } = await readClassLocks(false);
     metric('stats.sync', 1, { outcome: unchanged ? 'unchanged' : 'success' });
     return Response.json(
       {

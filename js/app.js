@@ -128,7 +128,7 @@ window.OpticLab.Progress = (function () {
       Math.min(1, exploredCount / totalParts) * 75 + (challengeCompleted ? 25 : 0)
     );
     const labsExpPct = Math.round(
-      Math.min(1, labsCount / 3) * 60 + Math.min(1, expCount / 4) * 40
+      Math.min(1, labsCount / 4) * 60 + Math.min(1, expCount / 4) * 40
     );
     const quizPct = bestQuizScore !== null
       ? Math.round(Math.min(1, bestQuizScore / totalQuiz) * 100)
@@ -211,7 +211,7 @@ window.OpticLab.Progress = (function () {
   const TAB_ORDER = ["lobby", "explore", "labs", "experiments", "quiz", "escape", "finaltest", "arcade", "records", "study", "teacher"];
   const TAB_TITLES = {
     lobby: "📍 LOBBY",
-    explore: "👁️ BAU DES AUGES",
+    explore: "👁️ AUGE & OHR",
     labs: "🔬 OPTIK-VERSUCHE",
     experiments: "⚡ SELBSTVERSUCHE",
     quiz: "📝 WISSENSTEST",
@@ -410,8 +410,14 @@ window.OpticLab.Progress = (function () {
     if (target !== "arcade" && window.OpticLab.JumpNRun && window.OpticLab.JumpNRun.pauseIfRunning) {
       window.OpticLab.JumpNRun.pauseIfRunning();
     }
+    if (target !== "arcade" && window.OpticLab.Game && window.OpticLab.Game.pauseActiveGames) {
+      window.OpticLab.Game.pauseActiveGames();
+    }
     if (target !== "arcade" && window.OpticLab.Minigames && window.OpticLab.Minigames.pauseAll) {
       window.OpticLab.Minigames.pauseAll();
+    }
+    if (target !== "experiments" && window.OpticLab.Experiments && window.OpticLab.Experiments.pauseAll) {
+      window.OpticLab.Experiments.pauseAll();
     }
 
     if (target !== "explore" && window.OpticLab.Eye3D && window.OpticLab.Eye3D.stopLoop) {
@@ -473,7 +479,12 @@ window.OpticLab.Progress = (function () {
       });
 
       if (filtered.length === 0) {
-        glossaryGrid.innerHTML = `<p class="muted-note">Keine passenden Fachbegriffe für „${query}“ gefunden.</p>`;
+        const safeQ = String(query || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+        glossaryGrid.innerHTML = `<p class="muted-note">Keine passenden Fachbegriffe für „${safeQ}“ gefunden.</p>`;
         return;
       }
 
@@ -599,7 +610,9 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
         window.OpticLab.Experiments.refreshUI();
       }
-      if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
+      if (window.OpticLab.Quiz && window.OpticLab.Quiz.reloadForUser) {
+        window.OpticLab.Quiz.reloadForUser();
+      } else if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
         window.OpticLab.Quiz.refreshBestBadge();
       }
       updateProgressUI();
@@ -642,7 +655,9 @@ window.OpticLab.Progress = (function () {
       if (window.OpticLab.Experiments && window.OpticLab.Experiments.refreshUI) {
         window.OpticLab.Experiments.refreshUI();
       }
-      if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
+      if (window.OpticLab.Quiz && window.OpticLab.Quiz.resetForUser) {
+        window.OpticLab.Quiz.resetForUser();
+      } else if (window.OpticLab.Quiz && window.OpticLab.Quiz.refreshBestBadge) {
         window.OpticLab.Quiz.refreshBestBadge();
       }
       updateProgressUI();

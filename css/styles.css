@@ -8391,3 +8391,13 @@ body.is-beamer-mode .study-table {
     grid-template-columns: 1fr;
   }
 }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

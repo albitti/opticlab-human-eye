@@ -212,6 +212,7 @@ window.OpticLab.Flashcards = (function () {
     const prevBtn = document.getElementById("fc-prev-btn");
     if (prevBtn) {
       prevBtn.addEventListener("click", function () {
+        if (window.OpticLab.Speech) window.OpticLab.Speech.stop();
         state.index = (state.index - 1 + deck.length) % deck.length;
         state.flipped = false;
         render();
@@ -221,6 +222,7 @@ window.OpticLab.Flashcards = (function () {
     const nextBtn = document.getElementById("fc-next-btn");
     if (nextBtn) {
       nextBtn.addEventListener("click", function () {
+        if (window.OpticLab.Speech) window.OpticLab.Speech.stop();
         state.index = (state.index + 1) % deck.length;
         state.flipped = false;
         render();
@@ -230,6 +232,7 @@ window.OpticLab.Flashcards = (function () {
     const knownBtn = document.getElementById("flashcard-known-btn");
     if (knownBtn) {
       knownBtn.addEventListener("click", function () {
+        if (window.OpticLab.Speech) window.OpticLab.Speech.stop();
         masteredSet.add(card.id);
         saveMastered();
         if (window.OpticLab.Game) {
@@ -245,6 +248,7 @@ window.OpticLab.Flashcards = (function () {
     const againBtn = document.getElementById("fc-again-btn");
     if (againBtn) {
       againBtn.addEventListener("click", function () {
+        if (window.OpticLab.Speech) window.OpticLab.Speech.stop();
         masteredSet.delete(card.id);
         saveMastered();
         state.index = (state.index + 1) % deck.length;
@@ -256,6 +260,7 @@ window.OpticLab.Flashcards = (function () {
     const resetBtn = document.getElementById("fc-reset-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
+        if (window.OpticLab.Speech) window.OpticLab.Speech.stop();
         masteredSet = new Set();
         saveMastered();
         state.index = 0;

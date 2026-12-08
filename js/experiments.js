@@ -1556,5 +1556,31 @@ window.OpticLab.Experiments = (function () {
     renderIllusions();
   }
 
-  return { init: init, refreshUI: syncDoneButtons, selectExperiment: selectExperiment };
+  function pauseAll() {
+    if (bsAnimInterval) {
+      clearInterval(bsAnimInterval);
+      bsAnimInterval = null;
+      const animBtn = document.getElementById("bs-animate-btn");
+      if (animBtn) animBtn.textContent = "▶ Automatisch hin- und herbewegen";
+    }
+    if (afterimageInterval) {
+      clearInterval(afterimageInterval);
+      afterimageInterval = null;
+      const stim = document.getElementById("afterimage-stimulus");
+      const blank = document.getElementById("afterimage-blank");
+      const status = document.getElementById("afterimage-status");
+      const cd = document.getElementById("afterimage-countdown");
+      const sBtn = document.getElementById("afterimage-start-btn");
+      if (stim) stim.classList.remove("is-hidden");
+      if (blank) blank.classList.add("is-hidden");
+      if (status) status.textContent = "Bereit für den Nachbildversuch";
+      if (cd) cd.textContent = "15 s";
+      if (sBtn) {
+        sBtn.disabled = false;
+        sBtn.textContent = "15-Sekunden-Versuch beginnen";
+      }
+    }
+  }
+
+  return { init: init, refreshUI: syncDoneButtons, selectExperiment: selectExperiment, pauseAll: pauseAll };
 })();

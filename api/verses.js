@@ -231,6 +231,7 @@ const TAB_THEMES = {
   escape: ['protection', 'hearing', 'eye'],
   finaltest: ['wisdom', 'light', 'creation'],
   arcade: ['joy', 'eye', 'light'],
+  records: ['joy', 'wisdom', 'light'],
   study: ['hearing', 'creation', 'wisdom'],
   teacher: ['wisdom', 'eye', 'protection'],
 };

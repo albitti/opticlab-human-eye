@@ -10,6 +10,8 @@ window.OpticLab.Lobby = (function () {
   const TEACHER_TOKEN_KEY = "sehlabor_teacher_token_v1";
   const STUDENT_TOKEN_KEY = "sehlabor_student_token_v1";
   const ACK_RESETS_KEY = "sehlabor_ack_resets_v1";
+  const CLASS_LOCKS_KEY = "sehlabor_class_locks_v1";
+  const LOCKABLE_TABS = ["arcade", "finaltest", "escape"];
   const DEFAULT_TEACHER_PIN = "8888";
   const IDLE_LOGOUT_MS = 15 * 60 * 1000;
 
@@ -58,6 +60,7 @@ window.OpticLab.Lobby = (function () {
   let teacherSort = "score_desc";
   let expandedRows = {};
   let pinResetOpenForId = null;
+  let classLocks = { lockedTabs: { arcade: false, finaltest: false, escape: false }, byClass: {}, updatedAt: "" };
 
   let currentTab = "lobby";
   let lastActivityMs = Date.now();
@@ -110,6 +113,87 @@ window.OpticLab.Lobby = (function () {
     const tok = getTeacherToken();
     if (tok) headers["x-teacher-token"] = tok;
     return headers;
+  }
+
+  function loadClassLocks() {
+    try {
+      const raw = localStorage.getItem(CLASS_LOCKS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          classLocks = {
+            lockedTabs: Object.assign({ arcade: false, finaltest: false, escape: false }, p.lockedTabs || {}),
+            byClass: p.byClass && typeof p.byClass === "object" ? p.byClass : {},
+            updatedAt: p.updatedAt || ""
+          };
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveClassLocks() {
+    try {
+      localStorage.setItem(CLASS_LOCKS_KEY, JSON.stringify(classLocks));
+    } catch (e) {}
+  }
+
+  function normalizeLockClass(cls) {
+    return String(cls || "").replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, "").trim().toLowerCase();
+  }
+
+  function getEffectiveLocks(cls) {
+    const ck = normalizeLockClass(cls);
+    const base = Object.assign({ arcade: false, finaltest: false, escape: false }, classLocks.lockedTabs || {});
+    if (ck && ck !== "alle" && classLocks.byClass && classLocks.byClass[ck]) {
+      const ov = classLocks.byClass[ck];
+      LOCKABLE_TABS.forEach(function (t) {
+        if (Object.prototype.hasOwnProperty.call(ov, t)) base[t] = Boolean(ov[t]);
+      });
+    }
+    return base;
+  }
+
+  function isTabLocked(tabKey) {
+    if (teacherUnlocked) return false;
+    if (LOCKABLE_TABS.indexOf(tabKey) === -1) return false;
+    const cls = session && session.loggedIn ? session.classCode : "";
+    return Boolean(getEffectiveLocks(cls)[tabKey]);
+  }
+
+  function applyLockBadgesToNav() {
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(function (btn) {
+      const tabKey = btn.getAttribute("data-tab");
+      btn.classList.toggle("is-tab-locked", isTabLocked(tabKey));
+    });
+  }
+
+  function applyIncomingClassLocks(locksObj) {
+    if (!locksObj || typeof locksObj !== "object") return;
+    classLocks = {
+      lockedTabs: Object.assign({ arcade: false, finaltest: false, escape: false }, locksObj.lockedTabs || {}),
+      byClass: locksObj.byClass && typeof locksObj.byClass === "object" ? locksObj.byClass : {},
+      updatedAt: locksObj.updatedAt || ""
+    };
+    saveClassLocks();
+    applyLockBadgesToNav();
+  }
+
+  function fetchClassLocks() {
+    if (!window.location.protocol.startsWith("http")) {
+      applyLockBadgesToNav();
+      return Promise.resolve(classLocks);
+    }
+    return fetch("/api/stats?action=locks", { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (json) {
+        if (json && json.ok && json.locks) {
+          applyIncomingClassLocks(json.locks);
+        }
+        return classLocks;
+      })
+      .catch(function () {
+        return classLocks;
+      });
   }
 
   function buildStudentHeaders(withJson) {
@@ -573,6 +657,9 @@ window.OpticLab.Lobby = (function () {
       activeTimeByTab: Object.assign({}, session.activeTimeByTab),
       visitLog: Array.isArray(session.visitLog) ? session.visitLog.slice(-80) : [],
       finalTest: full.finalTest,
+      quizWrongIds: window.OpticLab.Quiz && window.OpticLab.Quiz.getWrongQuestionIds
+        ? window.OpticLab.Quiz.getWrongQuestionIds(session.studentId)
+        : [],
       rank: full.rank,
       updatedAt: new Date().toISOString()
     };
@@ -659,6 +746,7 @@ window.OpticLab.Lobby = (function () {
       .then(function (json) {
         if (json && json.ok) {
           lastSyncedSignature = sig;
+          if (json.classLocks) applyIncomingClassLocks(json.classLocks);
         }
         if (json && json.forceLocalReset && json.student) {
           const resetTs = json.progressResetAt || new Date().toISOString();
@@ -1440,6 +1528,7 @@ window.OpticLab.Lobby = (function () {
           serverStatsOnline = true;
           serverStudents = json.students;
           serverRedisQuota = json.redisQuota || null;
+          if (json.classLocks) applyIncomingClassLocks(json.classLocks);
           renderTeacherView();
           if (!silent && window.OpticLab.Game) {
             window.OpticLab.Game.showToast("📊", "Statistik aktualisiert", `${serverStudents.length} verschlüsselte Schülerdatensätze geladen.`);
@@ -1571,6 +1660,7 @@ window.OpticLab.Lobby = (function () {
   }
 
   function renderTeacherView() {
+    applyLockBadgesToNav();
     const root = document.getElementById("teacher-root");
     if (!root) return;
 
@@ -2014,6 +2104,146 @@ window.OpticLab.Lobby = (function () {
         </div>
       </div>
 
+      ${(function () {
+        const eff = getEffectiveLocks(teacherClassFilter);
+        const scopeCls = normalizeLockClass(teacherClassFilter);
+        const scopeLabel = scopeCls && scopeCls !== "alle" ? `Klasse ${escapeHtml(teacherClassFilter.trim())}` : "Alle Klassen (Standard)";
+        const lockItems = [
+          { tab: "arcade", icon: "🎮", label: "Spiele" },
+          { tab: "escape", icon: "🔐", label: "Escape Room" },
+          { tab: "finaltest", icon: "🎓", label: "Abschlusstest" }
+        ];
+        const btnsHtml = lockItems.map(function (it) {
+          const isLocked = Boolean(eff[it.tab]);
+          return `
+            <button type="button" class="teacher-lock-toggle ${isLocked ? "is-locked" : "is-open"}" data-toggle-lock="${it.tab}" aria-pressed="${isLocked ? "true" : "false"}">
+              <span>${it.icon} ${it.label}</span>
+              <span class="status-pill ${isLocked ? "status-warn" : "status-good"}">${isLocked ? "🔒 Gesperrt" : "🟢 Freigegeben"}</span>
+            </button>
+          `;
+        }).join("");
+        const isBeamer = Boolean(document.body && document.body.classList.contains("is-beamer-mode"));
+        return `
+          <div class="card teacher-locks-card no-print">
+            <div class="teacher-locks-head">
+              <div>
+                <h3>🎛️ Unterrichts-Steuerung &amp; Fokus-Sperren</h3>
+                <p class="muted-note" style="margin:2px 0 0;">Sperre einzelne Bereiche gezielt für Erarbeitungs- oder Prüfungsphasen · Gilt für: <strong>${scopeLabel}</strong></p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="teacher-beamer-btn">${isBeamer ? "✕ Beamer-Modus aus" : "📽️ Beamer-Modus"}</button>
+            </div>
+            <div class="teacher-locks-grid">${btnsHtml}</div>
+          </div>
+        `;
+      })()}
+
+      ${(function () {
+        const domainAgg = {
+          anatomy: { label: "Bau des Auges", wrong: 0, total: 0 },
+          optics: { label: "Optik & Reflexe", wrong: 0, total: 0 },
+          experiments: { label: "Selbstversuche", wrong: 0, total: 0 },
+          protection: { label: "Schutz (Auge & Ohr)", wrong: 0, total: 0 }
+        };
+        const qMeta = {};
+        if (window.OpticLab.FinalTest && window.OpticLab.FinalTest.getQuestionBank) {
+          window.OpticLab.FinalTest.getQuestionBank().forEach(function (q) {
+            qMeta[q.id] = { label: q.domainLabel || "Abschlusstest", text: q.question };
+          });
+        }
+        if (window.OpticLab.Quiz && window.OpticLab.Quiz.getQuestionMeta) {
+          window.OpticLab.Quiz.getQuestionMeta().forEach(function (q) {
+            qMeta[q.id] = { label: q.domainLabel || "Wissenstest", text: q.question };
+          });
+        }
+        const qWrongCounts = {};
+        let ftSampleCount = 0;
+        let qzSampleCount = 0;
+
+        students.forEach(function (s) {
+          const ft = s.finalTest && s.finalTest.completed ? s.finalTest : null;
+          if (ft) {
+            ftSampleCount += 1;
+            const ts = ft.topicStats || {};
+            Object.keys(domainAgg).forEach(function (dk) {
+              if (ts[dk] && ts[dk].total > 0) {
+                domainAgg[dk].total += ts[dk].total;
+                domainAgg[dk].wrong += Math.max(0, ts[dk].total - (ts[dk].correct || 0));
+              }
+            });
+            if (Array.isArray(ft.wrongQuestionIds)) {
+              ft.wrongQuestionIds.forEach(function (qid) {
+                qWrongCounts[qid] = (qWrongCounts[qid] || 0) + 1;
+              });
+            }
+          }
+          const qzWrong = Array.isArray(s.quizWrongIds) ? s.quizWrongIds : [];
+          if (qzWrong.length > 0 || (s.breakdown && s.breakdown.bestQuizScore !== null && s.breakdown.bestQuizScore !== undefined)) {
+            qzSampleCount += 1;
+            qzWrong.forEach(function (qid) {
+              qWrongCounts[qid] = (qWrongCounts[qid] || 0) + 1;
+            });
+          }
+        });
+
+        const domainBarsHtml = Object.keys(domainAgg).map(function (dk) {
+          const d = domainAgg[dk];
+          const errPct = d.total > 0 ? Math.round((d.wrong / d.total) * 100) : 0;
+          const tone = errPct >= 45 ? "is-high" : errPct >= 20 ? "is-mid" : "is-low";
+          return `
+            <div class="heatmap-row">
+              <div class="time-chip-top">
+                <span>${d.label}</span>
+                <strong class="mono-readout">${d.total > 0 ? `${errPct} % Fehler (${d.wrong}/${d.total})` : "keine Daten"}</strong>
+              </div>
+              <div class="heatmap-bar-track"><div class="heatmap-bar-fill ${tone}" style="width:${errPct}%"></div></div>
+            </div>
+          `;
+        }).join("");
+
+        const rankedWrong = Object.keys(qWrongCounts)
+          .map(function (qid) {
+            const isQuiz = qid.indexOf("QZ-") === 0;
+            const denom = isQuiz ? Math.max(1, qzSampleCount) : Math.max(1, ftSampleCount);
+            const cnt = qWrongCounts[qid];
+            const pct = Math.min(100, Math.round((cnt / denom) * 100));
+            const info = qMeta[qid] || { label: isQuiz ? "Wissenstest" : "Abschlusstest", text: "Aufgabe " + qid };
+            return { qid: qid, cnt: cnt, denom: denom, pct: pct, label: info.label, text: info.text };
+          })
+          .sort(function (a, b) { return b.cnt - a.cnt || b.pct - a.pct; })
+          .slice(0, 6);
+
+        const wrongListHtml = rankedWrong.length > 0
+          ? rankedWrong.map(function (item) {
+              const cls = item.pct >= 45 ? "status-bad" : item.pct >= 20 ? "status-warn" : "status-neutral";
+              return `
+                <div class="heatmap-q-item">
+                  <div class="heatmap-q-meta">
+                    <span class="class-pill">${escapeHtml(item.qid)} · ${escapeHtml(item.label)}</span>
+                    <span class="status-pill ${cls}">${item.cnt}/${item.denom} falsch (${item.pct} %)</span>
+                  </div>
+                  <div class="heatmap-q-text">${escapeHtml(item.text)}</div>
+                </div>
+              `;
+            }).join("")
+          : '<p class="muted-note" style="margin:0;">Sobald Abgaben vom Wissenstest oder Abschlusstest vorliegen, erscheinen hier die häufigsten Fehlerfragen für die Nachbesprechung.</p>';
+
+        return `
+          <div class="card teacher-heatmap-card">
+            <h3>🔥 Fehler-Heatmap (Stolpersteine im Test)</h3>
+            <div class="analytics-grid">
+              <div class="analytics-col">
+                <p class="muted-note" style="margin:0 0 10px;">Fehlerquote nach Kompetenzbereich (${ftSampleCount} Abschlusstest-Abgaben):</p>
+                <div class="analytics-bars-list">${domainBarsHtml}</div>
+              </div>
+              <div class="analytics-col">
+                <p class="muted-note" style="margin:0 0 10px;">Top-Fehlerfragen zum gezielten Nachbesprechen:</p>
+                <div class="heatmap-questions-list">${wrongListHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      })()}
+
       <div class="card teacher-table-wrap">
         <p class="muted-note" style="margin: 0 0 10px;">
           <strong>Berechnung des Lernstands (Gesamtscore):</strong> 15 % Bau des Auges · 15 % Optik-Versuche &amp; Selbstversuche · 20 % Wissenstest · 20 % Escape Room · 20 % Abschlusstest · 10 % Spiele &amp; Abzeichen.
@@ -2119,9 +2349,62 @@ window.OpticLab.Lobby = (function () {
         setTeacherToken("");
         teacherUnlocked = false;
         serverRedisQuota = null;
+        applyLockBadgesToNav();
         renderTeacherView();
       });
     }
+
+    const teacherBeamerBtn = document.getElementById("teacher-beamer-btn");
+    if (teacherBeamerBtn && window.OpticLab.toggleBeamerMode) {
+      teacherBeamerBtn.addEventListener("click", function () {
+        window.OpticLab.toggleBeamerMode();
+        renderTeacherView();
+      });
+    }
+
+    document.querySelectorAll("[data-toggle-lock]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const tabKey = btn.getAttribute("data-toggle-lock");
+        if (LOCKABLE_TABS.indexOf(tabKey) === -1) return;
+        const scopeCls = normalizeLockClass(teacherClassFilter);
+        const eff = getEffectiveLocks(scopeCls);
+        eff[tabKey] = !eff[tabKey];
+        if (scopeCls && scopeCls !== "alle") {
+          classLocks.byClass[scopeCls] = eff;
+        } else {
+          classLocks.lockedTabs = eff;
+        }
+        classLocks.updatedAt = new Date().toISOString();
+        saveClassLocks();
+        applyLockBadgesToNav();
+        renderTeacherView();
+
+        if (window.location.protocol.startsWith("http")) {
+          fetch("/api/stats", {
+            method: "POST",
+            headers: buildTeacherHeaders(true),
+            body: JSON.stringify({
+              action: "setLocks",
+              classCode: scopeCls && scopeCls !== "alle" ? scopeCls : "",
+              lockedTabs: eff
+            })
+          })
+            .then(function (res) {
+              if (res.status === 401) {
+                handleTeacherUnauthorized();
+                return null;
+              }
+              return res.ok ? res.json() : null;
+            })
+            .then(function (json) {
+              if (json && json.ok && json.locks) {
+                applyIncomingClassLocks(json.locks);
+              }
+            })
+            .catch(function () {});
+        }
+      });
+    });
 
     document.querySelectorAll("[data-toggle-detail]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -2420,10 +2703,15 @@ window.OpticLab.Lobby = (function () {
 
   function init() {
     loadState();
+    loadClassLocks();
     if (expiredOnBoot && window.OpticLab.reloadAllUserState) {
       window.OpticLab.reloadAllUserState();
     }
     applyIdentityToGame();
+    applyLockBadgesToNav();
+    if (window.location.protocol.startsWith("http")) {
+      fetchClassLocks();
+    }
     renderLobby();
     renderTeacherView();
     startActivityTracking();
@@ -2462,6 +2750,9 @@ window.OpticLab.Lobby = (function () {
     updateLiveProgressDisplays: updateLiveProgressDisplays,
     renderTeacherView: renderTeacherView,
     fetchTeacherStats: fetchTeacherStats,
+    fetchClassLocks: fetchClassLocks,
+    isTabLocked: isTabLocked,
+    applyLockBadgesToNav: applyLockBadgesToNav,
     getCurrentStudent: getCurrentStudent,
     getStudentToken: getStudentToken,
     setActiveTab: setActiveTab,

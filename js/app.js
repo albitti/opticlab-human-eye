@@ -331,17 +331,37 @@ window.OpticLab.Progress = (function () {
       else xpPill.removeAttribute("aria-current");
     }
 
-    panels.forEach(function (panel) {
-      const isTarget = panel.id === "tab-" + target;
-      panel.classList.remove("enter-forward", "enter-backward", "panel-fx-blink", "panel-fx-focus", "panel-fx-aperture");
-      if (isTarget) {
+    const lockedView = document.getElementById("tab-locked-view");
+    const lockedTitle = document.getElementById("tab-locked-title");
+    const tabLocked = Boolean(
+      window.OpticLab.Lobby &&
+      typeof window.OpticLab.Lobby.isTabLocked === "function" &&
+      window.OpticLab.Lobby.isTabLocked(target)
+    );
+
+    if (tabLocked && lockedView) {
+      panels.forEach(function (panel) {
         panel.classList.remove("is-active");
-        void panel.offsetWidth;
-        panel.classList.add("is-active", panelModeClass, isForward ? "enter-forward" : "enter-backward");
-      } else {
-        panel.classList.remove("is-active");
+      });
+      const labelMap = { arcade: "Spiele", finaltest: "Abschlusstest", escape: "Escape Room" };
+      if (lockedTitle) {
+        lockedTitle.textContent = "🔒 „" + (labelMap[target] || target) + "“ ist gerade pausiert";
       }
-    });
+      lockedView.hidden = false;
+    } else {
+      if (lockedView) lockedView.hidden = true;
+      panels.forEach(function (panel) {
+        const isTarget = panel.id === "tab-" + target;
+        panel.classList.remove("enter-forward", "enter-backward", "panel-fx-blink", "panel-fx-focus", "panel-fx-aperture");
+        if (isTarget) {
+          panel.classList.remove("is-active");
+          void panel.offsetWidth;
+          panel.classList.add("is-active", panelModeClass, isForward ? "enter-forward" : "enter-backward");
+        } else {
+          panel.classList.remove("is-active");
+        }
+      });
+    }
 
     if (target !== prevTab) {
       triggerTabTransitionFx(target, isForward);
@@ -663,6 +683,75 @@ window.OpticLab.Progress = (function () {
     }
 
     updateProgressUI();
+
+    const beamerBtn = document.getElementById("beamer-mode-btn");
+    const beamerExitBtn = document.getElementById("beamer-exit-btn");
+    const beamerBar = document.getElementById("beamer-bar");
+
+    function setBeamerMode(active) {
+      const on = Boolean(active);
+      if (document.body) {
+        document.body.classList.toggle("is-beamer-mode", on);
+      }
+      if (beamerBar) {
+        beamerBar.hidden = !on;
+      }
+      if (beamerBtn) {
+        beamerBtn.classList.toggle("is-active", on);
+        beamerBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      try {
+        sessionStorage.setItem("sehlabor_beamer_mode", on ? "1" : "0");
+      } catch (e) {}
+    }
+
+    function toggleBeamerMode() {
+      const isOn = Boolean(document.body && document.body.classList.contains("is-beamer-mode"));
+      setBeamerMode(!isOn);
+    }
+
+    window.OpticLab.setBeamerMode = setBeamerMode;
+    window.OpticLab.toggleBeamerMode = toggleBeamerMode;
+
+    if (beamerBtn) {
+      beamerBtn.addEventListener("click", toggleBeamerMode);
+    }
+    if (beamerExitBtn) {
+      beamerExitBtn.addEventListener("click", function () { setBeamerMode(false); });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (
+        e.key === "Escape" &&
+        document.body &&
+        document.body.classList.contains("is-beamer-mode") &&
+        !document.body.classList.contains("explore-fs-open") &&
+        !document.body.classList.contains("escape-search-fs-open")
+      ) {
+        setBeamerMode(false);
+      }
+    });
+    try {
+      if (sessionStorage.getItem("sehlabor_beamer_mode") === "1") {
+        setBeamerMode(true);
+      }
+    } catch (e) {}
+
+    const lockedHomeBtn = document.getElementById("tab-locked-home-btn");
+    if (lockedHomeBtn) {
+      lockedHomeBtn.addEventListener("click", function () { switchTab("lobby"); });
+    }
+    const lockedRecheckBtn = document.getElementById("tab-locked-recheck-btn");
+    if (lockedRecheckBtn) {
+      lockedRecheckBtn.addEventListener("click", function () {
+        if (window.OpticLab.Lobby && window.OpticLab.Lobby.fetchClassLocks) {
+          window.OpticLab.Lobby.fetchClassLocks().then(function () {
+            switchTab(currentActiveTab);
+          });
+        } else {
+          switchTab(currentActiveTab);
+        }
+      });
+    }
 
     const offlineBanner = document.getElementById("offline-status-banner");
     function updateOfflineBanner() {

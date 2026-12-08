@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/styles.css?v=de49" />
-  <link rel="stylesheet" href="css/theme-gta6.css?v=de49" />
+  <link rel="stylesheet" href="css/styles.css?v=de50" />
+  <link rel="stylesheet" href="css/theme-gta6.css?v=de50" />
 </head>
 
 <body class="theme-gta6">
@@ -59,6 +59,7 @@
           </button>
 
           <button class="icon-btn" id="sound-toggle-btn" type="button" aria-label="Ton umschalten" title="Ton umschalten">🔊</button>
+          <button class="icon-btn" id="beamer-mode-btn" type="button" aria-pressed="false" aria-label="Beamer- und Tafel-Modus umschalten" title="Beamer-/Tafel-Präsentationsmodus">📽️</button>
 
           <button class="xp-pill" id="xp-rank-pill" type="button" title="Rang, EP, Online-Bestenlisten &amp; Abzeichen öffnen" aria-label="Rekorde, Rang und Bestenlisten öffnen">
             <span class="xp-rank-icon" id="header-rank-icon" aria-hidden="true">🔎</span>
@@ -129,7 +130,25 @@
     📡 <strong>Offline-Modus aktiv:</strong> Alle Lernmodule, Bilder &amp; Spiele laufen lokal weiter. Dein Lernstand wird synchronisiert, sobald wieder Internet da ist.
   </div>
 
+  <div id="beamer-bar" class="beamer-bar no-print" hidden>
+    <span>📽️ <strong>Tafel-/Beamer-Modus aktiv</strong> — vergrößerte Ansicht ohne Ablenkungen</span>
+    <button type="button" class="btn btn-secondary btn-sm" id="beamer-exit-btn">✕ Beamer-Modus beenden</button>
+  </div>
+
   <main id="main-content" class="main-container">
+    <section id="tab-locked-view" class="tab-locked-view card" hidden aria-live="polite">
+      <div class="tab-locked-inner">
+        <span class="status-pill status-warn">🔒 Fokus-Sperre aktiv</span>
+        <h2 id="tab-locked-title">Dieser Bereich ist gerade pausiert</h2>
+        <p class="section-lead" id="tab-locked-desc">
+          Deine Lehrkraft hat diesen Bereich für die aktuelle Arbeitsphase vorübergehend gesperrt. Nutze in der Zwischenzeit die freigegebenen Lernbereiche!
+        </p>
+        <div class="preset-btns" style="justify-content:center;">
+          <button type="button" class="btn btn-primary" id="tab-locked-home-btn">🏠 Zurück zur Lobby</button>
+          <button type="button" class="btn btn-secondary" id="tab-locked-recheck-btn">🔄 Freigabe erneut prüfen</button>
+        </div>
+      </div>
+    </section>
     <!-- =================================================================
          BEREICH 0: START-LOBBY (NAME, PIN & MISSIONS-ÜBERSICHT)
          ================================================================= -->
@@ -137,10 +156,10 @@
       <div id="lobby-root"></div>
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-lobby-senses.jpg?v=de49"
+          data-lightbox-src="images/gta-lobby-senses.jpg?v=de50"
           data-lightbox-title="Wunderwerk der menschlichen Sinne"
           data-lightbox-caption="Sehen und Hören verbinden uns jeden Augenblick mit Licht, Farben, Stimmen und der Natur.">
-          <img src="images/gta-lobby-senses.jpg?v=de49" alt="Künstlerische Illustration: Menschliche Sinne, Auge und Schallwellen in Einklang mit der Natur" loading="lazy" />
+          <img src="images/gta-lobby-senses.jpg?v=de50" alt="Künstlerische Illustration: Menschliche Sinne, Auge und Schallwellen in Einklang mit der Natur" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -243,10 +262,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-explore-iris.jpg?v=de49"
+          data-lightbox-src="images/gta-explore-iris.jpg?v=de50"
           data-lightbox-title="Hornhaut, Regenbogenhaut (Iris) und Pupille"
           data-lightbox-caption="Die klare Hornhaut schützt das Auge und bündelt erstes Licht; die fein gezeichnete Iris regelt wie eine Blende die Weite der Pupille.">
-          <img src="images/gta-explore-iris.jpg?v=de49" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
+          <img src="images/gta-explore-iris.jpg?v=de50" alt="Makro-Illustration einer leuchtenden menschlichen Iris und klaren Hornhaut im Sonnenlicht" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -631,10 +650,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-labs-optics.jpg?v=de49"
+          data-lightbox-src="images/gta-labs-optics.jpg?v=de50"
           data-lightbox-title="Lichtbrechung an Sammellinse und Prisma"
           data-lightbox-caption="Konvexe Sammellinsen bündeln parallele Lichtstrahlen in einem Brennpunkt — genau nach diesem Prinzip projiziert auch die elastische Augenlinse das Bild auf die Netzhaut.">
-          <img src="images/gta-labs-optics.jpg?v=de49" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
+          <img src="images/gta-labs-optics.jpg?v=de50" alt="Studio-Illustration einer Glas-Sammellinse und eines Prismas mit gebündeltem Lichtstrahl und Regenbogenspektrum" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -828,10 +847,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-experiments-color.jpg?v=de49"
+          data-lightbox-src="images/gta-experiments-color.jpg?v=de50"
           data-lightbox-title="Farbspektrum &amp; Zapfen in der Netzhaut"
           data-lightbox-caption="Drei verschiedene Zapfentypen (Rot, Grün, Blau) ermöglichen uns das Farbensehen im Sonnenlicht — bei intensiver Betrachtung ermüden einzelne Zapfen vorübergehend und lassen Komplementärfarben erscheinen.">
-          <img src="images/gta-experiments-color.jpg?v=de49" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
+          <img src="images/gta-experiments-color.jpg?v=de50" alt="Farbenprächtige Blütenblätter mit Tautropfen und warmen Regenbogen-Lichtreflexen" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -882,10 +901,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-escape-protection.jpg?v=de49"
+          data-lightbox-src="images/gta-escape-protection.jpg?v=de50"
           data-lightbox-title="Auge &amp; Ohr im digitalen Alltag schützen"
           data-lightbox-caption="UV-Schutzbrillen bewahren Netzhaut und Linse, gedrosselte Kopfhörer-Lautstärke schützt die empfindlichen Haarzellen im Innenohr, und bewusste Bildschirmpausen mit Blick ins Grüne entlasten die Augenmuskeln.">
-          <img src="images/gta-escape-protection.jpg?v=de49" alt="Sonnenbrille, ruhige Kopfhörer mit sanften Schallwellen und abgelegtes Smartphone vor einem grünen Wald-Fenster" loading="lazy" />
+          <img src="images/gta-escape-protection.jpg?v=de50" alt="Sonnenbrille, ruhige Kopfhörer mit sanften Schallwellen und abgelegtes Smartphone vor einem grünen Wald-Fenster" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -1046,10 +1065,10 @@
 
       <figure class="topic-figure-card">
         <button type="button" class="topic-figure-btn"
-          data-lightbox-src="images/gta-study-camera-eye.jpg?v=de49"
+          data-lightbox-src="images/gta-study-camera-eye.jpg?v=de50"
           data-lightbox-title="Vergleich: Fotoapparat &amp; menschliches Auge"
           data-lightbox-caption="Wie ein Fotoapparat besitzen Augen eine verstellbare Blende (Iris), ein Linsensystem (Hornhaut &amp; Linse), eine lichtdichte Kammer (Aderhaut) und eine lichtempfindliche Schicht (Netzhaut).">
-          <img src="images/gta-study-camera-eye.jpg?v=de49" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
+          <img src="images/gta-study-camera-eye.jpg?v=de50" alt="Vergleichs-Illustration: Links das Blenden-Objektiv einer Kamera, rechts die Iris eines menschlichen Auges, verbunden durch einen Lichtstrahl" loading="lazy" />
           <span class="topic-zoom-pill">🔍 Vergrößern</span>
         </button>
         <figcaption class="topic-figure-caption">
@@ -1091,24 +1110,24 @@
   </footer>
 
   <!-- Skripte mit Versionskennung gegen veralteten Browser-Zwischenspeicher -->
-  <script src="js/data.js?v=de49"></script>
-  <script src="js/gamification.js?v=de49"></script>
-  <script src="js/eye3d.js?v=de49"></script>
-  <script src="js/anatomy.js?v=de49"></script>
-  <script src="js/labs.js?v=de49"></script>
-  <script src="js/experiments.js?v=de49"></script>
-  <script src="js/quiz.js?v=de49"></script>
-  <script src="js/escaperoom.js?v=de49"></script>
-  <script src="js/lobby.js?v=de49"></script>
-  <script src="js/finaltest.js?v=de49"></script>
-  <script src="js/jumpnrun.js?v=de49"></script>
-  <script src="js/minigames.js?v=de49"></script>
-  <script src="js/easteregg.js?v=de49"></script>
-  <script src="js/media.js?v=de49"></script>
-  <script src="js/speech.js?v=de49"></script>
-  <script src="js/ear.js?v=de49"></script>
-  <script src="js/flashcards.js?v=de49"></script>
-  <script src="js/app.js?v=de49"></script>
+  <script src="js/data.js?v=de50"></script>
+  <script src="js/gamification.js?v=de50"></script>
+  <script src="js/eye3d.js?v=de50"></script>
+  <script src="js/anatomy.js?v=de50"></script>
+  <script src="js/labs.js?v=de50"></script>
+  <script src="js/experiments.js?v=de50"></script>
+  <script src="js/quiz.js?v=de50"></script>
+  <script src="js/escaperoom.js?v=de50"></script>
+  <script src="js/lobby.js?v=de50"></script>
+  <script src="js/finaltest.js?v=de50"></script>
+  <script src="js/jumpnrun.js?v=de50"></script>
+  <script src="js/minigames.js?v=de50"></script>
+  <script src="js/easteregg.js?v=de50"></script>
+  <script src="js/media.js?v=de50"></script>
+  <script src="js/speech.js?v=de50"></script>
+  <script src="js/ear.js?v=de50"></script>
+  <script src="js/flashcards.js?v=de50"></script>
+  <script src="js/app.js?v=de50"></script>
 </body>
 
 </html>

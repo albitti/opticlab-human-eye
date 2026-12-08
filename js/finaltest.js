@@ -460,6 +460,7 @@ window.OpticLab.FinalTest = (function () {
       attempts: attempts,
       variantCode: activeRun.variantCode,
       questionOrder: activeRun.questionOrder.slice(),
+      wrongQuestionIds: reviewItems.filter(function (item) { return !item.isCorrect; }).map(function (item) { return item.id; }),
       topicStats: topicStats,
       reviewItems: reviewItems,
       completedAt: new Date().toISOString()
@@ -756,7 +757,8 @@ window.OpticLab.FinalTest = (function () {
       variantCode: res.variantCode,
       completedAt: res.completedAt,
       topicStats: res.topicStats || {},
-      questionOrder: Array.isArray(res.questionOrder) ? res.questionOrder.slice() : []
+      questionOrder: Array.isArray(res.questionOrder) ? res.questionOrder.slice() : [],
+      wrongQuestionIds: Array.isArray(res.wrongQuestionIds) ? res.wrongQuestionIds.slice() : []
     };
   }
 
@@ -784,10 +786,22 @@ window.OpticLab.FinalTest = (function () {
     render();
   }
 
+  function getQuestionBank() {
+    return QUESTION_BANK.map(function (q) {
+      return {
+        id: q.id,
+        domain: q.domain,
+        domainLabel: q.domainLabel,
+        question: q.question
+      };
+    });
+  }
+
   return {
     init: init,
     render: render,
     getResultSummary: getResultSummary,
+    getQuestionBank: getQuestionBank,
     reloadForUser: reloadForUser,
     resetForUser: resetForUser
   };

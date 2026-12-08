@@ -13,6 +13,39 @@ window.OpticLab.Quiz = (function () {
   let quizStreak = 0;
   let onProgressUpdate = null;
 
+  function wrongStorageKey(explicitUid) {
+    const uid = explicitUid || (window.OpticLab.getActiveUserKey ? window.OpticLab.getActiveUserKey() : "guest");
+    return "sehlabor_quiz_wrong_v1__" + uid;
+  }
+
+  function saveQuizWrongIds(ids) {
+    try {
+      localStorage.setItem(wrongStorageKey(), JSON.stringify(ids || []));
+    } catch (e) {}
+  }
+
+  function getWrongQuestionIds(explicitUid) {
+    try {
+      const raw = localStorage.getItem(wrongStorageKey(explicitUid));
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getQuestionMeta() {
+    const list = (window.OpticLab.DATA && window.OpticLab.DATA.quiz) || questions || [];
+    return list.map(function (q, idx) {
+      return {
+        id: "QZ-" + String(idx + 1).padStart(2, "0"),
+        domainLabel: "Wissenstest · " + (q.topic || "Allgemein"),
+        question: q.question
+      };
+    });
+  }
+
   function init(callbacks) {
     questions = window.OpticLab.DATA.quiz;
     onProgressUpdate = callbacks && callbacks.onProgressUpdate ? callbacks.onProgressUpdate : function () {};
@@ -236,6 +269,14 @@ window.OpticLab.Quiz = (function () {
     let hs = null;
     let xpEarned = 0;
     if (total === questions.length) {
+      const wrongIds = answers
+        .filter(function (a) { return !a.isCorrect; })
+        .map(function (a) {
+          const idx = questions.findIndex(function (item) { return item.question === a.question.question; });
+          return idx >= 0 ? ("QZ-" + String(idx + 1).padStart(2, "0")) : "";
+        })
+        .filter(Boolean);
+      saveQuizWrongIds(wrongIds);
       window.OpticLab.Progress.saveQuizScore(correctCount);
       updateBestScoreBadge();
       onProgressUpdate();
@@ -315,5 +356,11 @@ window.OpticLab.Quiz = (function () {
     }
   }
 
-  return { init: init, refreshBestBadge: updateBestScoreBadge, onTabVisit: onTabVisit };
+  return {
+    init: init,
+    refreshBestBadge: updateBestScoreBadge,
+    onTabVisit: onTabVisit,
+    getWrongQuestionIds: getWrongQuestionIds,
+    getQuestionMeta: getQuestionMeta
+  };
 })();
